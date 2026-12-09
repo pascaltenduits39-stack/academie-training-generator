@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Contentlab</title>
-<meta name="claude:search" content="Een persoonlijke werkplek om korte video's te plannen en te meten. Je beheert columns met emotionele triggers, een ideeënlijst met hooks en een logboek met resultaten per post, zoals skip rate, kijkduur en nieuwe volgers. Het overzicht vergelijkt wat werkt per column, trigger, hook en platform. Lijkt op een content-tracker of contentkalender met analyse, in zwart en goud.">
+<meta name="claude:search" content="Een persoonlijke werkplek om korte video's te plannen en te meten. Je beheert columns met emotionele triggers, een ideeënlijst met hooks en een logboek met resultaten per post, zoals skip rate, kijkduur, shares per bereik en nieuwe volgers. Het overzicht vergelijkt wat werkt per column, trigger, hook en platform, en een trends-tab houdt algoritme en virale formats bij. Lijkt op een content-tracker of contentkalender met analyse, in zwart en goud.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -67,6 +67,7 @@ dialog::backdrop{background:#0009}
 .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--bg);z-index:1}
 .db{padding:4px 20px 20px}
 .df{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--ln);position:sticky;bottom:0;background:var(--bg)}
+a{color:var(--gold)}
 .hook{border-left:3px solid var(--gold);padding:2px 0 2px 10px;margin:6px 0;font-size:15px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
 th{font-size:13px;color:var(--mut);font-weight:600;white-space:nowrap}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -78,7 +79,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--sf)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header class="top"><div class="row"><h1>Content<span>lab</span></h1><span class="status" id="st">Verbinden…</span></div>
-<nav class="tabs" id="tabs"><a href="#overzicht">Overzicht</a><a href="#ideeen">Ideeën</a><a href="#resultaten">Resultaten</a><a href="#columns">Columns</a></nav></header>
+<nav class="tabs" id="tabs"><a href="#overzicht">Overzicht</a><a href="#ideeen">Ideeën</a><a href="#resultaten">Resultaten</a><a href="#columns">Columns</a><a href="#trends">Trends</a></nav></header>
 <main id="m"><p class="mut">Laden…</p></main>
 <dialog id="dlg"></dialog>
 <script>
@@ -86,6 +87,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--sf)}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>(v===''||v==null||isNaN(+v))?null:+v;
+const pr=(a,r)=>num(a)!=null&&num(r)>0?num(a)/num(r)*100:null;
 const per=(a,v)=>num(a)!=null&&num(v)>0?num(a)/num(v)*1000:null;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>{const t=new Date(),p=n=>String(n).padStart(2,'0');return t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())};
@@ -97,12 +99,14 @@ const M={
  done:{l:'% bekeken',u:'%',f:p=>num(p.len)>0&&num(p.watch)!=null?Math.min(100,p.watch/p.len*100):null},
  watch:{l:'Gem. kijkduur',u:'s',f:p=>num(p.watch)},
  views:{l:'Weergaven',u:'',f:p=>num(p.views)},
+ spr:{l:'Shares per bereik',u:'%',f:p=>pr(p.shares,p.reach)},
+ lpr:{l:'Likes per bereik',u:'%',f:p=>pr(p.likes,p.reach)},
  fol:{l:'Volgers per 1.000 weergaven',u:'',f:p=>per(p.follows,p.views)},
  shr:{l:'Shares per 1.000',u:'',f:p=>per(p.shares,p.views)},
  sav:{l:'Saves per 1.000',u:'',f:p=>per(p.saves,p.views)},
  eng:{l:'Interacties per 1.000',u:'',f:p=>num(p.views)>0?((+p.likes||0)+(+p.comments||0)+(+p.shares||0)+(+p.saves||0))/p.views*1000:null}};
 const G={col:'Column',trig:'Trigger',hook:'Hook-variant',plat:'Platform',trial:'Trial reel',idea:'Idee'};
-const S={cols:[],ideas:[],posts:[],profile:{},got:0,by:'col',met:'skip',fCol:'',fStat:'',q:''};
+const S={cols:[],ideas:[],posts:[],trends:[],profile:{},got:0,by:'col',met:'skip',fCol:'',fStat:'',q:''};
 let db=null,sample=null;
 const fmt=(v,u)=>v==null?'–':(Math.abs(v)>=100&&u!=='%'?Math.round(v).toLocaleString('nl-NL'):v.toLocaleString('nl-NL',{maximumFractionDigits:1}))+(u||'');
 const idea=id=>S.ideas.find(i=>i.id===id);
@@ -126,7 +130,7 @@ function overall(met){return avg(S.posts.map(M[met].f))}
 /* ---------- views ---------- */
 function vOverview(){
  if(!S.posts.length)return `<div class="empty"><h2>Nog geen resultaten</h2><p>Log je eerste post. Daarna zie je hier welke column, trigger en hook het beste werkt.</p><button class="p" data-act="newpost">Post loggen</button></div>`+vNext();
- const k=[['Posts gelogd',S.posts.length,''],['Gem. skip rate',overall('skip'),'%'],['Gem. % bekeken',overall('done'),'%'],['Volgers per 1.000',overall('fol'),''],['Shares per 1.000',overall('shr'),'']];
+ const k=[['Posts gelogd',S.posts.length,''],['Gem. skip rate',overall('skip'),'%'],['Gem. % bekeken',overall('done'),'%'],['Shares per bereik',overall('spr'),'%'],['Likes per bereik',overall('lpr'),'%'],['Volgers per 1.000',overall('fol'),'']];
  const g=groups(S.by,S.met),mx=Math.max(...g.map(x=>x.a),1),ov=overall(S.met),u=M[S.met].u;
  const bars=g.length?g.map(x=>{const d=ov?((x.a-ov)/ov*100):0,good=M[S.met].low?d<0:d>0;
   return `<div class="bar"><span class="t" title="${esc(x.k)}">${esc(x.k)}</span><span class="tr"><span class="f" style="width:${(x.a/mx*100).toFixed(1)}%"></span>${ov!=null?`<span class="avg" style="left:${(ov/mx*100).toFixed(1)}%"></span>`:''}</span><span class="v">${fmt(x.a,u)} <small class="${Math.abs(d)<3?'mut':good?'up':'dn'}">${d>0?'+':''}${Math.round(d)}%</small><br><small class="mut">${x.n} post${x.n>1?'s':''}</small></span></div>`}).join(''):'<p class="mut">Geen posts met deze waarde ingevuld.</p>';
@@ -137,7 +141,7 @@ function vOverview(){
  <div class="bars">${bars}</div><p class="mut">Beste bovenaan. De streep is jouw gemiddelde (${fmt(ov,u)}). Het percentage is het verschil met dat gemiddelde.</p></section>
  <section class="card"><h2>Conclusies</h2><ul class="ins">${insights().map(t=>`<li>${t}</li>`).join('')}</ul></section></div>`+vNext()+vTop()}
 function insights(){const out=[];
- for(const [met,word] of [['skip','houdt mensen het best vast'],['fol','levert de meeste volgers op']]){
+ for(const [met,word] of [['skip','houdt mensen het best vast'],['spr','wordt het vaakst doorgestuurd'],['fol','levert de meeste volgers op']]){
   const g=groups('col',met).filter(x=>x.n>=2);if(g.length<2)continue;const b=g[0],w=g[g.length-1],u=M[met].u;
   out.push(`<b>${esc(b.k)}</b> ${word}: ${fmt(b.a,u)} ${M[met].l.toLowerCase()} (${b.n} posts). Zwakst: <b>${esc(w.k)}</b> met ${fmt(w.a,u)}.`)}
  const h=groups('hook','skip').filter(x=>x.n>=2);if(h.length>1)out.push(`<b>${esc(h[0].k)}</b> heeft de laagste skip rate van je hook-varianten (${fmt(h[0].a,'%')}).`);
@@ -185,6 +189,15 @@ function vCols(){const pr=S.profile||{};
  <label for="c-p-${id}">Typische openingszin</label><input id="c-p-${id}" value="${esc(c.opening||'')}">
  <div class="tools" style="margin:12px 0 0"><button class="s p" data-act="savecol" data-id="${id}">Opslaan</button><button class="s del" data-act="delcol" data-id="${id}">Verwijderen</button></div></article>`}).join('')}</div>`}
 
+const TT={algoritme:'Algoritme',regel:'Regels en functies',format:'Formats',seizoen:'Seizoen en timing'};
+const latest=()=>[...S.trends].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+function vTrends(){const l=latest();if(!l.length)return '<div class="empty"><h2>Nog geen trend-update</h2><p>Vraag Claude om een trend-update; die verschijnt dan hier.</p></div>';
+ const [t,...old]=l;const items=Array.isArray(t.items)?t.items:[];
+ const link=u=>typeof u==='string'&&u.startsWith('https://')?` <a href="${esc(u)}" target="_blank" rel="noopener">bron</a>`:'';
+ return `<section class="card" style="margin-bottom:16px"><p class="mut">Update van ${esc(t.date)}</p><h2>${esc(t.title||'Trend-update')}</h2><p>${esc(t.summary||'')}</p></section>
+ ${Object.entries(TT).map(([k,lab])=>{const it=items.filter(x=>x.type===k);return it.length?`<h2 style="margin-top:20px">${lab}</h2><div class="grid">${it.map(x=>`<article class="card"><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${x.action?`<p class="hook"><b>Doen:</b> ${esc(x.action)}</p>`:''}<p class="mut">${esc(x.sourceName||'')}${link(x.source)}</p></article>`).join('')}</div>`:''}).join('')}
+ ${old.length?`<h2 style="margin-top:24px">Eerdere updates</h2>${old.map(o=>`<details class="card" style="margin-top:8px"><summary>${esc(o.date)} · ${esc(o.title||'')}</summary><p>${esc(o.summary||'')}</p><ul>${(Array.isArray(o.items)?o.items:[]).map(x=>`<li><b>${esc(x.title)}</b>: ${esc(x.action||x.text)}</li>`).join('')}</ul></details>`).join('')}`:''}`}
+
 /* ---------- dialogs ---------- */
 const dlg=$('#dlg');
 function open(title,body,foot){dlg.innerHTML=`<div class="dh"><h2 style="margin:0">${title}</h2><button class="s" data-act="close" aria-label="Sluiten">Sluiten</button></div><div class="db">${body}</div><div class="df">${foot}</div>`;if(!dlg.open)dlg.showModal()}
@@ -217,7 +230,7 @@ function postForm(p,ideaId){const isNew=!p;p=p||{id:'',date:today(),platform:'ig
  <label for="pChanged">Wat was anders dan de vorige uitvoering?</label><input id="pChanged" value="${esc(p.changed||'')}">
  <label class="ck"><input type="checkbox" id="pTrial"${p.trial?' checked':''}>Trial reel (alleen getoond aan niet-volgers)</label>
  <h3 style="margin-top:16px">Cijfers</h3><p class="mut">Instagram: tik op de reel → Inzichten. Facebook-privéprofiel toont vaak minder cijfers; vul in wat je ziet.</p>
- <div class="f2">${n('pLen','Videolengte',p.len,'sec')}${n('pViews','Weergaven',p.views)}${n('pReach','Accounts bereikt',p.reach)}${n('pSkip','Skip rate',p.skip,'%')}${n('pWatch','Gem. kijkduur',p.watch,'sec')}${n('pLikes','Likes',p.likes)}${n('pCom','Reacties',p.comments)}${n('pShr','Shares',p.shares)}${n('pSav','Saves',p.saves)}${n('pFol','Volgers erbij',p.follows)}</div>
+ <div class="f2">${n('pLen','Videolengte',p.len,'sec')}${n('pViews','Weergaven',p.views)}${n('pReach','Accounts bereikt (nodig voor per bereik)',p.reach)}${n('pSkip','Skip rate',p.skip,'%')}${n('pWatch','Gem. kijkduur',p.watch,'sec')}${n('pLikes','Likes',p.likes)}${n('pCom','Reacties',p.comments)}${n('pShr','Shares (verzonden)',p.shares)}${n('pSav','Saves',p.saves)}${n('pFol','Volgers erbij',p.follows)}</div>
  <label for="pNotes">Notities (wat zag je in de reacties?)</label><textarea id="pNotes">${esc(p.notes||'')}</textarea>`,
  `${p.id?`<button class="del" data-act="delpost" data-id="${esc(p.id)}">Verwijderen</button>`:''}<button class="p" data-act="savepost">Opslaan</button>`);
  if(p.platform!=='ig')$('#pTrial').closest('label').style.display='none'}
@@ -242,7 +255,7 @@ BESTE HOOKS TOT NU (laagste skip rate, gemiddeld ${fmt(ov,'%')}):
 ${lines(ranked.slice(0,5))}
 ZWAKSTE HOOKS:
 ${lines(ranked.slice(-3).reverse())}
-Gebruik wat werkt, vermijd wat niet werkt. Geen medische claims, geen "spaarstand", geen schaamte of schuld.`}
+ACTUELE TRENDS EN ALGORITME (${esc(latest()[0]?.date||'onbekend')}): ${(latest()[0]?.items||[]).map(x=>x.title+': '+(x.action||x.text)).join(' | ')}\nGebruik wat werkt, vermijd wat niet werkt. Maak het zo dat kijkers de video naar iemand willen doorsturen. Geen medische claims, geen "spaarstand", geen schaamte of schuld.`}
 async function askJSON(prompt){
  if(typeof sample.json==='function'){try{return await sample.json(prompt,{modelTier:'default'})}catch(e){if(e?.code)throw e}}
  const r=await sample(prompt,{modelTier:'default'});const t=r.text,s=t.search(/[\[{]/),e=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(s,e+1))}
@@ -300,7 +313,7 @@ document.addEventListener('change',e=>{const t=e.target;
 let qt;document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{render();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)},250)}});
 
 /* ---------- routing + data ---------- */
-const V={overzicht:vOverview,ideeen:vIdeas,resultaten:vPosts,columns:vCols};
+const V={overzicht:vOverview,ideeen:vIdeas,resultaten:vPosts,columns:vCols,trends:vTrends};
 function render(){const r=location.hash.slice(1);const k=V[r]?r:'overzicht';
  for(const a of document.querySelectorAll('#tabs a'))a.classList.toggle('on',a.getAttribute('href')==='#'+k);
  if(S.got<4){$('#m').innerHTML='<p class="mut">Gegevens laden…</p>';return}
@@ -317,6 +330,7 @@ const to=setTimeout(()=>{if(S.got<4){S.got=4;$('#st').textContent='Database reag
  db.collection('columns').onSnapshot(s=>{S.cols=s.docs.map(d=>({id:d.id,...d.data()}));done('c')},err('c'));
  db.collection('ideas').onSnapshot(s=>{S.ideas=s.docs.map(d=>({id:d.id,...d.data()}));done('i')},err('i'));
  db.collection('posts').onSnapshot(s=>{S.posts=s.docs.map(d=>({id:d.id,...d.data()}));done('p')},err('p'));
+ db.collection('trends').onSnapshot(s=>{S.trends=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
  db.doc('settings/profile').onSnapshot(s=>{S.profile=s.exists?s.data():{};done('s')},err('s'));
 })();
 }
