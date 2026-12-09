@@ -189,7 +189,7 @@ function vCols(){const pr=S.profile||{};
  <label for="c-p-${id}">Typische openingszin</label><input id="c-p-${id}" value="${esc(c.opening||'')}">
  <div class="tools" style="margin:12px 0 0"><button class="s p" data-act="savecol" data-id="${id}">Opslaan</button><button class="s del" data-act="delcol" data-id="${id}">Verwijderen</button></div></article>`}).join('')}</div>`}
 
-const TT={algoritme:'Algoritme',regel:'Regels en functies',format:'Formats',seizoen:'Seizoen en timing'};
+const TT={analyse:'Jouw cijfers',algoritme:'Algoritme',regel:'Regels en functies',format:'Formats',seizoen:'Seizoen en timing'};
 const latest=()=>[...S.trends].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 function vTrends(){const l=latest();if(!l.length)return '<div class="empty"><h2>Nog geen trend-update</h2><p>Vraag Claude om een trend-update; die verschijnt dan hier.</p></div>';
  const [t,...old]=l;const items=Array.isArray(t.items)?t.items:[];
