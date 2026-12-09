@@ -8,10 +8,10 @@
 
 ## Voortgang
 
-- [ ] Stap 1 — Brain dump: waar wil ik over praten?
-- [ ] Stap 2 — Emotionele triggers kiezen
-- [ ] Stap 3 — 4 columns definiëren (column · wat het verkent · trigger)
-- [ ] Stap 4 — Columns met elkaar verbinden
+- [x] Stap 1 — Brain dump: waar wil ik over praten?
+- [x] Stap 2 — Emotionele triggers kiezen *(concept)*
+- [x] Stap 3 — 4–6 columns definiëren *(concept, 5 gekozen)* (column · wat het verkent · trigger)
+- [x] Stap 4 — Columns met elkaar verbinden *(concept)*
 - [ ] Stap 5 — Ideeënlijst (videotitels) per column / combinatie
 - [ ] Stap 6 — Hooks scripten
 - [ ] Stap 7 — Posten, testen (trial reels), data verzamelen
@@ -66,75 +66,82 @@ Hoe meer van onderstaande, hoe minder engagement:
 ### Stap 1 — Brain dump ✍️
 *Alles waar jij over wilt praten: concepten, overtuigingen, wat je verkoopt, wat je klanten meemaken. Niet filteren.*
 
-**Wat verkoop ik écht (de belofte, niet het product)?**
-✍️
+**Product:** abonnement, €47 per maand.
 
-**Voor wie is het? (beschrijf de mensen, niet de doelgroep-demografie)**
-✍️
+**Wat verkoop ik écht (de belofte, niet het product)?**
+**Regie en kracht terug over je eigen lichaam.** Dat gebeurt via inzicht: je leert reflecteren op je eigen gedrag, patronen en gewoontes, en je leert de basis van voeding en beweging die je altijd gemist hebt.
+*Kernboodschap: "Het ligt niet aan jou. Je mist de basis en het zicht op wat je écht doet."*
+
+**Voor wie is het? (beschrijf de mensen)**
+- Ouders van ongeveer 30–45 jaar, met een druk leven en vaak met (jonge) kinderen.
+- Er komt vaak veel tegelijk: nieuwe baan, huis gekocht, gezin. Het leven is anders geworden: minder bewegen, meer stress en daardoor andere (slechtere) keuzes.
+- Ze hebben **alles al geprobeerd**: diëten, shakes, detox. Ze zien eigenlijk geen uitweg meer.
+- Ze denken: *"Ik ben anders." "Het ligt aan mij." "Ik eet niet veel en kom tóch aan."*
+- Ze hebben geen inzicht in voeding en beweging en missen vooral de basis.
+- Ze kunnen niet reflecteren op hun gedrag en weten niet wat ze daadwerkelijk doen.
 
 **Onderwerpen / ideeën / overtuigingen:**
-- ✍️
-- ✍️
-- ✍️
-- ✍️
-- ✍️
-
-> 💡 Voorbeeld *Academie over Gewicht*: je verkoopt geen trainingsschema's maar **"eindelijk niet meer opnieuw hoeven beginnen"** / **rust en controle over je lijf**.
-
----
-
-### Stap 2 — Emotionele triggers ✍️
-*Vink aan wat jij wilt dat de kijker voelt. Voeg je eigen toe.*
-
-| ✓ | Trigger (wat de kijker denkt) | Bron | Mijn notitie |
-|---|---|---|---|
-| [ ] | "Hé, dat ben ik." / "Ben ik dat?" | Nate | |
-| [ ] | "Hé, dat zijn wij." | Nate | |
-| [ ] | "Zo heb ik het nog nooit uitgelegd gehoord." | Nate | |
-| [ ] | "Dat is pijnlijk accuraat." | Nate | |
-| [ ] | "Dat is absurd, belachelijk — en waar." | Nate | |
-| [ ] | "Ik wil echt dat dat ik ben." / "Kan ik dat ook?" | Nate | |
-| [ ] | ✍️ eigen trigger | | |
-| [ ] | ✍️ eigen trigger | | |
+- Het ligt niet aan jou, maar aan de basis die je mist.
+- Weinig eten en toch aankomen: wat er écht gebeurt.
+- Waarom diëten, shakes en detox niet blijven werken.
+- Patronen en gewoontes zien: wat doe je eigenlijk op een dag?
+- Het drukke ouderleven: stress, minder bewegen, keuzes onder druk.
+- Emotie-eten en eten als uitweg.
+- Terug naar hoe je je vroeger voelde: zelfvertrouwen, tevreden met je lichaam.
+- Prestatiedrang: alles-of-niets, en overal presteren behalve voor zichzelf (zie stap 2).
 
 ---
 
-### Stap 3 — Mijn 4 columns ✍️
-*Per column drie dingen: de column zelf · wat hij verkent · de trigger. Maak ze zo specifiek mogelijk.*
+### Stap 2 — Emotionele triggers ✅ *(concept)*
+
+**Gekozen kijkerreacties:**
+
+| ✓ | Trigger (wat de kijker denkt) | Waar het vandaan komt |
+|---|---|---|
+| [x] | **"Dat ben ik."** | "Ik ben anders", "het ligt aan mij", "ik heb alles al geprobeerd", niet tevreden met eigen lichaam |
+| [x] | **"Pijnlijk accuraat."** | Emotie-eten, het drukke ouderleven, gedrag dat ze zelf niet zien |
+| [x] | **"Ik wil dat dat ik weer ben."** | Hetzelfde willen als vroeger, zelfverzekerdheid, regie |
+| [ ] | "Hé, dat zijn wij." | *(niet gekozen; later testen, bijv. ouders onder elkaar)* |
+| [ ] | "Zo heb ik het nog nooit uitgelegd gehoord." | *(niet als hoofdtrigger gekozen, maar zit wel in column C1)* |
+| [ ] | "Absurd, belachelijk — en waar." | *(niet als hoofdtrigger gekozen, maar zit wel in column C4)* |
+
+**Prestatiedrang** betekent bij deze doelgroep twee dingen. Beide zijn bruikbaar als *descriptor-woord* in hooks:
+1. **Alles-of-niets:** het moet snel en perfect. Gaat één dag mis, dan stoppen ze en beginnen ze maandag opnieuw.
+2. **Overal presteren, behalve voor zichzelf:** op werk en in het gezin 100%, voor hun eigen lijf blijft niets over.
+
+---
+
+### Stap 3 — Mijn columns ✅ *(concept: 5 columns)*
 
 | # | Column | Wat het verkent | Emotionele trigger | Typische openingszin |
 |---|---|---|---|---|
-| C1 | ✍️ | ✍️ | ✍️ | ✍️ |
-| C2 | ✍️ | ✍️ | ✍️ | ✍️ |
-| C3 | ✍️ | ✍️ | ✍️ | ✍️ |
-| C4 | ✍️ | ✍️ | ✍️ | ✍️ |
-| C5 *(optioneel)* | | | | |
-| C6 *(optioneel)* | | | | |
+| **C1** | **Het ligt niet aan jou** | De basis die ze missen en de mythes: weinig eten en toch aankomen, waarom shakes en detox niet blijven werken, waarom het steeds misgaat | "Dat ben ik" → "Zo heb ik het nog nooit gehoord" | "Er is een type persoon dat bijna niks eet en tóch aankomt…" |
+| **C2** | **De alles-al-geprobeerd-ouder** | Identiteit: hun dieetgeschiedenis, "ik ben anders", alles-of-niets, de maandag-herstart, de stille wanhoop | "Dat ben ik." | "Heb je ooit gemerkt dat mensen die álles al geprobeerd hebben…" |
+| **C3** | **Het drukke ouderleven** | Nieuwe baan, huis, kinderen tegelijk; minder bewegen, stress, overal presteren behalve voor jezelf; **eten als uitweg / emotie-eten** valt hieronder | "Pijnlijk accuraat." | "Er zijn ouders die de hele dag voor iedereen klaarstaan en om 21:30…" |
+| **C4** | **Dieet-absurditeit** | De rare regels die we normaal vinden: detoxthee, "verdiend" toetje, geen koolhydraten na 18:00, de shake als lunch, de maandag-start | "Pijnlijk accuraat" / "Absurd en waar" | "Het is gek dat we normaal vinden dat…" |
+| **C5** | **Wat doe je écht op een dag?** | Reflectie: de onbewuste hapjes, de restjes van de kinderen, het verschil tussen wat je dénkt te doen en wat je doet | "Pijnlijk accuraat." | "Mensen die zeggen 'ik eet echt niet veel' doen vaak dit…" |
 
-**💡 Voorbeelden om op te reageren (niet overnemen zonder nadenken):**
-
-| Column | Wat het verkent | Trigger |
-|---|---|---|
-| **Identiteit: de eeuwige herstarter** | Mensen die elke maandag opnieuw beginnen, hun patronen, hun excuses, hun hoop | "Dat ben ik." |
-| **Eetgedrag in het wild** | Sociaal gedrag rond eten: verjaardagen, kantine, "ik neem maar een klein stukje" | "Pijnlijk accuraat." |
-| **Het lichaam is logischer dan je denkt** | Mechanismen (honger, slaap, stress, spierbehoud) helder uitgelegd | "Zo heb ik het nog nooit gehoord." |
-| **Wie het wél lukt** | Gewoontes en denkpatronen van mensen die het blijvend volhouden | "Ik wil dat dat ik ben." |
-| **Dieetcultuur-absurditeit** | De rare regels die we accepteren (geen fruit na 18:00, "verdiend" toetje) | "Absurd en waar." |
+> ⚠️ **Gat:** de trigger **"Ik wil dat dat ik weer ben"** heeft nog geen eigen column. Die raken we nu alleen via de *oplossingskant* van C1 en C5 (regie en inzicht terug). Twee opties:
+> - **A)** Zo laten en via combinaties testen.
+> - **B)** Een zesde column toevoegen, **"Terug naar wie je was"**: hoe mensen denken en doen die hun regie terugkregen.
 
 ---
 
-### Stap 4 — Columns verbinden ✍️
-*Kruis twee columns → schrijf in het vakje het type persoon/idee dat eruit komt. Hier zitten de video's waar niemand anders over praat.*
+### Stap 4 — Columns verbinden ✅ *(concept)*
+*Elke combinatie levert een specifiek type persoon op. Dit zijn de video's waar niemand anders over praat.*
 
-|   | C1 | C2 | C3 | C4 |
-|---|---|---|---|---|
-| **C1** | — | ✍️ | ✍️ | ✍️ |
-| **C2** | | — | ✍️ | ✍️ |
-| **C3** | | | — | ✍️ |
-| **C4** | | | | — |
-
-> 💡 Voorbeeld: *Eeuwige herstarter* × *Het lichaam is logisch* → "Mensen die álles weten over calorieën en toch elke maandag opnieuw beginnen."
-
+| Combinatie | Type persoon / idee |
+|---|---|
+| **C1 × C2** | De ouder die álle diëten kent, elke calorie weet, en tóch de basis mist |
+| **C1 × C3** | Waarom je aankomt sinds je nieuwe baan/huis/kind terwijl je "niks anders" eet (stress, slaap, minder bewegen) |
+| **C1 × C4** | Waarom detox en shakes voelen alsof ze werken: het eerste kilo's-verlies uitgelegd |
+| **C1 × C5** | "Ik eet echt weinig": wat er gebeurt als je het een week écht bijhoudt |
+| **C2 × C3** | De alles-of-niets-ouder die perfect wil beginnen, maar wiens leven nooit perfect is |
+| **C2 × C4** | De persoon met een keukenkastje vol shakes, detoxthee en weegschalen van vorige pogingen |
+| **C2 × C5** | De herstarter die elke maandag begint en nooit kijkt wat er op donderdag misgaat |
+| **C3 × C4** | Het "verdiende" wijntje/toetje na een dag waarin je voor iedereen klaarstond |
+| **C3 × C5** | Het moment ná het naar bed brengen van de kinderen: het enige uur voor jezelf, met de chipszak |
+| **C4 × C5** | De dieetregels die je volgt zonder dat je doorhebt dat je ze volgt |
 ---
 
 ### Stap 5 — Ideeënlijst (videotitels) ✍️
