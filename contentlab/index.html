@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contentlab</title>
+<meta name="claude:search" content="Een persoonlijke werkplek om korte video's te plannen en te meten. Je beheert columns met emotionele triggers, een ideeënlijst met hooks en een logboek met resultaten per post, zoals skip rate, kijkduur en nieuwe volgers. Het overzicht vergelijkt wat werkt per column, trigger, hook en platform. Lijkt op een content-tracker of contentkalender met analyse, in zwart en goud.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: nuchtere werkplaats van een coach; kort, direct, Nederlands
+   IDEA: het testlogboek van een redactie: elke hook is een experiment met een uitslag
+   PICTURE: de vergelijkingsbalken bovenaan het overzicht: welke column, trigger of hook wint
+   COLOUR and TYPE: zwart en goud van Academie over Gewicht; Manrope
+   LAYOUT: vaste tabbalk, één werkkolom tot 1240px, kaarten in een raster */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#151515,#f1f1f1);--mut:light-dark(#62605a,#9c9a94);--sf:light-dark(#f5f4f0,#151515);--sf2:light-dark(#ecebe6,#1e1e1e);--ln:light-dark(#e2e0d9,#2a2a2a);--gold:light-dark(#86650f,#c9a84c);--goldbg:light-dark(#f4ebd2,#2a2416);--good:light-dark(#1d7448,#5cc68f);--bad:light-dark(#b0281f,#ee7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,'Segoe UI',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(24px,3vw,32px);font-weight:800}h1 span{color:var(--gold)}
+h2{font-size:22px;font-weight:800;margin-bottom:12px}h3{font-size:17px;font-weight:800}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);padding:14px max(4vw,16px) 0}
+.top .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:10px}
+.tabs a{flex:none;padding:10px 14px;color:var(--mut);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.tabs a.on{color:var(--ink);border-color:var(--gold)}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+.status{font-size:13px;color:var(--mut)}
+.banner{background:var(--goldbg);border-radius:10px;padding:12px 16px;margin-bottom:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin-bottom:20px}
+.kpi{background:var(--sf);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(24px,3vw,30px);font-weight:800;white-space:nowrap}
+.kpi small,.mut{color:var(--mut);font-size:13px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:16px}
+.card p{margin:6px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:13px;padding:3px 9px;border-radius:99px;background:var(--sf2);white-space:nowrap}
+.chip.g{background:var(--goldbg);color:var(--gold);font-weight:600}
+.panel{display:grid;gap:16px;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start}
+@media(max-width:860px){.panel{grid-template-columns:minmax(0,1fr)}}
+.bars{display:grid;gap:10px;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 7.5em;gap:10px;align-items:center}
+.bar .t{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .tr{height:26px;background:var(--sf2);border-radius:6px;position:relative;overflow:hidden}
+.bar .f{position:absolute;inset:0 auto 0 0;background:var(--gold);border-radius:6px;transition:width .4s}
+.bar .avg{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.55}
+.bar .v{font-size:14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 6.5em}.bar .tr{grid-column:1/-1;order:3}}
+.up{color:var(--good)}.dn{color:var(--bad)}
+ul.ins{margin:8px 0 0;padding-left:18px}ul.ins li{margin:6px 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);cursor:pointer}
+button.p{background:var(--gold);border-color:var(--gold);color:light-dark(#fff,#0b0b0b)}
+button.s{min-height:36px;padding:4px 12px;font-size:14px}
+button.del{color:var(--bad)}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:10px 0 4px}
+.f2{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.ck{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);font-weight:400;margin:6px 0}.ck input{width:auto}
+dialog{border:0;border-radius:14px;padding:0;width:min(760px,96vw);max-height:92vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0009}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--bg);z-index:1}
+.db{padding:4px 20px 20px}
+.df{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--ln);position:sticky;bottom:0;background:var(--bg)}
+.hook{border-left:3px solid var(--gold);padding:2px 0 2px 10px;margin:6px 0;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600;white-space:nowrap}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--sf)}
+.scroll{overflow-x:auto}
+.empty{text-align:center;padding:40px 16px;color:var(--mut)}
+.gen{display:grid;gap:10px;margin-top:12px}
+@media(prefers-reduced-motion:reduce){.bar .f{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="top"><div class="row"><h1>Content<span>lab</span></h1><span class="status" id="st">Verbinden…</span></div>
+<nav class="tabs" id="tabs"><a href="#overzicht">Overzicht</a><a href="#ideeen">Ideeën</a><a href="#resultaten">Resultaten</a><a href="#columns">Columns</a></nav></header>
+<main id="m"><p class="mut">Laden…</p></main>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>(v===''||v==null||isNaN(+v))?null:+v;
+const per=(a,v)=>num(a)!=null&&num(v)>0?num(a)/num(v)*1000:null;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const t=new Date(),p=n=>String(n).padStart(2,'0');return t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())};
+const TRIG=["Dat ben ik","Pijnlijk accuraat","Ik wil dat dat ik weer ben","Nooit zo gehoord","Absurd en waar","Dat zijn wij"];
+const STAT=["idee","gescript","opgenomen","gepost","getest","winnaar","geschrapt"];
+const PLAT={ig:'Instagram',fb:'Facebook'};
+const M={
+ skip:{l:'Skip rate',u:'%',low:true,f:p=>num(p.skip)},
+ done:{l:'% bekeken',u:'%',f:p=>num(p.len)>0&&num(p.watch)!=null?Math.min(100,p.watch/p.len*100):null},
+ watch:{l:'Gem. kijkduur',u:'s',f:p=>num(p.watch)},
+ views:{l:'Weergaven',u:'',f:p=>num(p.views)},
+ fol:{l:'Volgers per 1.000 weergaven',u:'',f:p=>per(p.follows,p.views)},
+ shr:{l:'Shares per 1.000',u:'',f:p=>per(p.shares,p.views)},
+ sav:{l:'Saves per 1.000',u:'',f:p=>per(p.saves,p.views)},
+ eng:{l:'Interacties per 1.000',u:'',f:p=>num(p.views)>0?((+p.likes||0)+(+p.comments||0)+(+p.shares||0)+(+p.saves||0))/p.views*1000:null}};
+const G={col:'Column',trig:'Trigger',hook:'Hook-variant',plat:'Platform',trial:'Trial reel',idea:'Idee'};
+const S={cols:[],ideas:[],posts:[],profile:{},got:0,by:'col',met:'skip',fCol:'',fStat:'',q:''};
+let db=null,sample=null;
+const fmt=(v,u)=>v==null?'–':(Math.abs(v)>=100&&u!=='%'?Math.round(v).toLocaleString('nl-NL'):v.toLocaleString('nl-NL',{maximumFractionDigits:1}))+(u||'');
+const idea=id=>S.ideas.find(i=>i.id===id);
+const colName=c=>{const x=S.cols.find(k=>k.code===c);return x?c+' '+x.name:c};
+const sortedCols=()=>[...S.cols].sort((a,b)=>(a.order??99)-(b.order??99)||String(a.code).localeCompare(b.code));
+const execs=id=>S.posts.filter(p=>p.ideaId===id).length;
+const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+
+function keys(p,by){const i=idea(p.ideaId)||{};
+ if(by==='col')return i.columns?.length?i.columns.map(colName):['Zonder column'];
+ if(by==='trig')return [i.trigger||'Geen trigger'];
+ if(by==='hook')return ['Hook '+(p.hook||'?')];
+ if(by==='plat')return [PLAT[p.platform]||'Onbekend'];
+ if(by==='trial')return p.platform==='ig'?[p.trial?'Trial reel':'Normale reel']:[];
+ if(by==='idea')return [i.title?('#'+i.num+' '+i.title):'Onbekend idee'];return []}
+function groups(by,met){const f=M[met].f,o={};
+ for(const p of S.posts){const v=f(p);if(v==null)continue;for(const k of keys(p,by))(o[k]??=[]).push(v)}
+ return Object.entries(o).map(([k,v])=>({k,n:v.length,a:avg(v)})).sort((x,y)=>M[met].low?x.a-y.a:y.a-x.a)}
+function overall(met){return avg(S.posts.map(M[met].f))}
+
+/* ---------- views ---------- */
+function vOverview(){
+ if(!S.posts.length)return `<div class="empty"><h2>Nog geen resultaten</h2><p>Log je eerste post. Daarna zie je hier welke column, trigger en hook het beste werkt.</p><button class="p" data-act="newpost">Post loggen</button></div>`+vNext();
+ const k=[['Posts gelogd',S.posts.length,''],['Gem. skip rate',overall('skip'),'%'],['Gem. % bekeken',overall('done'),'%'],['Volgers per 1.000',overall('fol'),''],['Shares per 1.000',overall('shr'),'']];
+ const g=groups(S.by,S.met),mx=Math.max(...g.map(x=>x.a),1),ov=overall(S.met),u=M[S.met].u;
+ const bars=g.length?g.map(x=>{const d=ov?((x.a-ov)/ov*100):0,good=M[S.met].low?d<0:d>0;
+  return `<div class="bar"><span class="t" title="${esc(x.k)}">${esc(x.k)}</span><span class="tr"><span class="f" style="width:${(x.a/mx*100).toFixed(1)}%"></span>${ov!=null?`<span class="avg" style="left:${(ov/mx*100).toFixed(1)}%"></span>`:''}</span><span class="v">${fmt(x.a,u)} <small class="${Math.abs(d)<3?'mut':good?'up':'dn'}">${d>0?'+':''}${Math.round(d)}%</small><br><small class="mut">${x.n} post${x.n>1?'s':''}</small></span></div>`}).join(''):'<p class="mut">Geen posts met deze waarde ingevuld.</p>';
+ return `<div class="kpis">${k.map(([l,v,u])=>`<div class="kpi"><small>${l}</small><b>${typeof v==='number'&&l!=='Posts gelogd'?fmt(v,u):v??'–'}</b></div>`).join('')}</div>
+ <div class="panel"><section class="card"><h2>Wat werkt?</h2>
+ <div class="f2"><div><label for="by">Vergelijk per</label><select id="by">${Object.entries(G).map(([v,l])=>`<option value="${v}"${S.by===v?' selected':''}>${l}</option>`).join('')}</select></div>
+ <div><label for="met">Meet op</label><select id="met">${Object.entries(M).map(([v,o])=>`<option value="${v}"${S.met===v?' selected':''}>${o.l}${o.low?' (lager = beter)':''}</option>`).join('')}</select></div></div>
+ <div class="bars">${bars}</div><p class="mut">Beste bovenaan. De streep is jouw gemiddelde (${fmt(ov,u)}). Het percentage is het verschil met dat gemiddelde.</p></section>
+ <section class="card"><h2>Conclusies</h2><ul class="ins">${insights().map(t=>`<li>${t}</li>`).join('')}</ul></section></div>`+vNext()+vTop()}
+function insights(){const out=[];
+ for(const [met,word] of [['skip','houdt mensen het best vast'],['fol','levert de meeste volgers op']]){
+  const g=groups('col',met).filter(x=>x.n>=2);if(g.length<2)continue;const b=g[0],w=g[g.length-1],u=M[met].u;
+  out.push(`<b>${esc(b.k)}</b> ${word}: ${fmt(b.a,u)} ${M[met].l.toLowerCase()} (${b.n} posts). Zwakst: <b>${esc(w.k)}</b> met ${fmt(w.a,u)}.`)}
+ const h=groups('hook','skip').filter(x=>x.n>=2);if(h.length>1)out.push(`<b>${esc(h[0].k)}</b> heeft de laagste skip rate van je hook-varianten (${fmt(h[0].a,'%')}).`);
+ const ovS=overall('skip'),ovF=overall('fol');
+ for(const i of S.ideas){const ps=S.posts.filter(p=>p.ideaId===i.id);if(ps.length<3||i.status==='geschrapt'||i.status==='winnaar')continue;
+  const s=avg(ps.map(M.skip.f)),f=avg(ps.map(M.fol.f));
+  if(s!=null&&ovS!=null&&s>ovS*1.1&&(f==null||ovF==null||f<ovF))out.push(`Idee <b>#${i.num} ${esc(i.title)}</b> scoort na ${ps.length} uitvoeringen onder je gemiddelde. Kandidaat om te schrappen.`);
+  else if(s!=null&&ovS!=null&&s<ovS*.9)out.push(`Idee <b>#${i.num} ${esc(i.title)}</b> scoort na ${ps.length} uitvoeringen boven je gemiddelde. Kandidaat voor winnaar of serie.`)}
+ if(S.posts.length<6)out.push('Je hebt nog weinig posts. Zie dit als een eerste richting, nog niet als harde conclusie.');
+ if(!out.length)out.push('Nog geen duidelijke verschillen. Log meer posts per column (minimaal 2) om te vergelijken.');
+ return out}
+function vNext(){const l=S.ideas.filter(i=>{const n=execs(i.id);return n>0&&n<3&&!['geschrapt','winnaar'].includes(i.status)});
+ return l.length?`<section class="card" style="margin-top:16px"><h2>Nog doortesten</h2><p class="mut">Elk idee krijgt 3 tot 5 uitvoeringen voordat je oordeelt.</p><div class="chips">${l.map(i=>`<button class="s" data-act="idea" data-id="${esc(i.id)}">#${esc(i.num)} ${esc(i.title)} · ${execs(i.id)}/3</button>`).join('')}</div></section>`:''}
+function vTop(){const ps=S.posts.filter(p=>M.skip.f(p)!=null).sort((a,b)=>a.skip-b.skip).slice(0,5);
+ return ps.length?`<section class="card" style="margin-top:16px"><h2>Sterkste hooks (laagste skip rate)</h2>${ps.map(p=>`<p><b>${fmt(+p.skip,'%')}</b> · <span class="mut">${esc(idea(p.ideaId)?.title||'')}</span>${p.hookText?`<span class="hook" style="display:block">${esc(p.hookText)}</span>`:''}</p>`).join('')}</section>`:''}
+
+function vIdeas(){const q=S.q.toLowerCase();
+ const l=S.ideas.filter(i=>(!S.fCol||i.columns?.includes(S.fCol))&&(!S.fStat||i.status===S.fStat)&&(!q||(i.title+' '+(i.hookA||'')+' '+(i.descriptor||'')).toLowerCase().includes(q))).sort((a,b)=>(a.num||0)-(b.num||0));
+ return `<div class="tools"><button class="p" data-act="newidea">Nieuw idee</button>${sample?'<button data-act="genideas">Genereer ideeën met Claude</button>':''}
+ <select id="fCol" style="width:auto"><option value="">Alle columns</option>${sortedCols().map(c=>`<option value="${esc(c.code)}"${S.fCol===c.code?' selected':''}>${esc(c.code+' '+c.name)}</option>`).join('')}</select>
+ <select id="fStat" style="width:auto"><option value="">Alle statussen</option>${STAT.map(s=>`<option${S.fStat===s?' selected':''}>${s}</option>`).join('')}</select>
+ <input id="q" type="search" placeholder="Zoeken" value="${esc(S.q)}" style="width:auto;flex:1 1 160px"></div>
+ ${l.length?`<div class="grid">${l.map(i=>{const n=execs(i.id);return `<article class="card"><div class="chips"><span class="chip g">#${esc(i.num)}</span><span class="chip">${esc(i.status||'idee')}</span>${n?`<span class="chip">${n}/5 getest</span>`:''}</div>
+ <h3 style="margin:10px 0 6px">${esc(i.title)}</h3><div class="chips">${(i.columns||[]).map(c=>`<span class="chip">${esc(colName(c))}</span>`).join('')}</div>
+ <p class="mut">${esc(i.trigger||'')}${i.descriptor?' · “'+esc(i.descriptor)+'”':''}</p>${i.hookA?`<div class="hook">${esc(i.hookA)}</div>`:''}
+ <div class="tools" style="margin:10px 0 0"><button class="s" data-act="idea" data-id="${esc(i.id)}">Openen</button><button class="s" data-act="newpost" data-id="${esc(i.id)}">Post loggen</button></div></article>`}).join('')}</div>`:'<div class="empty">Geen ideeën gevonden.</div>'}`}
+
+function vPosts(){const l=[...S.posts].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ return `<div class="tools"><button class="p" data-act="newpost">Post loggen</button><span class="mut">Klik op een rij om te bewerken. Lege velden tellen niet mee in de analyse.</span></div>
+ ${l.length?`<div class="scroll"><table class="stack"><thead><tr><th>Datum</th><th>Idee</th><th>Platform</th><th>Uitv.</th><th>Hook</th><th class="n">Weergaven</th><th class="n">Skip</th><th class="n">% bekeken</th><th class="n">Volgers</th><th class="n">Shares</th><th class="n">Saves</th></tr></thead><tbody>
+ ${l.map(p=>{const i=idea(p.ideaId);return `<tr data-act="post" data-id="${esc(p.id)}"><td style="white-space:nowrap">${esc(p.date)}</td><td>${i?'#'+esc(i.num)+' '+esc(i.title):'–'}</td><td>${esc(PLAT[p.platform]||'')}${p.trial?' · trial':''}</td><td>${esc(p.exec||'')}</td><td>${esc(p.hook||'')}</td><td class="n">${fmt(num(p.views),'')}</td><td class="n">${fmt(num(p.skip),'%')}</td><td class="n">${fmt(M.done.f(p),'%')}</td><td class="n">${fmt(num(p.follows),'')}</td><td class="n">${fmt(num(p.shares),'')}</td><td class="n">${fmt(num(p.saves),'')}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nog geen posts gelogd.</div>'}`}
+
+function vCols(){const pr=S.profile||{};
+ return `<section class="card" style="margin-bottom:16px"><h2>Profiel</h2><p class="mut">Claude gebruikt dit bij het schrijven van hooks en ideeën.</p>
+ <label for="pOffer">Wat verkoop ik écht?</label><textarea id="pOffer">${esc(pr.offer||'')}</textarea>
+ <label for="pAud">Voor wie?</label><textarea id="pAud">${esc(pr.audience||'')}</textarea>
+ <label for="pVoice">Regels voor toon en inhoud</label><textarea id="pVoice">${esc(pr.voice||'')}</textarea>
+ <div class="tools" style="margin:12px 0 0"><button class="p" data-act="saveprof">Profiel opslaan</button></div></section>
+ <div class="tools"><button data-act="addcol">Column toevoegen</button><span class="mut">Werk met 4 tot 6 columns. Schrap wat na het testen niet werkt.</span></div>
+ <div class="grid">${sortedCols().map(c=>{const g=groups('col','skip').find(x=>x.k===colName(c.code)),f=groups('col','fol').find(x=>x.k===colName(c.code));const id=esc(c.id);
+ return `<article class="card"><div class="chips"><span class="chip g">${esc(c.code)}</span>${g?`<span class="chip">skip ${fmt(g.a,'%')}</span>`:''}${f?`<span class="chip">${fmt(f.a,'')} volgers/1.000</span>`:''}</div>
+ <label for="c-n-${id}">Column</label><input id="c-n-${id}" value="${esc(c.name)}">
+ <label for="c-e-${id}">Wat het verkent</label><textarea id="c-e-${id}">${esc(c.explores||'')}</textarea>
+ <div class="f2"><div><label for="c-t-${id}">Trigger</label><input id="c-t-${id}" value="${esc(c.trigger||'')}"></div><div><label for="c-o-${id}">Toon</label><input id="c-o-${id}" value="${esc(c.tone||'')}"></div></div>
+ <label for="c-p-${id}">Typische openingszin</label><input id="c-p-${id}" value="${esc(c.opening||'')}">
+ <div class="tools" style="margin:12px 0 0"><button class="s p" data-act="savecol" data-id="${id}">Opslaan</button><button class="s del" data-act="delcol" data-id="${id}">Verwijderen</button></div></article>`}).join('')}</div>`}
+
+/* ---------- dialogs ---------- */
+const dlg=$('#dlg');
+function open(title,body,foot){dlg.innerHTML=`<div class="dh"><h2 style="margin:0">${title}</h2><button class="s" data-act="close" aria-label="Sluiten">Sluiten</button></div><div class="db">${body}</div><div class="df">${foot}</div>`;if(!dlg.open)dlg.showModal()}
+const val=id=>$('#'+id)?.value.trim()??'';
+const CHECK=['Observatie over mensen, niet over mij','Binnen één zin duidelijk voor wie en waarover','Geen aanloop of context (arrive late)','Specifiek descriptor-woord erin','Klinkt als een gesprek, niet als een college','Snapt iemand die mij nooit zag het meteen?'];
+function ideaForm(i){i=i||{id:'',num:Math.max(0,...S.ideas.map(x=>+x.num||0))+1,status:'idee',columns:[],check:[]};
+ open(i.id?'Idee #'+esc(i.num):'Nieuw idee',`<input type="hidden" id="iId" value="${esc(i.id)}"><input type="hidden" id="iNum" value="${esc(i.num)}">
+ <label for="iTitle">Videotitel</label><input id="iTitle" value="${esc(i.title||'')}">
+ <label>Column(s)</label><div class="chips">${sortedCols().map(c=>`<label class="ck chip"><input type="checkbox" name="iCol" value="${esc(c.code)}"${i.columns?.includes(c.code)?' checked':''}>${esc(c.code+' '+c.name)}</label>`).join('')}</div>
+ <div class="f2"><div><label for="iDesc">Descriptor-woord</label><input id="iDesc" value="${esc(i.descriptor||'')}"></div>
+ <div><label for="iTrig">Trigger</label><select id="iTrig"><option value="">–</option>${TRIG.map(t=>`<option${i.trigger===t?' selected':''}>${t}</option>`).join('')}</select></div>
+ <div><label for="iStat">Status</label><select id="iStat">${STAT.map(s=>`<option${i.status===s?' selected':''}>${s}</option>`).join('')}</select></div></div>
+ <label for="iA">Hook A</label><textarea id="iA">${esc(i.hookA||'')}</textarea>
+ <label for="iB">Hook B</label><textarea id="iB">${esc(i.hookB||'')}</textarea>
+ <label for="iC">Hook C</label><textarea id="iC">${esc(i.hookC||'')}</textarea>
+ <label for="iBody">Daarna (wat de video uitlegt)</label><textarea id="iBody" style="min-height:110px">${esc(i.body||'')}</textarea>
+ <label for="iClose">Afsluiter</label><input id="iClose" value="${esc(i.closer||'')}">
+ <label>Hook-check</label>${CHECK.map((c,k)=>`<label class="ck"><input type="checkbox" name="iChk" value="${k}"${i.check?.includes(k)?' checked':''}>${c}</label>`).join('')}
+ <label for="iNotes">Notities</label><textarea id="iNotes">${esc(i.notes||'')}</textarea><p class="mut" id="gMsg"></p>`,
+ `${i.id?`<button class="del" data-act="delidea" data-id="${esc(i.id)}">Verwijderen</button>`:''}${sample?'<button data-act="genhooks">Schrijf hooks met Claude</button>':''}<button class="p" data-act="saveidea">Opslaan</button>`)}
+function postForm(p,ideaId){const isNew=!p;p=p||{id:'',date:today(),platform:'ig',ideaId:ideaId||'',hook:'A'};
+ if(isNew&&p.ideaId){p.exec=execs(p.ideaId)+1;p.hookText=idea(p.ideaId)?.hookA||''}
+ const n=(id,l,v,u)=>`<div><label for="${id}">${l}${u?' ('+u+')':''}</label><input id="${id}" type="number" inputmode="decimal" min="0" step="any" value="${esc(v??'')}"></div>`;
+ open(isNew?'Post loggen':'Post bewerken',`<input type="hidden" id="pId" value="${esc(p.id)}">
+ <label for="pIdea">Idee</label><select id="pIdea"><option value="">– kies –</option>${[...S.ideas].sort((a,b)=>a.num-b.num).map(i=>`<option value="${esc(i.id)}"${p.ideaId===i.id?' selected':''}>#${esc(i.num)} ${esc(i.title)}</option>`).join('')}</select>
+ <div class="f2"><div><label for="pDate">Datum</label><input id="pDate" type="date" value="${esc(p.date)}"></div>
+ <div><label for="pPlat">Platform</label><select id="pPlat">${Object.entries(PLAT).map(([k,l])=>`<option value="${k}"${p.platform===k?' selected':''}>${l}</option>`).join('')}</select></div>
+ ${n('pExec','Uitvoering nr.',p.exec)}<div><label for="pHook">Hook gebruikt</label><select id="pHook">${['A','B','C','Eigen'].map(h=>`<option${p.hook===h?' selected':''}>${h}</option>`).join('')}</select></div></div>
+ <label for="pHookText">Hooktekst zoals gebruikt</label><textarea id="pHookText">${esc(p.hookText||'')}</textarea>
+ <label for="pChanged">Wat was anders dan de vorige uitvoering?</label><input id="pChanged" value="${esc(p.changed||'')}">
+ <label class="ck"><input type="checkbox" id="pTrial"${p.trial?' checked':''}>Trial reel (alleen getoond aan niet-volgers)</label>
+ <h3 style="margin-top:16px">Cijfers</h3><p class="mut">Instagram: tik op de reel → Inzichten. Facebook-privéprofiel toont vaak minder cijfers; vul in wat je ziet.</p>
+ <div class="f2">${n('pLen','Videolengte',p.len,'sec')}${n('pViews','Weergaven',p.views)}${n('pReach','Accounts bereikt',p.reach)}${n('pSkip','Skip rate',p.skip,'%')}${n('pWatch','Gem. kijkduur',p.watch,'sec')}${n('pLikes','Likes',p.likes)}${n('pCom','Reacties',p.comments)}${n('pShr','Shares',p.shares)}${n('pSav','Saves',p.saves)}${n('pFol','Volgers erbij',p.follows)}</div>
+ <label for="pNotes">Notities (wat zag je in de reacties?)</label><textarea id="pNotes">${esc(p.notes||'')}</textarea>`,
+ `${p.id?`<button class="del" data-act="delpost" data-id="${esc(p.id)}">Verwijderen</button>`:''}<button class="p" data-act="savepost">Opslaan</button>`);
+ if(p.platform!=='ig')$('#pTrial').closest('label').style.display='none'}
+function genForm(){open('Genereer ideeën met Claude',`<p class="mut">Kies één column voor een gewoon idee, of twee voor een combinatie. Combinaties geven de meest specifieke video's.</p>
+ <label>Column(s)</label><div class="chips">${sortedCols().map(c=>`<label class="ck chip"><input type="checkbox" name="gCol" value="${esc(c.code)}">${esc(c.code+' '+c.name)}</label>`).join('')}</div>
+ <div class="f2"><div><label for="gN">Aantal</label><select id="gN"><option>3</option><option selected>5</option><option>8</option></select></div><div><label for="gExtra">Extra richting (optioneel)</label><input id="gExtra" placeholder="bijv. over de feestdagen"></div></div>
+ <p class="mut" id="gMsg"></p><div class="gen" id="gOut"></div>`,`<button class="p" data-act="rungen">Genereer</button>`)}
+
+/* ---------- Claude ---------- */
+function ctx(){const pr=S.profile||{},ov=overall('skip');
+ const ranked=S.posts.filter(p=>num(p.skip)!=null&&p.hookText).sort((a,b)=>a.skip-b.skip);
+ const lines=a=>a.map(p=>`- "${p.hookText}" (skip ${p.skip}%, volgers/1000 ${fmt(M.fol.f(p),'')})`).join('\n')||'- nog geen data';
+ return `Je schrijft korte video's (Instagram Reels) in het Nederlands voor een coach.
+WAT IK VERKOOP: ${pr.offer||''}
+DOELGROEP: ${pr.audience||''}
+REGELS VOOR TOON EN INHOUD: ${pr.voice||''}
+HOOK-SYSTEEM (Nate Gaffney): open met een observatie over mensen ("Er is een type persoon dat…", "Heb je ooit gemerkt dat mensen die…"), niet over mezelf. Begin midden in het gesprek, zonder aanloop. Zeg in de eerste zin voor wie en waarover. Maak het specifiek met één beschrijvend woord. Klink als een gesprek, niet als een college. Hook maximaal ongeveer 15 woorden, spreektaal.
+COLUMNS:
+${sortedCols().map(c=>`${c.code} ${c.name}: verkent ${c.explores}. Trigger: ${c.trigger}. Toon: ${c.tone}.`).join('\n')}
+BESTAANDE TITELS (niet herhalen): ${S.ideas.map(i=>i.title).join(' | ')}
+BESTE HOOKS TOT NU (laagste skip rate, gemiddeld ${fmt(ov,'%')}):
+${lines(ranked.slice(0,5))}
+ZWAKSTE HOOKS:
+${lines(ranked.slice(-3).reverse())}
+Gebruik wat werkt, vermijd wat niet werkt. Geen medische claims, geen "spaarstand", geen schaamte of schuld.`}
+async function askJSON(prompt){
+ if(typeof sample.json==='function'){try{return await sample.json(prompt,{modelTier:'default'})}catch(e){if(e?.code)throw e}}
+ const r=await sample(prompt,{modelTier:'default'});const t=r.text,s=t.search(/[\[{]/),e=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));return JSON.parse(t.slice(s,e+1))}
+const errMsg=e=>e?.code==='rate_limited'?'Even te vaak gevraagd. Probeer het over een minuut opnieuw.':e?.code==='not_granted'?'Claude heeft geen toestemming gekregen.':'Dat lukte niet. Probeer het opnieuw.';
+async function genHooks(btn){const t=val('iTitle');if(!t){$('#gMsg').textContent='Vul eerst een titel in.';return}
+ const cols=[...document.querySelectorAll('[name=iCol]:checked')].map(x=>x.value);btn.disabled=true;$('#gMsg').textContent='Claude schrijft…';
+ try{const r=await askJSON(ctx()+`\n\nOPDRACHT: schrijf voor de video "${t}" (columns: ${cols.join(', ')||'vrij'}, trigger: ${val('iTrig')||'vrij'}, descriptor-woord: ${val('iDesc')||'kies zelf'}) drie verschillende hooks om te testen, de uitleg in 3 tot 5 korte punten en een afsluiter van één zin. Antwoord alleen met JSON: {"hookA":"","hookB":"","hookC":"","body":["",""],"closer":"","descriptor":""}`);
+  for(const [k,id] of [['hookA','iA'],['hookB','iB'],['hookC','iC'],['closer','iClose']])if(typeof r[k]==='string')$('#'+id).value=r[k];
+  if(Array.isArray(r.body))$('#iBody').value=r.body.map(x=>'- '+String(x)).join('\n');if(!val('iDesc')&&typeof r.descriptor==='string')$('#iDesc').value=r.descriptor;
+  $('#gMsg').textContent='Klaar. Pas aan naar hoe jij praat en klik op Opslaan.'}catch(e){$('#gMsg').textContent=errMsg(e)}finally{btn.disabled=false}}
+let genList=[];
+async function runGen(btn){const cols=[...document.querySelectorAll('[name=gCol]:checked')].map(x=>x.value);if(!cols.length){$('#gMsg').textContent='Kies minstens één column.';return}
+ btn.disabled=true;$('#gMsg').textContent='Claude bedenkt ideeën…';$('#gOut').innerHTML='';
+ try{const r=await askJSON(ctx()+`\n\nOPDRACHT: bedenk ${val('gN')} nieuwe video-ideeën ${cols.length>1?'die de columns '+cols.join(' en ')+' combineren':'binnen column '+cols[0]}. ${val('gExtra')?'Extra richting: '+val('gExtra')+'.':''} Gebruik titelvormen als "De persoon die…", "Mensen die…", "Het ding dat we over het hoofd zien…". Antwoord alleen met een JSON-array: [{"title":"","descriptor":"","trigger":"één van: ${TRIG.join(' / ')}","hookA":"","hookB":"","hookC":""}]`);
+  genList=(Array.isArray(r)?r:r.ideas||[]).filter(x=>x&&typeof x.title==='string').map(x=>({...x,columns:cols}));
+  $('#gOut').innerHTML=genList.map((x,k)=>`<div class="card"><h3>${esc(x.title)}</h3><p class="mut">${esc(x.trigger||'')} · “${esc(x.descriptor||'')}”</p><div class="hook">A: ${esc(x.hookA||'')}</div><div class="hook">B: ${esc(x.hookB||'')}</div><div class="hook">C: ${esc(x.hookC||'')}</div><button class="s" data-act="addgen" data-k="${k}">Toevoegen aan ideeën</button></div>`).join('')||'<p class="mut">Geen bruikbare ideeën ontvangen. Probeer opnieuw.</p>';
+  $('#gMsg').textContent=''}catch(e){$('#gMsg').textContent=errMsg(e)}finally{btn.disabled=false}}
+
+/* ---------- save ---------- */
+async function put(coll,id,data){if(!db){flash('Niet verbonden: opslaan lukt nu niet.');return false}try{await db.collection(coll).doc(id).set(data);flash('Opgeslagen');return true}catch(e){flash('Opslaan mislukt: '+(e?.message||'onbekende fout'));return false}}
+async function del(coll,id){if(!db)return;try{await db.collection(coll).doc(id).delete();flash('Verwijderd')}catch(e){flash('Verwijderen mislukt')}}
+let ft;function flash(t){$('#st').textContent=t;clearTimeout(ft);ft=setTimeout(()=>$('#st').textContent=db?'Opgeslagen in je database':'Niet verbonden',2500)}
+const armed=new Set();function sure(btn){const k=btn.dataset.act+btn.dataset.id;if(armed.has(k))return true;armed.add(k);btn.textContent='Zeker? Klik nogmaals';setTimeout(()=>armed.delete(k),4000);return false}
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ if(a==='close')dlg.close();
+ else if(a==='newidea')ideaForm();
+ else if(a==='idea')ideaForm(idea(id));
+ else if(a==='newpost')postForm(null,id);
+ else if(a==='post')postForm(S.posts.find(p=>p.id===id));
+ else if(a==='genideas')genForm();
+ else if(a==='genhooks')genHooks(b);
+ else if(a==='rungen')runGen(b);
+ else if(a==='addgen'){const x=genList[+b.dataset.k];if(!x)return;const nid=uid();b.disabled=true;
+  if(await put('ideas',nid,{num:Math.max(0,...S.ideas.map(i=>+i.num||0))+1,title:x.title,columns:x.columns,descriptor:String(x.descriptor||''),trigger:TRIG.includes(x.trigger)?x.trigger:'',status:'idee',hookA:String(x.hookA||''),hookB:String(x.hookB||''),hookC:String(x.hookC||''),created:Date.now()}))b.textContent='Toegevoegd';else b.disabled=false}
+ else if(a==='saveidea'){if(!val('iTitle')){$('#gMsg').textContent='Vul een titel in.';return}const nid=val('iId')||uid(),old=idea(nid)||{};
+  const d={...old,num:+val('iNum')||1,title:val('iTitle'),columns:[...document.querySelectorAll('[name=iCol]:checked')].map(x=>x.value),descriptor:val('iDesc'),trigger:val('iTrig'),status:val('iStat'),hookA:val('iA'),hookB:val('iB'),hookC:val('iC'),body:val('iBody'),closer:val('iClose'),notes:val('iNotes'),check:[...document.querySelectorAll('[name=iChk]:checked')].map(x=>+x.value),updated:Date.now()};delete d.id;d.created??=Date.now();
+  if(await put('ideas',nid,d))dlg.close()}
+ else if(a==='delidea'){if(!sure(b))return;await del('ideas',id);dlg.close()}
+ else if(a==='savepost'){if(!val('pIdea')){alertIn('Kies een idee.');return}const nid=val('pId')||uid(),old=S.posts.find(p=>p.id===nid)||{};
+  const g=k=>num(val(k));const d={...old,ideaId:val('pIdea'),date:val('pDate')||today(),platform:val('pPlat'),exec:g('pExec'),hook:val('pHook'),hookText:val('pHookText'),changed:val('pChanged'),trial:$('#pTrial').checked,len:g('pLen'),views:g('pViews'),reach:g('pReach'),skip:g('pSkip'),watch:g('pWatch'),likes:g('pLikes'),comments:g('pCom'),shares:g('pShr'),saves:g('pSav'),follows:g('pFol'),notes:val('pNotes'),updated:Date.now()};delete d.id;d.created??=Date.now();
+  if(await put('posts',nid,d)){const i=idea(d.ideaId);if(i&&['idee','gescript','opgenomen'].includes(i.status)){const c={...i};delete c.id;c.status='gepost';put('ideas',i.id,c)}dlg.close()}}
+ else if(a==='delpost'){if(!sure(b))return;await del('posts',id);dlg.close()}
+ else if(a==='saveprof')put('settings','profile',{offer:val('pOffer'),audience:val('pAud'),voice:val('pVoice'),updated:Date.now()});
+ else if(a==='savecol'){const c=S.cols.find(x=>x.id===id);if(!c)return;const d={...c,name:val('c-n-'+id),explores:val('c-e-'+id),trigger:val('c-t-'+id),tone:val('c-o-'+id),opening:val('c-p-'+id)};delete d.id;put('columns',id,d)}
+ else if(a==='delcol'){if(!sure(b))return;del('columns',id)}
+ else if(a==='addcol'){const n=Math.max(0,...S.cols.map(c=>+String(c.code).replace(/\D/g,'')||0))+1;put('columns','C'+n,{code:'C'+n,name:'Nieuwe column',explores:'',trigger:'',tone:'',opening:'',order:n})}
+});
+function alertIn(t){const m=dlg.querySelector('.df');let p=m.querySelector('.mut');if(!p){p=document.createElement('span');p.className='mut';m.prepend(p)}p.textContent=t}
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='by'){S.by=t.value;render()}else if(t.id==='met'){S.met=t.value;render()}
+ else if(t.id==='fCol'){S.fCol=t.value;render()}else if(t.id==='fStat'){S.fStat=t.value;render()}
+ else if(t.id==='pIdea'||t.id==='pHook'){const i=idea(val('pIdea'));if(!i)return;if(t.id==='pIdea'&&!val('pId'))$('#pExec').value=execs(i.id)+1;const h=val('pHook');if(h!=='Eigen')$('#pHookText').value=i['hook'+h]||''}
+ else if(t.id==='pPlat')$('#pTrial').closest('label').style.display=t.value==='ig'?'':'none'});
+let qt;document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{render();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)},250)}});
+
+/* ---------- routing + data ---------- */
+const V={overzicht:vOverview,ideeen:vIdeas,resultaten:vPosts,columns:vCols};
+function render(){const r=location.hash.slice(1);const k=V[r]?r:'overzicht';
+ for(const a of document.querySelectorAll('#tabs a'))a.classList.toggle('on',a.getAttribute('href')==='#'+k);
+ if(S.got<4){$('#m').innerHTML='<p class="mut">Gegevens laden…</p>';return}
+ const ae=document.activeElement;if(k==='columns'&&ae&&ae.closest&&ae.closest('#m')&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return;
+ $('#m').innerHTML=(db?'':'<div class="banner">Open deze pagina in Claude en log in om je gegevens op te slaan.</div>')+V[k]()}
+addEventListener('hashchange',render);render();
+const to=setTimeout(()=>{if(S.got<4){S.got=4;$('#st').textContent='Database reageert niet. Herlaad de pagina.';render()}},10000);
+(async()=>{try{db=await claude.use('db')}catch(e){db=null}
+ try{sample=await claude.use('sample')}catch(e){sample=null}
+ if(!db){clearTimeout(to);S.got=4;$('#st').textContent='Niet verbonden';render();return}
+ $('#st').textContent='Opgeslagen in je database';
+ const seen=new Set(),done=k=>{if(!seen.has(k)){seen.add(k);S.got=seen.size;if(S.got>=4)clearTimeout(to)}render()};
+ const err=k=>()=>{$('#st').textContent='Kon gegevens niet laden';done(k)};
+ db.collection('columns').onSnapshot(s=>{S.cols=s.docs.map(d=>({id:d.id,...d.data()}));done('c')},err('c'));
+ db.collection('ideas').onSnapshot(s=>{S.ideas=s.docs.map(d=>({id:d.id,...d.data()}));done('i')},err('i'));
+ db.collection('posts').onSnapshot(s=>{S.posts=s.docs.map(d=>({id:d.id,...d.data()}));done('p')},err('p'));
+ db.doc('settings/profile').onSnapshot(s=>{S.profile=s.exists?s.data():{};done('s')},err('s'));
+})();
+}
+</script>
+</body>
+</html>

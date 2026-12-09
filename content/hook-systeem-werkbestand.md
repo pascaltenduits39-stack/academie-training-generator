@@ -310,3 +310,9 @@ Nate haalt bijna al zijn volgers uit **één serie** (bij hem: *"interesting peo
 | Kandidaat-serie | Gebaseerd op column(s) | Vaste openingszin | Bewijs (winnende video's) |
 |---|---|---|---|
 | ✍️ | | | |
+
+---
+
+## App: Contentlab
+Vanaf nu werk je in de app: https://claude.ai/artifact/NXYrWT31PVMxiHFvRsRigf (broncode: `contentlab/index.html`).
+Columns, profiel en ideeën #1–18 staan in de app. **Dit bestand is vanaf nu naslag; de app is leidend.**
