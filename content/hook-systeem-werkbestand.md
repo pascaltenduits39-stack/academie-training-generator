@@ -9,11 +9,11 @@
 ## Voortgang
 
 - [x] Stap 1 — Brain dump: waar wil ik over praten?
-- [x] Stap 2 — Emotionele triggers kiezen *(concept)*
-- [x] Stap 3 — 4–6 columns definiëren *(concept, 5 gekozen)* (column · wat het verkent · trigger)
-- [x] Stap 4 — Columns met elkaar verbinden *(concept)*
-- [ ] Stap 5 — Ideeënlijst (videotitels) per column / combinatie
-- [ ] Stap 6 — Hooks scripten
+- [x] Stap 2 — Emotionele triggers kiezen
+- [x] Stap 3 — 4–6 columns definiëren *(6 columns)* (column · wat het verkent · trigger)
+- [x] Stap 4 — Columns met elkaar verbinden
+- [x] Stap 5 — Ideeënlijst (videotitels) per column / combinatie
+- [ ] Stap 6 — Hooks scripten *(eerste 3 klaar als concept)*
 - [ ] Stap 7 — Posten, testen (trial reels), data verzamelen
 - [ ] Stap 8 — Evalueren: doorgaan, herschrijven of schrappen
 
@@ -92,7 +92,7 @@ Hoe meer van onderstaande, hoe minder engagement:
 
 ---
 
-### Stap 2 — Emotionele triggers ✅ *(concept)*
+### Stap 2 — Emotionele triggers ✅
 
 **Gekozen kijkerreacties:**
 
@@ -111,7 +111,7 @@ Hoe meer van onderstaande, hoe minder engagement:
 
 ---
 
-### Stap 3 — Mijn columns ✅ *(concept: 5 columns)*
+### Stap 3 — Mijn columns ✅ *(6 columns)*
 
 | # | Column | Wat het verkent | Emotionele trigger | Typische openingszin |
 |---|---|---|---|---|
@@ -120,14 +120,24 @@ Hoe meer van onderstaande, hoe minder engagement:
 | **C3** | **Het drukke ouderleven** | Nieuwe baan, huis, kinderen tegelijk; minder bewegen, stress, overal presteren behalve voor jezelf; **eten als uitweg / emotie-eten** valt hieronder | "Pijnlijk accuraat." | "Er zijn ouders die de hele dag voor iedereen klaarstaan en om 21:30…" |
 | **C4** | **Dieet-absurditeit** | De rare regels die we normaal vinden: detoxthee, "verdiend" toetje, geen koolhydraten na 18:00, de shake als lunch, de maandag-start | "Pijnlijk accuraat" / "Absurd en waar" | "Het is gek dat we normaal vinden dat…" |
 | **C5** | **Wat doe je écht op een dag?** | Reflectie: de onbewuste hapjes, de restjes van de kinderen, het verschil tussen wat je dénkt te doen en wat je doet | "Pijnlijk accuraat." | "Mensen die zeggen 'ik eet echt niet veel' doen vaak dit…" |
+| **C6** | **Terug naar wie je was** | Hoe mensen denken en doen die hun regie terugkregen: zelfvertrouwen, energie, rust rond eten, weer bewegen met de kinderen. Dit is de brug naar het abonnement | "Ik wil dat dat ik weer ben." | "Mensen die gestopt zijn met opnieuw beginnen doen één ding anders…" |
 
-> ⚠️ **Gat:** de trigger **"Ik wil dat dat ik weer ben"** heeft nog geen eigen column. Die raken we nu alleen via de *oplossingskant* van C1 en C5 (regie en inzicht terug). Twee opties:
-> - **A)** Zo laten en via combinaties testen.
-> - **B)** Een zesde column toevoegen, **"Terug naar wie je was"**: hoe mensen denken en doen die hun regie terugkregen.
+**Toon per column** *(keuze: mix, per column. Testen wat werkt.)*
+
+| Column | Toon |
+|---|---|
+| C1 Het ligt niet aan jou | Nuchter en direct |
+| C2 Alles-al-geprobeerd-ouder | Warm en herkennend |
+| C3 Drukke ouderleven | Warm en herkennend |
+| C4 Dieet-absurditeit | Humor |
+| C5 Wat doe je écht | Nuchter en direct |
+| C6 Terug naar wie je was | Warm en hoopvol |
+
+> ✅ **Besloten:** alle 5 columns blijven, en **C6 "Terug naar wie je was"** is toegevoegd zodat de trigger "Ik wil dat dat ik weer ben" een eigen column heeft. Na het testen schrappen we wat niet werkt.
 
 ---
 
-### Stap 4 — Columns verbinden ✅ *(concept)*
+### Stap 4 — Columns verbinden ✅
 *Elke combinatie levert een specifiek type persoon op. Dit zijn de video's waar niemand anders over praat.*
 
 | Combinatie | Type persoon / idee |
@@ -142,33 +152,104 @@ Hoe meer van onderstaande, hoe minder engagement:
 | **C3 × C4** | Het "verdiende" wijntje/toetje na een dag waarin je voor iedereen klaarstond |
 | **C3 × C5** | Het moment ná het naar bed brengen van de kinderen: het enige uur voor jezelf, met de chipszak |
 | **C4 × C5** | De dieetregels die je volgt zonder dat je doorhebt dat je ze volgt |
+| **C6 × C1** | Wat er verandert als je eindelijk snapt wat je lichaam doet: regie in plaats van wilskracht |
+| **C6 × C2** | De alles-al-geprobeerd-ouder die stopte met opnieuw beginnen |
+| **C6 × C3** | Ouders met precies hetzelfde drukke leven die wél hun regie terugkregen |
+| **C6 × C4** | Wat mensen die het volhouden níet meer doen: geen detox, geen verboden lijstjes |
+| **C6 × C5** | Mensen die hun eigen patronen kennen en daardoor niet meer schrikken van de weegschaal |
+
 ---
 
-### Stap 5 — Ideeënlijst (videotitels) ✍️
+### Stap 5 — Ideeënlijst (videotitels) ✅ *(eerste lijst; aanvullen, schrappen en herschrijven mag)*
 *Titelformats uit de video: "De persoon die …", "De filosoof die …", "Het ding dat we allemaal over het hoofd zien omdat …", "De rare kant van … waar niemand over praat".*
 *Descriptor = het éne woord dat het specifiek maakt.*
 
 | # | Videotitel | Column(s) | Descriptor-woord | Trigger | Status |
 |---|---|---|---|---|---|
-| 1 | ✍️ | | | | idee |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
-| 6 | | | | | |
-| 7 | | | | | |
-| 8 | | | | | |
-| 9 | | | | | |
-| 10 | | | | | |
-| 11 | | | | | |
-| 12 | | | | | |
+| 1 | De persoon die bijna niks eet en tóch aankomt | C1 × C5 | "bijna niks" | Dat ben ik | gescript (concept) |
+| 2 | Waarom de weegschaal na een detox wél zakt, en daarna weer terugkomt | C1 × C4 | "detox" | Nooit zo gehoord | idee |
+| 3 | Het ding dat geen enkel dieet je ooit heeft geleerd | C1 | "geen enkel" | Dat ben ik | idee |
+| 4 | Er is een type ouder dat elk dieet bij naam kent | C2 | "elk dieet" | Dat ben ik | idee |
+| 5 | Mensen die elke maandag opnieuw beginnen | C2 | "maandag" | Dat ben ik | idee |
+| 6 | Mensen die denken "bij mij werkt het gewoon anders" | C2 × C1 | "anders" | Dat ben ik | idee |
+| 7 | Ouders die de hele dag voor iedereen klaarstaan en om 21:30 de chipszak pakken | C3 × C5 | "21:30" | Pijnlijk accuraat | gescript (concept) |
+| 8 | Het jaar waarin je een huis kocht, van baan wisselde én 6 kilo aankwam | C3 × C1 | "hetzelfde jaar" | Pijnlijk accuraat | idee |
+| 9 | Mensen die overal 100% geven, behalve aan zichzelf | C3 | "behalve aan zichzelf" | Dat ben ik | idee |
+| 10 | Het "verdiende" wijntje na een dag waarin je voor iedereen klaarstond | C3 × C4 | "verdiend" | Pijnlijk accuraat | idee |
+| 11 | Het keukenkastje met de shakes van drie vorige pogingen | C2 × C4 | "drie vorige pogingen" | Absurd en waar | idee |
+| 12 | Dieetregels die we volgen zonder te weten waarom ("geen koolhydraten na 18:00") | C4 × C5 | "zonder te weten waarom" | Absurd en waar | idee |
+| 13 | Mensen die zeggen "ik eet echt niet veel" | C5 | "echt niet veel" | Pijnlijk accuraat | gescript (concept) |
+| 14 | De restjes van de kinderen die nergens meetellen | C5 × C3 | "restjes" | Pijnlijk accuraat | idee |
+| 15 | Het verschil tussen je maandag en je donderdag | C2 × C5 | "donderdag" | Pijnlijk accuraat | idee |
+| 16 | Wat mensen die het wél volhouden doen op een slechte dag | C6 | "slechte dag" | Ik wil dat dat ik weer ben | idee |
+| 17 | De ouder die weer met de kinderen rent zonder erover na te denken | C6 × C3 | "zonder na te denken" | Ik wil dat dat ik weer ben | idee |
+| 18 | Mensen die gestopt zijn met opnieuw beginnen | C6 × C2 | "gestopt" | Ik wil dat dat ik weer ben | idee |
 
 *Status: idee → gescript → opgenomen → gepost → getest (1/3 … 5/5) → winnaar / geschrapt*
 
 ---
 
 ### Stap 6 — Hook-scripts
-*Kopieer dit blok per video.*
+*Eerste testbatch: drie video's uit drie verschillende columns met drie verschillende triggers. Zo leert de data ons meteen iets. Herschrijf alles naar hoe jij praat; een hook moet in jouw mond natuurlijk klinken.*
+
+#### Video #1 — De persoon die bijna niks eet en tóch aankomt
+```
+Column(s):        C1 × C5        Toon: nuchter en direct
+Trigger:          "Dat ben ik" → "Zo heb ik het nog nooit gehoord"
+Descriptor-woord: "bijna niks"
+
+Hook A: "Er is een type persoon dat bijna niks eet en tóch aankomt. En nee, het ligt niet aan jou."
+Hook B: "Mensen die zeggen 'ik eet bijna niks en kom toch aan' hebben meestal gelijk én ongelijk."
+Hook C: "Als jij overdag bijna niks eet en 's avonds niet snapt waarom de weegschaal stijgt, kijk dan even mee."
+
+Daarna (deliver the goods):
+  - Overdag weinig (ontbijt overslaan, druk) → 's avonds enorme honger → daar zit de inname.
+  - Wat je niet als 'eten' ziet: koffie met melk, hapjes tussendoor, het weekend.
+  - Stress en weinig slaap maken je hongeriger; drukke weken = minder beweging dan vroeger.
+  - Het ligt niet aan je wilskracht. Je mist zicht op je eigen patroon → dat leer je zien.
+Afsluiter: "Herken je dit? Dan ben je niet anders. Je mist alleen de basis."
+```
+
+#### Video #7 — Ouders die de hele dag voor iedereen klaarstaan en om 21:30 de chipszak pakken
+```
+Column(s):        C3 × C5        Toon: warm en herkennend
+Trigger:          "Pijnlijk accuraat"
+Descriptor-woord: "21:30"
+
+Hook A: "Er zijn ouders die de hele dag voor iedereen klaarstaan… en om half tien de chipszak openen."
+Hook B: "Heb je ooit gemerkt dat het moeilijkste moment van de dag niet het ontbijt is, maar 21:30?"
+Hook C: "Kinderen op bed, eindelijk stil in huis, en dan ineens die kast."
+
+Daarna:
+  - Het is geen honger, het is het eerste moment van de dag dat van jou is.
+  - Eten wordt beloning, ontspanning en uitweg in één.
+  - Het probleem is niet de chips. Het is dat dat uur nergens anders mee gevuld is.
+  - Eén kleine verandering in dat moment (geen verbod).
+Afsluiter: "Je bent niet zwak. Je bent op."
+```
+
+#### Video #13 — Mensen die zeggen "ik eet echt niet veel"
+```
+Column(s):        C5             Toon: nuchter en direct
+Trigger:          "Pijnlijk accuraat"
+Descriptor-woord: "echt niet veel"
+
+Hook A: "Mensen die zeggen 'ik eet echt niet veel' vergeten bijna altijd deze vier momenten."
+Hook B: "'Ik eet echt niet veel.' Ik geloof je. Maar heb je ooit een week opgeschreven wat je écht eet?"
+Hook C: "Het verschil tussen wat je dénkt dat je eet en wat je eet, zit meestal hier."
+
+Daarna:
+  - Moment 1: de restjes van de kinderen.
+  - Moment 2: proeven tijdens het koken.
+  - Moment 3: wat je drinkt.
+  - Moment 4: vrijdag tot en met zondag.
+  - Geen schuld, maar inzicht. Dat is precies wat we in het programma doen.
+Afsluiter: "Je hoeft niet minder te eten. Je moet eerst zien wat je doet."
+```
+
+---
+
+*Template: kopieer dit blok per nieuwe video.*
 
 ```
 ### Video #__ — [titel]
