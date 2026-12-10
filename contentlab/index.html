@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Contentlab</title>
-<meta name="claude:search" content="Een persoonlijke werkplek om korte video's te plannen en te meten. Je beheert columns met emotionele triggers, een ideeënlijst met hooks en een logboek met resultaten per post, zoals skip rate, kijkduur, shares per bereik en nieuwe volgers. Het overzicht vergelijkt wat werkt per column, trigger, hook en platform, en een trends-tab houdt algoritme en virale formats bij. Lijkt op een content-tracker of contentkalender met analyse, in zwart en goud.">
+<meta name="claude:search" content="Een persoonlijke werkplek om korte video's te plannen en te meten. Je beheert columns met emotionele triggers, een ideeënlijst met hooks, korte B-rolls met captions en een logboek met resultaten per post, zoals skip rate, kijkduur, shares per bereik en nieuwe volgers. Het overzicht vergelijkt wat werkt per column, trigger, hook en platform, en een trends-tab houdt algoritme en virale formats bij. Lijkt op een content-tracker of contentkalender met analyse, in zwart en goud.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -75,11 +75,14 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--sf)}
 .scroll{overflow-x:auto}
 .empty{text-align:center;padding:40px 16px;color:var(--mut)}
 .gen{display:grid;gap:10px;margin-top:12px}
+.screen{background:linear-gradient(160deg,#2b2b2b,#121212);color:#fff;border-radius:12px;padding:22px 16px;min-height:150px;display:grid;place-items:center;text-align:center;font-weight:600;font-size:17px;line-height:1.35;text-wrap:balance;margin:10px 0}
+.screen small{display:block;margin-top:10px;font-size:12px;font-weight:400;color:#bbb}
+pre.cap{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--bg);border:1px solid var(--ln);border-radius:9px;padding:10px;max-height:160px;overflow:auto;margin:8px 0}
 @media(prefers-reduced-motion:reduce){.bar .f{transition:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header class="top"><div class="row"><h1>Content<span>lab</span></h1><span class="status" id="st">Verbinden…</span></div>
-<nav class="tabs" id="tabs"><a href="#overzicht">Overzicht</a><a href="#ideeen">Ideeën</a><a href="#resultaten">Resultaten</a><a href="#columns">Columns</a><a href="#trends">Trends</a></nav></header>
+<nav class="tabs" id="tabs"><a href="#overzicht">Overzicht</a><a href="#ideeen">Ideeën</a><a href="#brolls">B-rolls</a><a href="#resultaten">Resultaten</a><a href="#columns">Columns</a><a href="#trends">Trends</a></nav></header>
 <main id="m"><p class="mut">Laden…</p></main>
 <dialog id="dlg"></dialog>
 <script>
@@ -100,16 +103,20 @@ const M={
  watch:{l:'Gem. kijkduur',u:'s',f:p=>num(p.watch)},
  views:{l:'Weergaven',u:'',f:p=>num(p.views)},
  spr:{l:'Shares per bereik',u:'%',f:p=>pr(p.shares,p.reach)},
+ svr:{l:'Saves per bereik',u:'%',f:p=>pr(p.saves,p.reach)},
  lpr:{l:'Likes per bereik',u:'%',f:p=>pr(p.likes,p.reach)},
  fol:{l:'Volgers per 1.000 weergaven',u:'',f:p=>per(p.follows,p.views)},
  shr:{l:'Shares per 1.000',u:'',f:p=>per(p.shares,p.views)},
  sav:{l:'Saves per 1.000',u:'',f:p=>per(p.saves,p.views)},
  eng:{l:'Interacties per 1.000',u:'',f:p=>num(p.views)>0?((+p.likes||0)+(+p.comments||0)+(+p.shares||0)+(+p.saves||0))/p.views*1000:null}};
-const G={col:'Column',trig:'Trigger',hook:'Hook-variant',plat:'Platform',trial:'Trial reel',idea:'Idee'};
-const S={cols:[],ideas:[],posts:[],trends:[],profile:{},got:0,by:'col',met:'skip',fCol:'',fStat:'',q:''};
+const G={col:'Column',kind:'Type (video of B-roll)',trig:'Trigger',hook:'Hook-variant',val:'Waardetype (B-roll)',cta:'CTA (B-roll)',plat:'Platform',trial:'Trial reel',idea:'Idee'};
+const S={cols:[],ideas:[],brolls:[],posts:[],trends:[],profile:{},got:0,by:'col',met:'skip',fCol:'',fStat:'',q:''};
 let db=null,sample=null;
 const fmt=(v,u)=>v==null?'–':(Math.abs(v)>=100&&u!=='%'?Math.round(v).toLocaleString('nl-NL'):v.toLocaleString('nl-NL',{maximumFractionDigits:1}))+(u||'');
-const idea=id=>S.ideas.find(i=>i.id===id);
+const idea=id=>S.ideas.find(i=>i.id===id)||S.brolls.find(i=>i.id===id);
+const lab=i=>i?(i.kind==='broll'?'B':'#')+i.num+' '+i.title:'–';
+const VT=['Recept','Lijst','Checklist','Mythe vs feit','Tips en ruilen','Planning','Herkenning'];
+const CT=['Opslaan','Doorsturen','Reageren','Volgen','DM of link in bio'];
 const colName=c=>{const x=S.cols.find(k=>k.code===c);return x?c+' '+x.name:c};
 const sortedCols=()=>[...S.cols].sort((a,b)=>(a.order??99)-(b.order??99)||String(a.code).localeCompare(b.code));
 const execs=id=>S.posts.filter(p=>p.ideaId===id).length;
@@ -121,7 +128,10 @@ function keys(p,by){const i=idea(p.ideaId)||{};
  if(by==='hook')return ['Hook '+(p.hook||'?')];
  if(by==='plat')return [PLAT[p.platform]||'Onbekend'];
  if(by==='trial')return p.platform==='ig'?[p.trial?'Trial reel':'Normale reel']:[];
- if(by==='idea')return [i.title?('#'+i.num+' '+i.title):'Onbekend idee'];return []}
+ if(by==='kind')return [i.kind==='broll'?'B-roll':'Video'];
+ if(by==='cta')return i.kind==='broll'?[i.ctaType||'Geen CTA']:[];
+ if(by==='val')return i.kind==='broll'?[i.valueType||'Onbekend']:[];
+ if(by==='idea')return [i.title?lab(i):'Onbekend idee'];return []}
 function groups(by,met){const f=M[met].f,o={};
  for(const p of S.posts){const v=f(p);if(v==null)continue;for(const k of keys(p,by))(o[k]??=[]).push(v)}
  return Object.entries(o).map(([k,v])=>({k,n:v.length,a:avg(v)})).sort((x,y)=>M[met].low?x.a-y.a:y.a-x.a)}
@@ -130,7 +140,7 @@ function overall(met){return avg(S.posts.map(M[met].f))}
 /* ---------- views ---------- */
 function vOverview(){
  if(!S.posts.length)return `<div class="empty"><h2>Nog geen resultaten</h2><p>Log je eerste post. Daarna zie je hier welke column, trigger en hook het beste werkt.</p><button class="p" data-act="newpost">Post loggen</button></div>`+vNext();
- const k=[['Posts gelogd',S.posts.length,''],['Gem. skip rate',overall('skip'),'%'],['Gem. % bekeken',overall('done'),'%'],['Shares per bereik',overall('spr'),'%'],['Likes per bereik',overall('lpr'),'%'],['Volgers per 1.000',overall('fol'),'']];
+ const k=[['Posts gelogd',S.posts.length,''],['Gem. skip rate',overall('skip'),'%'],['Gem. % bekeken',overall('done'),'%'],['Shares per bereik',overall('spr'),'%'],['Saves per bereik',overall('svr'),'%'],['Volgers per 1.000',overall('fol'),'']];
  const g=groups(S.by,S.met),mx=Math.max(...g.map(x=>x.a),1),ov=overall(S.met),u=M[S.met].u;
  const bars=g.length?g.map(x=>{const d=ov?((x.a-ov)/ov*100):0,good=M[S.met].low?d<0:d>0;
   return `<div class="bar"><span class="t" title="${esc(x.k)}">${esc(x.k)}</span><span class="tr"><span class="f" style="width:${(x.a/mx*100).toFixed(1)}%"></span>${ov!=null?`<span class="avg" style="left:${(ov/mx*100).toFixed(1)}%"></span>`:''}</span><span class="v">${fmt(x.a,u)} <small class="${Math.abs(d)<3?'mut':good?'up':'dn'}">${d>0?'+':''}${Math.round(d)}%</small><br><small class="mut">${x.n} post${x.n>1?'s':''}</small></span></div>`}).join(''):'<p class="mut">Geen posts met deze waarde ingevuld.</p>';
@@ -153,8 +163,8 @@ function insights(){const out=[];
  if(S.posts.length<6)out.push('Je hebt nog weinig posts. Zie dit als een eerste richting, nog niet als harde conclusie.');
  if(!out.length)out.push('Nog geen duidelijke verschillen. Log meer posts per column (minimaal 2) om te vergelijken.');
  return out}
-function vNext(){const l=S.ideas.filter(i=>{const n=execs(i.id);return n>0&&n<3&&!['geschrapt','winnaar'].includes(i.status)});
- return l.length?`<section class="card" style="margin-top:16px"><h2>Nog doortesten</h2><p class="mut">Elk idee krijgt 3 tot 5 uitvoeringen voordat je oordeelt.</p><div class="chips">${l.map(i=>`<button class="s" data-act="idea" data-id="${esc(i.id)}">#${esc(i.num)} ${esc(i.title)} · ${execs(i.id)}/3</button>`).join('')}</div></section>`:''}
+function vNext(){const l=[...S.ideas,...S.brolls].filter(i=>{const n=execs(i.id);return n>0&&n<3&&!['geschrapt','winnaar'].includes(i.status)});
+ return l.length?`<section class="card" style="margin-top:16px"><h2>Nog doortesten</h2><p class="mut">Elk idee krijgt 3 tot 5 uitvoeringen voordat je oordeelt.</p><div class="chips">${l.map(i=>`<button class="s" data-act="idea" data-id="${esc(i.id)}">${esc(lab(i))} · ${execs(i.id)}/3</button>`).join('')}</div></section>`:''}
 function vTop(){const ps=S.posts.filter(p=>M.skip.f(p)!=null).sort((a,b)=>a.skip-b.skip).slice(0,5);
  return ps.length?`<section class="card" style="margin-top:16px"><h2>Sterkste hooks (laagste skip rate)</h2>${ps.map(p=>`<p><b>${fmt(+p.skip,'%')}</b> · <span class="mut">${esc(idea(p.ideaId)?.title||'')}</span>${p.hookText?`<span class="hook" style="display:block">${esc(p.hookText)}</span>`:''}</p>`).join('')}</section>`:''}
 
@@ -172,7 +182,7 @@ function vIdeas(){const q=S.q.toLowerCase();
 function vPosts(){const l=[...S.posts].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  return `<div class="tools"><button class="p" data-act="newpost">Post loggen</button><span class="mut">Klik op een rij om te bewerken. Lege velden tellen niet mee in de analyse.</span></div>
  ${l.length?`<div class="scroll"><table class="stack"><thead><tr><th>Datum</th><th>Idee</th><th>Platform</th><th>Uitv.</th><th>Hook</th><th class="n">Weergaven</th><th class="n">Skip</th><th class="n">% bekeken</th><th class="n">Volgers</th><th class="n">Shares</th><th class="n">Saves</th></tr></thead><tbody>
- ${l.map(p=>{const i=idea(p.ideaId);return `<tr data-act="post" data-id="${esc(p.id)}"><td style="white-space:nowrap">${esc(p.date)}</td><td>${i?'#'+esc(i.num)+' '+esc(i.title):'–'}</td><td>${esc(PLAT[p.platform]||'')}${p.trial?' · trial':''}</td><td>${esc(p.exec||'')}</td><td>${esc(p.hook||'')}</td><td class="n">${fmt(num(p.views),'')}</td><td class="n">${fmt(num(p.skip),'%')}</td><td class="n">${fmt(M.done.f(p),'%')}</td><td class="n">${fmt(num(p.follows),'')}</td><td class="n">${fmt(num(p.shares),'')}</td><td class="n">${fmt(num(p.saves),'')}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nog geen posts gelogd.</div>'}`}
+ ${l.map(p=>{const i=idea(p.ideaId);return `<tr data-act="post" data-id="${esc(p.id)}"><td style="white-space:nowrap">${esc(p.date)}</td><td>${esc(lab(i))}</td><td>${esc(PLAT[p.platform]||'')}${p.trial?' · trial':''}</td><td>${esc(p.exec||'')}</td><td>${esc(p.hook||'')}</td><td class="n">${fmt(num(p.views),'')}</td><td class="n">${fmt(num(p.skip),'%')}</td><td class="n">${fmt(M.done.f(p),'%')}</td><td class="n">${fmt(num(p.follows),'')}</td><td class="n">${fmt(num(p.shares),'')}</td><td class="n">${fmt(num(p.saves),'')}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nog geen posts gelogd.</div>'}`}
 
 function vCols(){const pr=S.profile||{};
  return `<section class="card" style="margin-bottom:16px"><h2>Profiel</h2><p class="mut">Claude gebruikt dit bij het schrijven van hooks en ideeën.</p>
@@ -219,10 +229,10 @@ function ideaForm(i){i=i||{id:'',num:Math.max(0,...S.ideas.map(x=>+x.num||0))+1,
  <label for="iNotes">Notities</label><textarea id="iNotes">${esc(i.notes||'')}</textarea><p class="mut" id="gMsg"></p>`,
  `${i.id?`<button class="del" data-act="delidea" data-id="${esc(i.id)}">Verwijderen</button>`:''}${sample?'<button data-act="genhooks">Schrijf hooks met Claude</button>':''}<button class="p" data-act="saveidea">Opslaan</button>`)}
 function postForm(p,ideaId){const isNew=!p;p=p||{id:'',date:today(),platform:'ig',ideaId:ideaId||'',hook:'A'};
- if(isNew&&p.ideaId){p.exec=execs(p.ideaId)+1;p.hookText=idea(p.ideaId)?.hookA||''}
+ if(isNew&&p.ideaId){const i=idea(p.ideaId);p.exec=execs(p.ideaId)+1;p.hookText=(i?.kind==='broll'?i.hook:i?.hookA)||''}
  const n=(id,l,v,u)=>`<div><label for="${id}">${l}${u?' ('+u+')':''}</label><input id="${id}" type="number" inputmode="decimal" min="0" step="any" value="${esc(v??'')}"></div>`;
  open(isNew?'Post loggen':'Post bewerken',`<input type="hidden" id="pId" value="${esc(p.id)}">
- <label for="pIdea">Idee</label><select id="pIdea"><option value="">– kies –</option>${[...S.ideas].sort((a,b)=>a.num-b.num).map(i=>`<option value="${esc(i.id)}"${p.ideaId===i.id?' selected':''}>#${esc(i.num)} ${esc(i.title)}</option>`).join('')}</select>
+ <label for="pIdea">Idee of B-roll</label><select id="pIdea"><option value="">– kies –</option>${[['Video-ideeën',S.ideas],['B-rolls',S.brolls]].map(([g,a])=>a.length?`<optgroup label="${g}">${[...a].sort((x,y)=>x.num-y.num).map(i=>`<option value="${esc(i.id)}"${p.ideaId===i.id?' selected':''}>${esc(lab(i))}</option>`).join('')}</optgroup>`:'').join('')}</select>
  <div class="f2"><div><label for="pDate">Datum</label><input id="pDate" type="date" value="${esc(p.date)}"></div>
  <div><label for="pPlat">Platform</label><select id="pPlat">${Object.entries(PLAT).map(([k,l])=>`<option value="${k}"${p.platform===k?' selected':''}>${l}</option>`).join('')}</select></div>
  ${n('pExec','Uitvoering nr.',p.exec)}<div><label for="pHook">Hook gebruikt</label><select id="pHook">${['A','B','C','Eigen'].map(h=>`<option${p.hook===h?' selected':''}>${h}</option>`).join('')}</select></div></div>
@@ -238,6 +248,54 @@ function genForm(){open('Genereer ideeën met Claude',`<p class="mut">Kies één
  <label>Column(s)</label><div class="chips">${sortedCols().map(c=>`<label class="ck chip"><input type="checkbox" name="gCol" value="${esc(c.code)}">${esc(c.code+' '+c.name)}</label>`).join('')}</div>
  <div class="f2"><div><label for="gN">Aantal</label><select id="gN"><option>3</option><option selected>5</option><option>8</option></select></div><div><label for="gExtra">Extra richting (optioneel)</label><input id="gExtra" placeholder="bijv. over de feestdagen"></div></div>
  <p class="mut" id="gMsg"></p><div class="gen" id="gOut"></div>`,`<button class="p" data-act="rungen">Genereer</button>`)}
+
+/* ---------- B-rolls ---------- */
+const nextB=()=>Math.max(0,...S.brolls.map(x=>+x.num||0))+1;
+const capText=x=>[x.caption,x.cta,x.hashtags].filter(Boolean).join('\n\n');
+function bStat(id,met){return avg(S.posts.filter(p=>p.ideaId===id).map(M[met].f))}
+function vBrolls(){const l=[...S.brolls].filter(x=>!S.fCol||x.columns?.includes(S.fCol)).sort((a,b)=>(a.num||0)-(b.num||0));
+ return `<section class="card" style="margin-bottom:16px"><h2>Korte B-rolls</h2><p>Tekst in beeld over rustige beelden (lopen, koffie zetten, boodschappen). De waarde staat in de caption. Doel: <b>opslaan en doorsturen</b>. Houd de tekst in beeld onder ongeveer 20 woorden, zodat hij in 3 seconden te lezen is. Beloof geen kilo's of resultaten in weken: dat botst met 'het ligt niet aan jou'.</p></section>
+ <div class="tools"><button class="p" data-act="newbroll">Nieuwe B-roll</button>${sample?'<button data-act="genbrolls">Genereer B-rolls met Claude</button>':''}
+ <select id="fCol" style="width:auto"><option value="">Alle columns</option>${sortedCols().map(c=>`<option value="${esc(c.code)}"${S.fCol===c.code?' selected':''}>${esc(c.code+' '+c.name)}</option>`).join('')}</select></div>
+ ${l.length?`<div class="grid">${l.map(x=>{const n=execs(x.id),sv=bStat(x.id,'svr'),sh=bStat(x.id,'spr');return `<article class="card"><div class="chips"><span class="chip g">B${esc(x.num)}</span><span class="chip">${esc(x.status||'idee')}</span><span class="chip">${esc(x.valueType||'')}</span><span class="chip">CTA: ${esc(x.ctaType||'–')}</span></div>
+ <div class="screen"><span>${esc(x.hook)}<small>B-roll: ${esc(x.broll||'vrij')}</small></span></div>
+ <div class="chips">${(x.columns||[]).map(c=>`<span class="chip">${esc(colName(c))}</span>`).join('')}${n?`<span class="chip">${n}× gepost</span>`:''}${sv!=null?`<span class="chip">saves ${fmt(sv,'%')}</span>`:''}${sh!=null?`<span class="chip">shares ${fmt(sh,'%')}</span>`:''}</div>
+ <div class="tools" style="margin:10px 0 0"><button class="s" data-act="idea" data-id="${esc(x.id)}">Openen</button><button class="s" data-act="copycap" data-id="${esc(x.id)}">Kopieer caption</button><button class="s" data-act="newpost" data-id="${esc(x.id)}">Post loggen</button></div></article>`}).join('')}</div>`:'<div class="empty">Nog geen B-rolls.</div>'}`}
+function brollForm(x){x=x||{id:'',num:nextB(),status:'idee',columns:[],ctaType:'Opslaan'};
+ open(x.id?'B-roll B'+esc(x.num):'Nieuwe B-roll',`<input type="hidden" id="bId" value="${esc(x.id)}"><input type="hidden" id="bNum" value="${esc(x.num)}">
+ <label for="bHook">Tekst in beeld (hook)</label><textarea id="bHook">${esc(x.hook||'')}</textarea><p class="mut" id="bCount"></p>
+ <label for="bRoll">Wat film je? (B-roll)</label><input id="bRoll" value="${esc(x.broll||'')}" placeholder="bijv. wandelen, koffie zetten, boodschappen uitpakken">
+ <label>Column(s)</label><div class="chips">${sortedCols().map(c=>`<label class="ck chip"><input type="checkbox" name="bCol" value="${esc(c.code)}"${x.columns?.includes(c.code)?' checked':''}>${esc(c.code+' '+c.name)}</label>`).join('')}</div>
+ <div class="f2"><div><label for="bVal">Waardetype</label><select id="bVal">${VT.map(v=>`<option${x.valueType===v?' selected':''}>${v}</option>`).join('')}</select></div>
+ <div><label for="bCta">CTA-type</label><select id="bCta">${CT.map(v=>`<option${x.ctaType===v?' selected':''}>${v}</option>`).join('')}</select></div>
+ <div><label for="bStat">Status</label><select id="bStat">${STAT.map(v=>`<option${x.status===v?' selected':''}>${v}</option>`).join('')}</select></div></div>
+ <label for="bCap">Caption (hier zit de waarde)</label><textarea id="bCap" style="min-height:220px">${esc(x.caption||'')}</textarea>
+ <label for="bCtaT">CTA-zin (onderaan de caption)</label><input id="bCtaT" value="${esc(x.cta||'')}">
+ <p class="mut">'Reageer met WOORD en ik stuur je…' werkt alleen als je die DM's zelf stuurt of een automatisering gebruikt (zoals ManyChat).</p>
+ <label for="bTags">Hashtags (max. 5)</label><input id="bTags" value="${esc(x.hashtags||'')}">
+ <label for="bNotes">Notities</label><textarea id="bNotes">${esc(x.notes||'')}</textarea><p class="mut" id="gMsg"></p>`,
+ `${x.id?`<button class="del" data-act="delbroll" data-id="${esc(x.id)}">Verwijderen</button>`:''}${sample?'<button data-act="writecap">Schrijf caption met Claude</button>':''}<button data-act="copycap">Kopieer caption</button><button class="p" data-act="savebroll">Opslaan</button>`);cnt()}
+function cnt(){const h=$('#bHook'),c=$('#bCount');if(!h||!c)return;const w=h.value.trim().split(/\s+/).filter(Boolean).length;c.textContent=w+' woorden'+(w>20?': te lang om in 3 seconden te lezen':'')}
+async function saveBroll(){if(!val('bHook')){$('#gMsg').textContent='Vul de tekst in beeld in.';return}const nid=val('bId')||uid(),old=S.brolls.find(x=>x.id===nid)||{};
+ const tags=val('bTags').split(/\s+/).filter(Boolean);if(tags.length>5){$('#gMsg').textContent='Maximaal 5 hashtags: Instagram staat er niet meer toe.';return}
+ const d={num:+val('bNum')||nextB(),hook:val('bHook'),broll:val('bRoll'),columns:[...document.querySelectorAll('[name=bCol]:checked')].map(x=>x.value),valueType:val('bVal'),ctaType:val('bCta'),status:val('bStat'),caption:val('bCap'),cta:val('bCtaT'),hashtags:tags.join(' '),notes:val('bNotes'),created:old.created??Date.now(),updated:Date.now()};
+ if(await put('brolls',nid,d))dlg.close()}
+async function copyCap(btn,id){const x=id?S.brolls.find(b=>b.id===id):{caption:val('bCap'),cta:val('bCtaT'),hashtags:val('bTags')};if(!x)return;
+ try{await navigator.clipboard.writeText(capText(x));btn.textContent='Gekopieerd'}catch(e){btn.textContent='Kopiëren lukte niet: selecteer de tekst zelf'}setTimeout(()=>btn.textContent='Kopieer caption',2500)}
+const BRULES=`REGELS VOOR B-ROLLS: korte video met tekst in beeld over rustige beelden; de waarde staat in de caption. Doel: opslaan en doorsturen. Tekst in beeld: maximaal 20 woorden, in 3 seconden te lezen, observatie of duidelijke belofte van concrete waarde ("deze 3…", "4 momenten die…"), eindigt vaak met 👇. NOOIT resultaten beloven (geen kilo's, geen 'onherkenbaar', geen termijnen). Caption: één openingszin die aansluit op de tekst in beeld, dan de waarde scanbaar met witregels en nummers (recepten met hoeveelheden, lijstjes, checklists), dan één afsluitende zin. CTA: één duidelijke actie (opslaan, doorsturen naar iemand specifiek, reageren). Maximaal 5 specifieke Nederlandse hashtags. Voedingsinfo moet kloppen (Voedingscentrum-niveau), geen supplementen of shakes aanraden.`;
+function genBForm(){open('Genereer B-rolls met Claude',`<label>Column(s)</label><div class="chips">${sortedCols().map(c=>`<label class="ck chip"><input type="checkbox" name="gCol" value="${esc(c.code)}">${esc(c.code+' '+c.name)}</label>`).join('')}</div>
+ <div class="f2"><div><label for="gVal">Waardetype</label><select id="gVal"><option value="">Mix</option>${VT.map(v=>`<option>${v}</option>`).join('')}</select></div><div><label for="gN">Aantal</label><select id="gN"><option>3</option><option selected>5</option><option>8</option></select></div><div><label for="gExtra">Extra richting</label><input id="gExtra" placeholder="bijv. feestdagen"></div></div>
+ <p class="mut" id="gMsg"></p><div class="gen" id="gOut"></div>`,`<button class="p" data-act="rungenb">Genereer</button>`)}
+let genBList=[];
+async function runGenB(btn){const cols=[...document.querySelectorAll('[name=gCol]:checked')].map(x=>x.value);btn.disabled=true;$('#gMsg').textContent='Claude bedenkt B-rolls…';$('#gOut').innerHTML='';
+ try{const r=await askJSON(ctx()+'\n\n'+BRULES+`\nBESTAANDE B-ROLLS (niet herhalen): ${S.brolls.map(x=>x.hook).join(' | ')}\n\nOPDRACHT: bedenk ${val('gN')} B-rolls${cols.length?' voor column(s) '+cols.join(' en '):''}${val('gVal')?', waardetype '+val('gVal'):''}. ${val('gExtra')?'Extra richting: '+val('gExtra')+'.':''} Antwoord alleen met een JSON-array: [{"hook":"","broll":"wat te filmen","valueType":"één van: ${VT.join(' / ')}","caption":"met \\n voor nieuwe regels","cta":"","ctaType":"één van: ${CT.join(' / ')}","hashtags":"#a #b"}]`);
+  genBList=(Array.isArray(r)?r:r.brolls||[]).filter(x=>x&&typeof x.hook==='string').map(x=>({hook:x.hook,broll:String(x.broll||''),valueType:VT.includes(x.valueType)?x.valueType:'Lijst',caption:String(x.caption||''),cta:String(x.cta||''),ctaType:CT.includes(x.ctaType)?x.ctaType:'Opslaan',hashtags:String(x.hashtags||'').split(/\s+/).filter(Boolean).slice(0,5).join(' '),columns:cols}));
+  $('#gOut').innerHTML=genBList.map((x,k)=>`<div class="card"><div class="screen"><span>${esc(x.hook)}<small>B-roll: ${esc(x.broll)}</small></span></div><pre class="cap">${esc(capText(x))}</pre><button class="s" data-act="addgenb" data-k="${k}">Toevoegen aan B-rolls</button></div>`).join('')||'<p class="mut">Geen bruikbare B-rolls ontvangen. Probeer opnieuw.</p>';$('#gMsg').textContent=''}
+ catch(e){$('#gMsg').textContent=errMsg(e)}finally{btn.disabled=false}}
+async function writeCap(btn){const h=val('bHook');if(!h){$('#gMsg').textContent='Vul eerst de tekst in beeld in.';return}btn.disabled=true;$('#gMsg').textContent='Claude schrijft…';
+ try{const r=await askJSON(ctx()+'\n\n'+BRULES+`\n\nOPDRACHT: schrijf voor deze B-roll de caption, CTA en hashtags. Tekst in beeld: "${h}". Waardetype: ${val('bVal')}. CTA-type: ${val('bCta')}. ${val('bCap')?'Huidige caption (verbeter deze): '+val('bCap'):''} Antwoord alleen met JSON: {"caption":"","cta":"","hashtags":"","broll":"suggestie wat te filmen"}`);
+  if(typeof r.caption==='string')$('#bCap').value=r.caption;if(typeof r.cta==='string')$('#bCtaT').value=r.cta;if(typeof r.hashtags==='string')$('#bTags').value=r.hashtags.split(/\s+/).filter(Boolean).slice(0,5).join(' ');if(!val('bRoll')&&typeof r.broll==='string')$('#bRoll').value=r.broll;
+  $('#gMsg').textContent='Klaar. Controleer de inhoud en klik op Opslaan.'}catch(e){$('#gMsg').textContent=errMsg(e)}finally{btn.disabled=false}}
 
 /* ---------- Claude ---------- */
 function ctx(){const pr=S.profile||{},ov=overall('skip');
@@ -283,7 +341,15 @@ const armed=new Set();function sure(btn){const k=btn.dataset.act+btn.dataset.id;
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  if(a==='close')dlg.close();
  else if(a==='newidea')ideaForm();
- else if(a==='idea')ideaForm(idea(id));
+ else if(a==='idea'){const x=idea(id);x?.kind==='broll'?brollForm(x):ideaForm(x)}
+ else if(a==='newbroll')brollForm();
+ else if(a==='genbrolls')genBForm();
+ else if(a==='rungenb')runGenB(b);
+ else if(a==='writecap')writeCap(b);
+ else if(a==='copycap')copyCap(b,id);
+ else if(a==='addgenb'){const x=genBList[+b.dataset.k];if(!x)return;b.disabled=true;if(await put('brolls',uid(),{...x,num:nextB(),status:'idee',created:Date.now()}))b.textContent='Toegevoegd';else b.disabled=false}
+ else if(a==='savebroll')saveBroll();
+ else if(a==='delbroll'){if(!sure(b))return;await del('brolls',id);dlg.close()}
  else if(a==='newpost')postForm(null,id);
  else if(a==='post')postForm(S.posts.find(p=>p.id===id));
  else if(a==='genideas')genForm();
@@ -297,7 +363,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  else if(a==='delidea'){if(!sure(b))return;await del('ideas',id);dlg.close()}
  else if(a==='savepost'){if(!val('pIdea')){alertIn('Kies een idee.');return}const nid=val('pId')||uid(),old=S.posts.find(p=>p.id===nid)||{};
   const g=k=>num(val(k));const d={...old,ideaId:val('pIdea'),date:val('pDate')||today(),platform:val('pPlat'),exec:g('pExec'),hook:val('pHook'),hookText:val('pHookText'),changed:val('pChanged'),trial:$('#pTrial').checked,len:g('pLen'),views:g('pViews'),reach:g('pReach'),skip:g('pSkip'),watch:g('pWatch'),likes:g('pLikes'),comments:g('pCom'),shares:g('pShr'),saves:g('pSav'),follows:g('pFol'),notes:val('pNotes'),updated:Date.now()};delete d.id;d.created??=Date.now();
-  if(await put('posts',nid,d)){const i=idea(d.ideaId);if(i&&['idee','gescript','opgenomen'].includes(i.status)){const c={...i};delete c.id;c.status='gepost';put('ideas',i.id,c)}dlg.close()}}
+  if(await put('posts',nid,d)){const i=idea(d.ideaId);if(i&&['idee','gescript','opgenomen'].includes(i.status)){const c={...i};delete c.id;c.status='gepost';if(i.kind==='broll'){delete c.kind;delete c.title;put('brolls',i.id,c)}else put('ideas',i.id,c)}dlg.close()}}
  else if(a==='delpost'){if(!sure(b))return;await del('posts',id);dlg.close()}
  else if(a==='saveprof')put('settings','profile',{offer:val('pOffer'),audience:val('pAud'),voice:val('pVoice'),updated:Date.now()});
  else if(a==='savecol'){const c=S.cols.find(x=>x.id===id);if(!c)return;const d={...c,name:val('c-n-'+id),explores:val('c-e-'+id),trigger:val('c-t-'+id),tone:val('c-o-'+id),opening:val('c-p-'+id)};delete d.id;put('columns',id,d)}
@@ -308,12 +374,12 @@ function alertIn(t){const m=dlg.querySelector('.df');let p=m.querySelector('.mut
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='by'){S.by=t.value;render()}else if(t.id==='met'){S.met=t.value;render()}
  else if(t.id==='fCol'){S.fCol=t.value;render()}else if(t.id==='fStat'){S.fStat=t.value;render()}
- else if(t.id==='pIdea'||t.id==='pHook'){const i=idea(val('pIdea'));if(!i)return;if(t.id==='pIdea'&&!val('pId'))$('#pExec').value=execs(i.id)+1;const h=val('pHook');if(h!=='Eigen')$('#pHookText').value=i['hook'+h]||''}
+ else if(t.id==='pIdea'||t.id==='pHook'){const i=idea(val('pIdea'));if(!i)return;if(t.id==='pIdea'&&!val('pId'))$('#pExec').value=execs(i.id)+1;const h=val('pHook');if(i.kind==='broll')$('#pHookText').value=i.hook||'';else if(h!=='Eigen')$('#pHookText').value=i['hook'+h]||''}
  else if(t.id==='pPlat')$('#pTrial').closest('label').style.display=t.value==='ig'?'':'none'});
-let qt;document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{render();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)},250)}});
+let qt;document.addEventListener('input',e=>{if(e.target.id==='bHook')cnt();if(e.target.id==='q'){S.q=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{render();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)},250)}});
 
 /* ---------- routing + data ---------- */
-const V={overzicht:vOverview,ideeen:vIdeas,resultaten:vPosts,columns:vCols,trends:vTrends};
+const V={overzicht:vOverview,ideeen:vIdeas,brolls:vBrolls,resultaten:vPosts,columns:vCols,trends:vTrends};
 function render(){const r=location.hash.slice(1);const k=V[r]?r:'overzicht';
  for(const a of document.querySelectorAll('#tabs a'))a.classList.toggle('on',a.getAttribute('href')==='#'+k);
  if(S.got<4){$('#m').innerHTML='<p class="mut">Gegevens laden…</p>';return}
@@ -330,6 +396,7 @@ const to=setTimeout(()=>{if(S.got<4){S.got=4;$('#st').textContent='Database reag
  db.collection('columns').onSnapshot(s=>{S.cols=s.docs.map(d=>({id:d.id,...d.data()}));done('c')},err('c'));
  db.collection('ideas').onSnapshot(s=>{S.ideas=s.docs.map(d=>({id:d.id,...d.data()}));done('i')},err('i'));
  db.collection('posts').onSnapshot(s=>{S.posts=s.docs.map(d=>({id:d.id,...d.data()}));done('p')},err('p'));
+ db.collection('brolls').onSnapshot(s=>{S.brolls=s.docs.map(d=>({id:d.id,...d.data(),kind:'broll',title:d.data().hook||''}));render()},()=>{});
  db.collection('trends').onSnapshot(s=>{S.trends=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
  db.doc('settings/profile').onSnapshot(s=>{S.profile=s.exists?s.data():{};done('s')},err('s'));
 })();
