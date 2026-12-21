@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Demovideo · Weekmenu naar winkelmand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1713);--ink:light-dark(#14201a,#e9f0ec);--mute:light-dark(#5b6b62,#9db0a5);--card:light-dark(#f3f7f4,#16241d);--line:light-dark(#dbe5de,#263a30)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+header{background:#134e3a;color:#eaf6ee;padding:40px 0 32px}.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+h1{font:700 clamp(28px,4.5vw,44px)/1.1 Outfit,sans-serif;margin:0 0 10px;text-wrap:balance}header p{margin:0;opacity:.9;max-width:680px}
+video{width:100%;aspect-ratio:16/9;display:block;border-radius:16px;background:#000;margin:28px 0 20px;border:1px solid var(--line)}
+ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;padding:0;list-style:none;margin:0 0 40px}
+li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}li b{display:block}li small{color:var(--mute)}
+li button{all:unset;cursor:pointer;color:#ef5b3f;font-weight:600;font-size:14px}li button:focus-visible{outline:2px solid #ef5b3f;outline-offset:2px}
+footer{color:var(--mute);font-size:14px;padding-bottom:40px}
+</style></head><body>
+<header><div class="wrap"><h1>Zo werkt Weekmenu naar winkelmand</h1><p>Een rondleiding van ongeveer 6 minuten, van caloriedoel tot gevulde boodschappenmand. Voor iedereen, ook zonder kennis van voeding.</p></div></header>
+<main class="wrap">
+<video id="v" controls preload="metadata" poster="poster.jpg" playsinline><source src="demo-weekmenu-naar-winkelmand.mp4" type="video/mp4">Je browser kan deze video niet afspelen.</video>
+<ol>
+ <li><b>Stap 1 · Jouw doel</b><small>Caloriedoel berekenen, maaltijden en eiwit</small><br><button data-t="12">Bekijk vanaf 0:12</button></li>
+ <li><b>Stap 2 · Favorieten</b><small>Zoeken, kiezen, nooit-lijst</small><br><button data-t="111">Bekijk vanaf 1:51</button></li>
+ <li><b>Stap 3 · Weekmenu</b><small>Swappen, vastzetten, recepten</small><br><button data-t="199">Bekijk vanaf 3:19</button></li>
+ <li><b>Stap 4 · Boodschappen</b><small>Lijst en mandje</small><br><button data-t="277">Bekijk vanaf 4:37</button></li>
+ <li><b>Voor coaches</b><small>Plan klaarzetten voor je klant</small><br><button data-t="319">Bekijk vanaf 5:19</button></li>
+</ol>
+</main>
+<footer class="wrap">Prototype. Voedingswaarden zijn gemiddelden, geen medisch advies. De koppeling met Picnic is in deze demo nagebootst.</footer>
+<script>document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{const v=document.getElementById('v');v.currentTime=+b.dataset.t;v.play();v.scrollIntoView({behavior:'smooth',block:'center'})}))</script>
+</body></html>
