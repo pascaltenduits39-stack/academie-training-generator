@@ -6,24 +6,25 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => Math.round(n).toLocaleString('nl-NL');
-  const CATCOL = { p: 'var(--p)', k: 'var(--k)', v: 'var(--v)', g: 'var(--g)', f: 'var(--f)', x: 'var(--x)' };
+  const CATCOL = { p: 'var(--p)', k: 'var(--k)', v: 'var(--v)', g: 'var(--g)', f: 'var(--f)', x: 'var(--x)', t: 'var(--t)' };
   const KEY = 'vp2';
   const PL = { ei: ['ei', 'eieren'], snee: ['snee', 'sneetjes'], wrap: ['wrap', 'wraps'], pita: ['pita', "pita's"], cracker: ['cracker', 'crackers'], 'knäcke': ['knäcke', 'knäckes'], wafel: ['wafel', 'wafels'], stuk: ['stuk', 'stuks'] };
 
   /* ---------- sjablonen voor coaches ---------- */
   const TEMPLATES = [
-    { id: 'basis', naam: 'Afvallen basis', tekst: '4 eetmomenten, licht actief, veel eiwit en vezels', set: { meals: '4', act: '1.4', variatie: 'normaal', restjes: false },
+    { id: 'basis', naam: 'Afvallen basis', tekst: '3 maaltijden + 1 tussendoortje, licht actief, veel eiwit en vezels', set: { struct: { o: true, l: true, d: true, s: 1 }, act: '1.4', variatie: 'normaal', restjes: false },
       aanbevolen: ['kwark', 'skyr', 'hav', 'vbrood', 'ei', 'kip', 'kab', 'tofu', 'lin', 'rijst', 'aard', 'brocc', 'sper', 'spin', 'tom', 'kom', 'ban', 'blauw', 'aman', 'olie'] },
-    { id: 'kracht', naam: 'Krachtsport', tekst: '5 eetmomenten, 2,0–2,2 g eiwit per kg', set: { meals: '5', act: '2.1', variatie: 'normaal' },
+    { id: 'kracht', naam: 'Krachtsport', tekst: '3 maaltijden + 2 tussendoortjes, 2,0–2,2 g eiwit per kg', set: { struct: { o: true, l: true, d: true, s: 2 }, act: '2.1', variatie: 'normaal' },
       aanbevolen: ['skyr', 'kwark', 'hut', 'hav', 'vbrood', 'ei', 'kip', 'kalk', 'geh', 'zalm', 'rijst', 'quin', 'zoet', 'brocc', 'papr', 'ban', 'pkaas', 'olie', 'whey', 'blauw'] },
-    { id: 'vega', naam: 'Vegetarisch afvallen', tekst: 'Geen vlees of vis, peulvruchten en zuivel', set: { meals: '4', act: '1.4', wensen: { veg: true } },
+    { id: 'vega', naam: 'Vegetarisch afvallen', tekst: 'Geen vlees of vis, peulvruchten en zuivel', set: { struct: { o: true, l: true, d: true, s: 1 }, act: '1.4', wensen: { veg: true } },
       aanbevolen: ['skyr', 'soy', 'hav', 'ei', 'tofu', 'tem', 'lin', 'kik', 'eda', 'quin', 'rijst', 'brocc', 'spin', 'papr', 'chia', 'wal', 'olie', 'kom', 'tom', 'blauw'] },
-    { id: 'prep', naam: 'Meal prep', tekst: 'Weinig variatie, diner van gisteren als lunch', set: { meals: '3', variatie: 'laag', restjes: true },
+    { id: 'prep', naam: 'Meal prep', tekst: 'Weinig variatie, diner van gisteren als lunch', set: { struct: { o: true, l: true, d: true, s: 0 }, variatie: 'laag', restjes: true },
       aanbevolen: ['kwark', 'hav', 'kip', 'rijst', 'brocc', 'ban', 'olie', 'ei', 'vbrood', 'tom', 'kalk', 'zoet'] }
   ];
 
   function newProfile(o) {
-    return Object.assign({ id: 'k' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), naam: 'Nieuwe klant', kcal: 1800, kg: 80, act: '1.6', meals: '4',
+    return Object.assign({ id: 'k' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), naam: 'Nieuwe klant', kcal: 1800, kg: 75, act: '1.6', struct: { o: true, l: true, d: true, s: 1 },
+      calc: { sex: '', age: '', cm: '', kg: '', pal: '1.375', doel: 'af', tempo: 'normaal' },
       wensen: {}, fav: [], nooit: [], aanbevolen: [], variatie: 'normaal', restjes: false, mee: 0,
       locks: { doel: false, meals: false, wensen: false }, viaCoach: false, notitie: '', menu: null, have: {}, undo: null, salt: 0 }, o);
   }
@@ -43,26 +44,37 @@
     applyTemplate(b, 'kracht');
     const c = newProfile({ id: 'c-yasmin', naam: 'Yasmin (voorbeeld)', kcal: 1700, kg: 65, viaCoach: true, wensen: { nopork: true }, mee: 2, locks: { doel: true, meals: true, wensen: true } });
     applyTemplate(c, 'prep'); c.act = '1.6';
-    return { v: 2, role: 'klant', brand: { naam: 'Mijn coachpraktijk', kleur: '#ef5b3f' },
+    return { v: 2, role: 'klant', custom: [], brand: { naam: 'Mijn coachpraktijk', kleur: '#ef5b3f' },
       profiles: { me, [a.id]: a, [b.id]: b, [c.id]: c }, order: ['me', a.id, b.id, c.id], active: 'me', coachSel: a.id,
       ui: { step: 1, cat: 'p', q: '', day: 0, view: 'dag', cq: '' } };
   }
 
   let S = freshState();
   const prof = () => S.profiles[S.active] || S.profiles.me;
+  const mealTxt = p => { const st = E.struct(p), n = ['o', 'l', 'd'].filter(k => st[k] !== false).length; return `${n} maaltijd${n === 1 ? '' : 'en'} + ${st.s} tussendoor`; };
   const clients = () => S.order.filter(id => id !== 'me' && S.profiles[id]).map(id => S.profiles[id]);
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* geen opslag beschikbaar */ } }
   function load(d) {
     let src = d && d.v === 2 ? d : null;
     if (!src) try { src = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
-    if (src && src.v === 2 && src.profiles && src.profiles.me) { S = Object.assign(freshState(), src); return; }
+    if (src && src.v === 2 && src.profiles && src.profiles.me) {
+      S = Object.assign(freshState(), src);
+      (S.custom || []).forEach(o => VP.addProduct(o));
+      Object.values(S.profiles).forEach(p => {
+        if (!p.struct) p.struct = E.struct(p); /* oude profielen hadden 3, 4 of 5 eetmomenten */
+        if (!p.calc) p.calc = newProfile({}).calc;
+        p.fav = p.fav.filter(id => P[id]); p.aanbevolen = p.aanbevolen.filter(id => P[id]);
+        if (p.menu && p.menu.flat().some(m => m.items.some(i => !P[i.id]))) p.menu = null;
+      });
+      return;
+    }
     /* oude demo (v1): doel en favorieten overnemen */
     try {
       const old = JSON.parse(localStorage.getItem('vp-state') || 'null');
       if (old && old.goal) {
         const me = S.profiles.me, g = old.goal;
-        Object.assign(me, { kcal: g.kcal, kg: g.kg, act: g.act, meals: g.meals, wensen: { veg: g.veg, lf: g.lf, gf: g.gf }, fav: (old.fav || []).filter(id => P[id]) });
+        Object.assign(me, { kcal: g.kcal, kg: g.kg, act: g.act, struct: E.struct({ meals: g.meals }), wensen: { veg: g.veg, lf: g.lf, gf: g.gf }, fav: (old.fav || []).filter(id => P[id]) });
       }
     } catch (e) { }
   }
@@ -102,10 +114,15 @@
     const p = prof(), L = p.viaCoach ? p.locks : {};
     $('kcal').value = p.kcal; $('kg').value = p.kg;
     const a = { '1.2': 'a12', '1.4': 'a14', '1.6': 'a16', '2.1': 'a21' }[p.act]; if (a) $(a).checked = true;
-    $('m' + p.meals).checked = true;
+    const st = E.struct(p);
+    $('mo').checked = st.o !== false; $('ml').checked = st.l !== false; $('md').checked = st.d !== false;
+    $(['s0', 's1r', 's2r', 's3r'][+st.s || 0]).checked = true;
     $('wensen').innerHTML = E.WENSEN.map(([k, n]) => `<label><input type="checkbox" id="w-${k}" ${p.wensen[k] ? 'checked' : ''} ${L.wensen ? 'disabled' : ''}> ${n}</label>`).join('');
     ['kcal', 'kg', 'a12', 'a14', 'a16', 'a21'].forEach(i => $(i).disabled = !!L.doel);
-    ['m3', 'm4', 'm5'].forEach(i => $(i).disabled = !!L.meals);
+    ['mo', 'ml', 'md', 's0', 's1r', 's2r', 's3r'].forEach(i => $(i).disabled = !!L.meals);
+    $('calcbox').hidden = !!L.doel;
+    if (!p.viaCoach && !p.calc.sex && !S.ui.calcSeen) { $('calcbox').open = true; S.ui.calcSeen = true; }
+    bindCalc();
     $('lock-doel').hidden = !L.doel; $('lock-meals').hidden = !L.meals; $('lock-wensen').hidden = !L.wensen;
     $('coachnote').innerHTML = p.viaCoach ? `<div class="note"><b>Van je coach (${esc(S.brand.naam)})</b>${p.notitie ? `<p>${esc(p.notitie)}</p>` : '<p>Je coach heeft je plan klaargezet. Kies hierna je favorieten.</p>'}</div>` : '';
     $('codebox').hidden = p.viaCoach;
@@ -115,17 +132,46 @@
     const p = prof();
     p.kcal = +$('kcal').value || 0; p.kg = +$('kg').value || 0;
     p.act = (document.querySelector('input[name=act]:checked') || {}).value || p.act;
-    p.meals = (document.querySelector('input[name=meals]:checked') || {}).value || p.meals;
+    p.struct = { o: $('mo').checked, l: $('ml').checked, d: $('md').checked, s: +((document.querySelector('input[name=snacks]:checked') || {}).value || 0) };
+    if (!p.struct.o && !p.struct.l && !p.struct.d) { p.struct.d = true; $('md').checked = true; }
     E.WENSEN.forEach(([k]) => { const el = $('w-' + k); if (el) p.wensen[k] = el.checked; });
     p.fav = p.fav.filter(id => E.allowed(P[id], p));
     p.menu = null; renderMacros(); save();
+  }
+  /* TDEE-calculator: vult het caloriedoel, dat daarna het menu en de boodschappenlijst stuurt */
+  function bindCalc() {
+    const c = prof().calc;
+    $('c-pal').innerHTML = E.PAL.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
+    $('c-pal').value = String(c.pal);
+    $('c-age').value = c.age; $('c-cm').value = c.cm; $('c-kg').value = c.kg;
+    if (c.sex) $(c.sex === 'v' ? 'sxv' : 'sxm').checked = true;
+    $({ af: 'cd-af', on: 'cd-on', aan: 'cd-aan' }[c.doel] || 'cd-af').checked = true;
+    $({ rustig: 'tp-r', normaal: 'tp-n', snel: 'tp-s' }[c.tempo] || 'tp-n').checked = true;
+    renderCalc();
+  }
+  function readCalc() {
+    const c = prof().calc, v = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
+    Object.assign(c, { sex: v('sex') || '', age: $('c-age').value, cm: $('c-cm').value, kg: $('c-kg').value, pal: $('c-pal').value, doel: v('cdoel') || 'af', tempo: v('tempo') || 'normaal' });
+    save(); renderCalc();
+  }
+  function renderCalc() {
+    const c = prof().calc, r = c.sex ? E.tdee(c) : null;
+    $('tempobox').hidden = c.doel !== 'af';
+    if (!r) { $('calcout').innerHTML = `<p class="hint">Vul ${c.sex ? '' : 'geslacht, '}leeftijd, lengte en gewicht in, dan zie je direct je caloriedoel.</p>`; return; }
+    const h = +c.cm / 100, goalKg = Math.round(25 * h * h);
+    const doelTxt = c.doel === 'af' ? `Afvallen: ongeveer ${r.weekKg.toLocaleString('nl-NL')} kg per week` : c.doel === 'aan' ? 'Aankomen: ongeveer 10% boven je verbruik' : 'Gewicht houden';
+    $('calcout').innerHTML = `<div class="big"><div><small>Rust (BMR)</small><strong>${fmt(r.bmr)}</strong></div><div><small>Verbruik (TDEE)</small><strong>${fmt(r.tdee)}</strong></div><div><small>Jouw doel</small><strong>${fmt(r.kcal)}</strong></div></div>
+      <p class="hint">${doelTxt}. ${r.note ? r.note + ' ' : ''}BMI nu ${r.bmi.toLocaleString('nl-NL')}.${r.bmi > 27 && c.doel === 'af' ? ` Een streefgewicht rond ${goalKg} kg (BMI 25) is een goed vertrekpunt.` : ''}</p>
+      <div class="row f"><button class="pri" data-act="usecalc">Gebruik ${fmt(r.kcal)} kcal als mijn doel</button>${r.bmi > 27 && c.doel === 'af' && +prof().kg !== goalKg ? `<button class="ghost" data-act="usegoalkg" data-v="${goalKg}">Streefgewicht ${goalKg} kg</button>` : ''}</div>
+      <p class="hint">Dit is een schatting. Weeg 2–3 weken en stel bij: val je niet af, haal er 100–150 kcal af. Bij medicatie, zwangerschap of een eetstoornis: altijd eerst overleggen met je coach of huisarts.</p>`;
   }
   function renderMacros() {
     const t = E.targets(prof());
     $('macros').innerHTML = [['Calorieën', fmt(t.kc) + ' kcal'], ['Eiwit', t.pr + ' g'], ['Koolhydraten', t.carb + ' g'], ['Vet', t.fat + ' g'], ['Vezels', 'min. ' + t.fib + ' g']]
       .map(([a, b]) => `<div><small>${a}</small><strong>${b}</strong></div>`).join('');
     $('macronote').textContent = `Eiwit is ${t.proteinPct}% van je calorieën. Vet staat op 30%, koolhydraten vullen de rest aan.` +
-      (t.proteinPct > 40 ? ' Dat is erg hoog: reken met je streefgewicht of een lager beweegniveau.' : '');
+      (t.proteinPct > 40 ? ' Dat is erg hoog: reken met je streefgewicht of een lager beweegniveau.' : '') +
+      (E.mealCount(prof()) <= 2 && t.kc > 1800 ? ` Met ${E.mealCount(prof())} eetmoment${E.mealCount(prof()) > 1 ? 'en' : ''} worden de porties erg groot; overweeg een tussendoortje.` : '');
   }
 
   /* stap 2 */
@@ -145,14 +191,14 @@
     return `<div class="prod${on ? ' on' : ''}${never ? ' never' : ''}"><button class="pmain" data-act="fav" data-id="${x.id}" aria-pressed="${on}"><span class="tick"></span><b><span class="dot" style="background:${CATCOL[x.c]}"></span>${esc(x.n)}</b><small>${x.kc} kcal · ${x.p} g eiwit · ${x.f} g vezels per 100 g</small>${tags}</button><button class="pnever" data-act="never" data-id="${x.id}" aria-pressed="${never}" aria-label="${esc(x.n)} nooit in mijn menu">Nooit</button></div>`;
   }
   function renderProds() {
-    const p = prof(), q = S.ui.q.trim().toLowerCase();
+    const p = prof(), q = S.ui.q.trim();
     let list = ALL.filter(x => !(p.wensen && E.WENSEN.some(([k, , f]) => p.wensen[k] && x.fl.includes(f))));
-    if (q) list = list.filter(x => x.n.toLowerCase().includes(q));
+    if (q) list = E.search(q, list);
     else if (S.ui.cat === 'coach') list = list.filter(x => p.aanbevolen.includes(x.id));
     else list = list.filter(x => x.c === S.ui.cat).sort((a, b) => E.score(b) - E.score(a));
     const top = new Set(q || S.ui.cat === 'coach' ? [] : list.filter(x => !p.nooit.includes(x.id)).slice(0, 4).map(x => x.id));
     $('prods').innerHTML = list.length ? list.map(x => prodCard(x, p, top)).join('')
-      : '<p class="hint">Niets gevonden. Probeer een ander woord, of het product past niet bij je voedingswensen.</p>';
+      : `<p class="hint">Niets gevonden${q ? ` voor "${esc(q)}"` : ''}. Probeer een ander woord, of <button class="linkbtn" data-act="openadd">voeg het product zelf toe</button>. Past het niet bij je voedingswensen, dan verbergen we het.</p>`;
     const miss = E.coverage(p);
     $('cover').innerHTML = (p.fav.length || p.aanbevolen.length) && miss.length ? `<p class="hint">Nog niet gekozen: ${miss.join(', ')}. Dat vullen we aan met de beste suggesties.</p>` : '';
     renderCats(); renderBar();
@@ -199,6 +245,7 @@
     const w = [];
     if (s.kcOff) w.push(`Je zit ${fmt(Math.abs(s.dk))} kcal ${s.dk > 0 ? 'boven' : 'onder'} je doel.`);
     if (s.pLow) w.push(`Je haalt ${fmt(t.pr - x.p)} g eiwit te weinig.`);
+    if (s.fibHigh) w.push(`Met ${fmt(x.f)} g vezels is dit veel. Ben je dat niet gewend, bouw het dan rustig op en drink genoeg water.`);
     $('daywarn').innerHTML = w.length ? `<div class="warn"><span>${w.join(' ')}</span><button data-act="fix">Porties aanpassen</button></div>` : '<div class="okmsg">Deze dag past bij je doel.</div>';
     $('mealsview').innerHTML = p.menu[d].map((m, mi) => {
       const mt = E.totals(m.items), rc = E.recipe(m, p.menu);
@@ -228,9 +275,10 @@
     renderAlts(); $('swap').showModal(); $('sq').focus();
   }
   function renderAlts() {
-    const p = prof(), it = p.menu[S.ui.day][SW.mi].items[SW.ii], x = P[it.id], q = $('sq').value.trim().toLowerCase(), mode = $('smk').checked ? 'k' : 'g';
+    const p = prof(), it = p.menu[S.ui.day][SW.mi].items[SW.ii], x = P[it.id], q = $('sq').value.trim(), mode = $('smk').checked ? 'k' : 'g';
     const kc = x.kc * it.g / 100;
-    const list = ALL.filter(y => E.allowed(y, p) && y.id !== x.id && (q ? y.n.toLowerCase().includes(q) : y.c === x.c))
+    const base = ALL.filter(y => E.allowed(y, p) && y.id !== x.id);
+    const list = q ? E.search(q, base) : base.filter(y => y.c === x.c)
       .sort((a, b) => ((p.fav.includes(b.id) || p.aanbevolen.includes(b.id)) - (p.fav.includes(a.id) || p.aanbevolen.includes(a.id))) || E.score(b) - E.score(a));
     $('alts').innerHTML = (q ? '' : '<p class="hint" style="margin:0">Zelfde soort product. Zoek om iets heel anders te kiezen.</p>') + (list.map(y => {
       const g = E.round(y, mode === 'k' ? kc / y.kc * 100 : it.g);
@@ -275,7 +323,7 @@
 
   /* ================= COACH ================= */
   function code(p) {
-    const o = { coach: S.brand.naam, naam: p.naam.replace(/\s*\(voorbeeld\)/, ''), kcal: p.kcal, kg: p.kg, act: p.act, meals: p.meals, wensen: p.wensen, aanbevolen: p.aanbevolen, nooit: p.nooit, variatie: p.variatie, restjes: p.restjes, mee: p.mee, locks: p.locks, notitie: p.notitie };
+    const o = { coach: S.brand.naam, naam: p.naam.replace(/\s*\(voorbeeld\)/, ''), kcal: p.kcal, kg: p.kg, act: p.act, struct: E.struct(p), wensen: p.wensen, aanbevolen: p.aanbevolen, nooit: p.nooit, variatie: p.variatie, restjes: p.restjes, mee: p.mee, locks: p.locks, notitie: p.notitie };
     return 'VP1.' + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   }
   function importCode(str) {
@@ -285,7 +333,8 @@
     const p = newProfile({ naam: String(o.naam || 'Mijn plan').slice(0, 60) + ' (via coach)', viaCoach: true });
     ['kcal', 'kg'].forEach(k => { if (Number.isFinite(+o[k])) p[k] = +o[k]; });
     if (E.ACT[o.act]) p.act = o.act;
-    if (['3', '4', '5'].includes(String(o.meals))) p.meals = String(o.meals);
+    if (o.struct) p.struct = { o: o.struct.o !== false, l: o.struct.l !== false, d: o.struct.d !== false, s: Math.max(0, Math.min(3, +o.struct.s || 0)) };
+    else if (o.meals) p.struct = E.struct({ meals: o.meals });
     E.WENSEN.forEach(([k]) => p.wensen[k] = !!(o.wensen && o.wensen[k]));
     p.aanbevolen = (o.aanbevolen || []).filter(id => P[id]); p.nooit = (o.nooit || []).filter(id => P[id]);
     if (['laag', 'normaal', 'hoog'].includes(o.variatie)) p.variatie = o.variatie;
@@ -308,7 +357,7 @@
   function renderClientList() {
     $('clients').innerHTML = clients().map(c => {
       const t = E.targets(c), w = E.WENSEN.filter(([k]) => c.wensen[k]).map(([, n]) => n);
-      return `<button class="client" data-act="selclient" data-id="${esc(c.id)}" aria-pressed="${c.id === S.coachSel}"><b>${esc(c.naam)}</b><small>${fmt(t.kc)} kcal · ${t.pr} g eiwit · ${c.meals} eetmomenten${w.length ? ' · ' + esc(w.join(', ')) : ''}</small><br><small>${c.menu ? 'Weekmenu gemaakt' : 'Nog geen weekmenu'}${c.template ? ' · ' + esc((TEMPLATES.find(x => x.id === c.template) || {}).naam || '') : ''}</small></button>`;
+      return `<button class="client" data-act="selclient" data-id="${esc(c.id)}" aria-pressed="${c.id === S.coachSel}"><b>${esc(c.naam)}</b><small>${fmt(t.kc)} kcal · ${t.pr} g eiwit · ${mealTxt(c)}${w.length ? ' · ' + esc(w.join(', ')) : ''}</small><br><small>${c.menu ? 'Weekmenu gemaakt' : 'Nog geen weekmenu'}${c.template ? ' · ' + esc((TEMPLATES.find(x => x.id === c.template) || {}).naam || '') : ''}</small></button>`;
     }).join('') || '<p class="hint">Nog geen klanten.</p>';
   }
   function renderEditor() {
@@ -329,9 +378,11 @@
         <div>
           <label for="ce-naam" class="f">Naam</label><input id="ce-naam" value="${esc(c.naam)}" autocomplete="off">
           <label for="ce-kcal" class="f">Caloriedoel</label><input id="ce-kcal" type="number" value="${c.kcal}" min="1000" max="5000" step="50">
-          <label for="ce-kg" class="f">Gewicht om mee te rekenen (kg)</label><input id="ce-kg" type="number" value="${c.kg}">
+          <label for="ce-kg" class="f">Streefgewicht (kg, voor het eiwitdoel)</label><input id="ce-kg" type="number" value="${c.kg}">
           <label for="ce-act" class="f">Beweegniveau</label>${sel('ce-act', Object.entries(E.ACT).map(([k, v]) => [k, `${v} (${k.replace('.', ',')} g/kg)`]), c.act)}
-          <label for="ce-meals" class="f">Eetmomenten</label>${sel('ce-meals', [['3', '3 maaltijden'], ['4', '3 + 1 tussendoor'], ['5', '3 + 2 tussendoor']], c.meals)}
+          <label class="f">Hoofdmaaltijden</label>
+          <div class="row chips"><label><input type="checkbox" id="ce-o" ${E.struct(c).o !== false ? 'checked' : ''}> Ontbijt</label><label><input type="checkbox" id="ce-l" ${E.struct(c).l !== false ? 'checked' : ''}> Lunch</label><label><input type="checkbox" id="ce-d" ${E.struct(c).d !== false ? 'checked' : ''}> Diner</label></div>
+          <label for="ce-s" class="f">Tussendoortjes</label>${sel('ce-s', [['0', 'Geen'], ['1', '1 (middag)'], ['2', '2 (ochtend en middag)'], ['3', '3 (ook avond)']], String(E.struct(c).s))}
           <p class="hint">${fmt(t.kc)} kcal · ${t.pr} g eiwit (${t.proteinPct}%) · ${t.carb} g koolhydraten · ${t.fat} g vet${t.proteinPct > 40 ? ' · eiwit erg hoog, reken met streefgewicht' : ''}</p>
         </div>
         <div>
@@ -343,7 +394,7 @@
           <label class="f">Wat mag de klant zelf aanpassen?</label>
           <div class="row chips">
             <label><input type="checkbox" data-ce="lock" data-v="doel" ${c.locks.doel ? 'checked' : ''}> Doel vast</label>
-            <label><input type="checkbox" data-ce="lock" data-v="meals" ${c.locks.meals ? 'checked' : ''}> Eetmomenten vast</label>
+            <label><input type="checkbox" data-ce="lock" data-v="meals" ${c.locks.meals ? 'checked' : ''}> Maaltijden vast</label>
             <label><input type="checkbox" data-ce="lock" data-v="wensen" ${c.locks.wensen ? 'checked' : ''}> Wensen vast</label>
           </div>
         </div>
@@ -362,8 +413,8 @@
   }
   function renderSetList() {
     const c = S.profiles[S.coachSel]; if (!c) return;
-    const q = S.ui.cq.trim().toLowerCase();
-    const list = q ? ALL.filter(x => x.n.toLowerCase().includes(q)) : ALL.filter(x => c.aanbevolen.includes(x.id) || c.nooit.includes(x.id));
+    const q = S.ui.cq.trim();
+    const list = q ? E.search(q) : ALL.filter(x => c.aanbevolen.includes(x.id) || c.nooit.includes(x.id));
     $('setlist').innerHTML = list.slice(0, 60).map(x => `<div class="setrow"><span><span class="dot" style="background:${CATCOL[x.c]}"></span>${esc(x.n)}${E.allowed(x, { wensen: c.wensen }) ? '' : ' <small class="hint">(past niet bij wensen)</small>'}</span><button class="small" data-act="ce-rec" data-id="${x.id}" aria-pressed="${c.aanbevolen.includes(x.id)}">Aanbevolen</button><button class="small" data-act="ce-never" data-id="${x.id}" aria-pressed="${c.nooit.includes(x.id)}">Nooit</button></div>`).join('')
       || '<p class="hint">Zoek een product, of kies hierboven een sjabloon.</p>';
   }
@@ -371,7 +422,8 @@
     const c = S.profiles[S.coachSel]; if (!c) return;
     c.naam = $('ce-naam').value.slice(0, 60) || 'Klant';
     c.kcal = +$('ce-kcal').value || c.kcal; c.kg = +$('ce-kg').value || c.kg;
-    c.act = $('ce-act').value; c.meals = $('ce-meals').value; c.variatie = $('ce-var').value;
+    c.act = $('ce-act').value; c.variatie = $('ce-var').value;
+    c.struct = { o: $('ce-o').checked, l: $('ce-l').checked, d: $('ce-d').checked || (!$('ce-o').checked && !$('ce-l').checked), s: +$('ce-s').value };
     c.restjes = $('ce-rest').checked; c.mee = Math.max(0, Math.min(6, +$('ce-mee').value || 0));
     c.notitie = $('ce-note').value.slice(0, 500);
     document.querySelectorAll('[data-ce=wens]').forEach(el => c.wensen[el.dataset.v] = el.checked);
@@ -411,6 +463,23 @@
       case 'fav': p.fav = p.fav.includes(id) ? p.fav.filter(x => x !== id) : [...p.fav, id]; p.nooit = p.nooit.filter(x => x !== id); p.menu = null; renderProds(); save(); break;
       case 'never': p.nooit = p.nooit.includes(id) ? p.nooit.filter(x => x !== id) : [...p.nooit, id]; p.fav = p.fav.filter(x => x !== id); p.menu = null; renderProds(); save(); break;
       case 'autopick': p.fav = E.autopick(p); p.menu = null; renderProds(); save(); break;
+      case 'opencalc': $('calcbox').open = true; $('calcbox').scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
+      case 'usecalc': { const r = E.tdee(p.calc); if (!r) break; p.kcal = r.kcal; $('kcal').value = r.kcal; p.menu = null; renderMacros(); save();
+        $('kcal').closest('.panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('kcal').focus({ preventScroll: true }); break; }
+      case 'usegoalkg': p.kg = +b.dataset.v; $('kg').value = p.kg; p.menu = null; renderMacros(); renderCalc(); save(); break;
+      case 'openadd': $('addbox').open = true; $('np-n').value = S.ui.q; $('addbox').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('np-n').focus({ preventScroll: true }); break;
+      case 'addprod': {
+        const num = i => Math.max(0, +String($(i).value).replace(',', '.') || 0);
+        const n = $('np-n').value.trim(), c = $('np-c').value, kc = num('np-kc'), pr = num('np-p'), k = num('np-k'), v = num('np-v'), fi = num('np-f');
+        if (!n || !kc) { $('np-msg').textContent = 'Vul minimaal een naam en de kcal per 100 g in.'; break; }
+        if (pr + k + v > 100) { $('np-msg').textContent = 'Eiwit, koolhydraten en vet samen kunnen niet meer dan 100 g zijn.'; break; }
+        const roles = { p: 'bld', k: 'bld', v: 'bd', g: 'ld', f: 'os', x: 'd', t: 'b' }[c];
+        const o = { id: 'eigen-' + Date.now().toString(36), n: n.slice(0, 50), c, r: roles, kc, p: pr, k, v, f: fi, pk: 500, a: 'Eigen producten', fl: 'B', dp: c === 'v' || c === 'x' || c === 't' ? 15 : 0, mx: c === 'p' ? 250 : 0, prep: 'koud', al: '' };
+        S.custom = (S.custom || []).concat(o); VP.addProduct(o);
+        p.fav.push(o.id); p.menu = null;
+        ['np-n', 'np-kc', 'np-p', 'np-k', 'np-v', 'np-f'].forEach(i => $(i).value = '');
+        $('np-msg').textContent = `${o.n} staat nu in je favorieten.`; S.ui.q = o.n; $('q').value = o.n; renderProds(); save(); break;
+      }
       case 'import':
         try { importCode($('code').value); $('code').value = ''; S.ui.step = 1; render(); }
         catch (err) { $('codemsg').textContent = 'Deze code werkt niet. Vraag je coach om een nieuwe.'; }
@@ -446,7 +515,13 @@
 
   /* velden stap 1 */
   ['kcal', 'kg'].forEach(i => $(i).addEventListener('input', readGoal));
-  document.querySelectorAll('#s1 input[type=radio]').forEach(el => el.addEventListener('change', readGoal));
+  document.querySelectorAll('#s1 input[name=act], #s1 input[name=snacks], #mainmeals input').forEach(el => el.addEventListener('change', readGoal));
+  /* TDEE-calculator */
+  ['c-age', 'c-cm', 'c-kg'].forEach(i => $(i).addEventListener('input', readCalc));
+  $('c-pal').addEventListener('change', readCalc);
+  document.querySelectorAll('#calcbox input[type=radio]').forEach(el => el.addEventListener('change', readCalc));
+  /* eigen product */
+  $('np-c').innerHTML = VP.CATS.map(([c, n]) => `<option value="${c}">${n}</option>`).join('');
   $('wensen').addEventListener('change', readGoal);
   $('profsel').addEventListener('change', e => { S.active = e.target.value; S.ui.day = 0; S.ui.cat = prof().aanbevolen.length ? 'coach' : 'p'; if (!canGo(S.ui.step)) S.ui.step = 1; render(); });
   $('q').addEventListener('input', e => { S.ui.q = e.target.value; renderProds(); });

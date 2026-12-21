@@ -4,7 +4,7 @@
  * en kan later ongewijzigd naar een server.
  *
  * Profiel (klant):
- *  { kcal, kg, act, meals, wensen:{veg,lf,gf,nf,nopork,nofish}, fav:[], nooit:[],
+ *  { kcal, kg (streefgewicht), act, struct:{o,l,d:bool, s:0–3}, wensen:{veg,lf,gf,nf,nopork,nofish}, fav:[], nooit:[],
  *    aanbevolen:[] (van de coach), variatie:'laag'|'normaal'|'hoog', restjes:bool, mee:number }
  *
  * Menu: 7 dagen × maaltijden. Maaltijd:
@@ -26,6 +26,110 @@
   const WENSEN = [['veg', 'Vegetarisch', 'V'], ['lf', 'Lactosevrij', 'M'], ['gf', 'Glutenvrij', 'G'],
     ['nf', 'Notenvrij', 'N'], ['nopork', 'Geen varkensvlees', 'X'], ['nofish', 'Geen vis', 'F']];
   const FIBER_GOAL = 30; // Gezondheidsraad: 30–40 g per dag voor volwassenen
+  const FIBER_MAX = 60;  // daarboven kans op buikklachten bij wie het niet gewend is
+  const fiberMax = prof => Math.max(FIBER_MAX, Math.round((+prof.kcal || 1800) / 1000 * 25));
+
+  /* ---------- maaltijdstructuur: hoofdmaaltijden aan/uit en 0–3 tussendoortjes ---------- */
+  const BASE_SHARE = { Ontbijt: .25, Lunch: .30, Diner: .35, Tussendoor: .10 };
+  function struct(prof) {
+    if (prof.struct) return prof.struct;
+    const m = +prof.meals || 4; // oude profielen: 3, 4 of 5 eetmomenten
+    return { o: true, l: true, d: true, s: Math.max(0, Math.min(3, m - 3)) };
+  }
+  function structure(prof) {
+    const st = struct(prof), s = Math.max(0, Math.min(3, +st.s || 0));
+    const list = [];
+    if (st.o !== false) list.push('Ontbijt');
+    if (s >= 2) list.push('Tussendoor');
+    if (st.l !== false) list.push('Lunch');
+    if (s >= 1) list.push('Tussendoor');
+    if (st.d !== false || list.length === 0) list.push('Diner');
+    if (s >= 3) list.push('Tussendoor');
+    const sum = list.reduce((a, t) => a + BASE_SHARE[t], 0);
+    return list.map(t => [t, BASE_SHARE[t] / sum]);
+  }
+  const mealCount = prof => structure(prof).length;
+
+  /* ---------- energiebehoefte (TDEE) ----------
+     Mifflin-St Jeor (1990) voor de ruststofwisseling (BMR) × PAL-factor voor de dag.
+     Bij afvallen een tekort in procenten, nooit onder een veilige ondergrens. */
+  const PAL = [
+    [1.2, 'Zittend werk, weinig beweging'],
+    [1.375, 'Licht actief: 1–3× per week sport of veel wandelen'],
+    [1.55, 'Gemiddeld actief: 3–5× per week sport'],
+    [1.725, 'Zeer actief: 6–7× per week sport of zwaar werk'],
+    [1.9, 'Extreem actief: topsport of zwaar lichamelijk werk + sport']
+  ];
+  const TEMPO = { rustig: .10, normaal: .20, snel: .25 };
+  function tdee(o) {
+    const kg = +o.kg, cm = +o.cm, age = +o.age, pal = +o.pal || 1.375;
+    if (!(kg > 30 && cm > 120 && age >= 16)) return null;
+    const bmr = 10 * kg + 6.25 * cm - 5 * age + (o.sex === 'v' ? -161 : 5);
+    const total = bmr * pal;
+    const floor = Math.max(o.sex === 'v' ? 1200 : 1500, Math.round(bmr * 0.9 / 50) * 50);
+    let goal = total, note = '';
+    if (o.doel === 'af') {
+      const cut = Math.min(total * (TEMPO[o.tempo] || .2), 1000);
+      goal = total - cut;
+      if (goal < floor) { goal = floor; note = 'Afgerond naar de veilige ondergrens; overleg een lager doel altijd met je coach.'; }
+    } else if (o.doel === 'aan') goal = total * 1.1;
+    const bmi = kg / Math.pow(cm / 100, 2);
+    return { bmr: Math.round(bmr), tdee: Math.round(total), kcal: Math.round(goal / 50) * 50, floor, note,
+      bmi: Math.round(bmi * 10) / 10, weekKg: o.doel === 'af' ? Math.round((total - goal) * 7 / 7700 * 100) / 100 : 0 };
+  }
+
+  /* ---------- zoeken: hoofdletters, accenten, synoniemen en kleine typfouten ---------- */
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ');
+  function lev(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i]; let best = i;
+      for (let j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        best = Math.min(best, cur[j]);
+      }
+      if (best > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  const idx = new Map();
+  function words(x) {
+    let w = idx.get(x);
+    if (!w) { w = [...new Set(norm(x.n + ' ' + (x.al || '')).split(/\s+/).filter(Boolean))]; idx.set(x, w); }
+    return w;
+  }
+  /* geeft per product een score terug (hoger = beter) of 0 als het niet past */
+  function matchScore(x, q) {
+    const terms = norm(q).split(/\s+/).filter(Boolean);
+    if (!terms.length) return 1;
+    const name = norm(x.n), w = words(x);
+    let total = 0;
+    for (const t of terms) {
+      let best = 0;
+      if (name.startsWith(t)) best = t.length >= 3 ? 95 : 80;
+      for (const v of w) {
+        if (v === t) best = Math.max(best, 100);
+        else if (v.startsWith(t)) best = Math.max(best, 70);
+        else if (t.length >= 4 && v.includes(t)) best = Math.max(best, 50);
+        else if (t.length >= 4 && v.length >= 4) {
+          const max = t.length >= 7 ? 2 : 1;
+          const d = lev(t, v.slice(0, Math.max(v.length, t.length)), max);
+          const dp = v.length > t.length ? lev(t, v.slice(0, t.length), max) : max + 1;
+          const dd = Math.min(d, dp);
+          if (dd <= max) best = Math.max(best, 40 - dd * 10);
+        }
+      }
+      if (!best) return 0;
+      total += best;
+    }
+    return total / terms.length;
+  }
+  function search(q, list) {
+    return (list || ALL).map(x => [x, matchScore(x, q)]).filter(([, s]) => s > 0)
+      .sort((a, b) => b[1] - a[1] || score(b[0]) - score(a[0])).map(([x]) => x);
+  }
 
   /* ---------- doelen en filters ---------- */
   function targets(prof) {
@@ -43,7 +147,7 @@
   /* hoger = beter: eiwit en vezels per 100 kcal, onbewerkt krijgt voorrang */
   function score(x) {
     const pk = x.p / x.kc * 100, fk = x.f / x.kc * 100;
-    const base = x.c === 'p' ? pk * 3 + fk : x.c === 'k' ? fk * 3 + pk : x.c === 'v' ? fk * 2 + pk : fk * 2 + pk;
+    const base = x.c === 'p' ? pk * 3 + fk : x.c === 'k' ? Math.min(fk, 3) * 3 + pk : x.c === 'v' ? Math.min(fk, 2) * 2 + pk : Math.min(fk, 4) * 2 + pk;
     return base - (x.fl.includes('B') ? 4 : 0);
   }
   const preferred = (x, prof) => (prof.fav || []).includes(x.id) || (prof.aanbevolen || []).includes(x.id);
@@ -53,7 +157,7 @@
     const all = pool(prof, c, role);
     if (!all.length) return null;
     const pref = all.filter(x => preferred(x, prof));
-    const src = pref.length ? pref : c === 'x' ? [] : all.sort((a, b) => score(b) - score(a)).slice(0, 5);
+    const src = pref.length ? pref : (c === 'x' || c === 't') ? [] : all.sort((a, b) => score(b) - score(a)).slice(0, 5);
     if (!src.length) return null;
     const fresh = src.filter(x => !used.has(x.id));
     const cand = fresh.length ? fresh : src;
@@ -63,8 +167,8 @@
   /* ---------- porties ---------- */
   const minG = x => x.u ? x.u : 30;
   function maxG(x, mkc) {
-    if (x.u) return Math.max(x.u, x.mx || x.u * 4);
-    const cap = x.kc > 200 ? mkc * .55 / (x.kc / 100) : x.c === 'p' ? Math.max(x.mx || 300, mkc * .6 / (x.kc / 100)) : 400;
+    if (x.u) return Math.max(x.u, x.c === 'k' ? Math.min(x.u * 6, Math.max(x.mx || x.u * 4, mkc * .5 / (x.kc / 100))) : x.mx || x.u * 4);
+    const cap = x.kc > 200 ? mkc * .55 / (x.kc / 100) : x.c === 'p' ? Math.max(x.mx || 300, mkc * .6 / (x.kc / 100)) : x.c === 'k' ? Math.min(600, Math.max(400, mkc * .5 / (x.kc / 100))) : 400;
     if (x.mx && x.kc > 200 && x.c === 'p') return Math.min(x.mx * 1.5, cap);
     if (x.mx) return Math.max(minG(x), Math.min(cap, x.mx * 1.6));
     return Math.max(minG(x), Math.min(cap, x.c === 'p' ? 500 : cap));
@@ -75,7 +179,7 @@
   }
   function fixedG(x, role, two) {
     if (x.c === 'g') return role === 'b' ? 80 : role === 'l' ? 150 : role === 's' ? 100 : two ? 120 : 200;
-    if (x.c === 'f') return x.u || 125;
+    if (x.c === 'f') return x.dp || (x.u >= 40 ? x.u : x.u ? x.u * 3 : 125);
     return x.dp || 15;
   }
   function totals(items) {
@@ -89,7 +193,8 @@
   function solve(meal, T, Pt) {
     const fixed = meal.items.filter(i => !i.r);
     const Pi = meal.items.find(i => i.r === 'P'), Ki = meal.items.find(i => i.r === 'K');
-    fixed.forEach(i => { const x = P[i.id]; if (x.c === 'v') i.g = x.dp || 15; });
+    const fs = meal.fs || 1;
+    fixed.forEach(i => { const x = P[i.id]; if (x.c === 'v') i.g = round(x, (x.dp || 15) * fs); });
     const F = totals(fixed);
     const clamp = (x, g) => Math.min(maxG(x, T), Math.max(minG(x), g));
     if (Pi && Ki) {
@@ -109,7 +214,7 @@
     const diff = T - totals(meal.items).kc;
     if (fat && Math.abs(diff) > T * .03) {
       const x = P[fat.id], d = x.dp || 15;
-      fat.g = round(x, Math.min(d * 3, Math.max(d * .5, fat.g + diff / (x.kc / 100))));
+      fat.g = round(x, Math.min(d * 3 * fs, Math.max(d * .5, fat.g + diff / (x.kc / 100))));
     }
   }
   /* verdeel wat een maaltijd niet haalt over de andere (niet vastgezette) maaltijden van die dag */
@@ -118,11 +223,32 @@
     const free = day.filter(m => !m.locked);
     if (!free.length) return;
     const freeShare = free.reduce((a, m) => a + m.share, 0);
-    free.forEach(m => solve(m, t.kc * m.share, t.pr * m.share));
-    for (let pass = 0; pass < 4; pass++) {
-      const all = totals(day.flatMap(m => m.items)), rk = t.kc - all.kc, rp = t.pr - all.p;
-      if (Math.abs(rk) < t.kc * .02 && rp < t.pr * .04) break;
-      free.forEach(m => { const mt = totals(m.items), w = m.share / freeShare; solve(m, mt.kc + rk * w, mt.p + Math.max(0, rp) * w); });
+    const run = () => {
+      free.forEach(m => solve(m, t.kc * m.share, t.pr * m.share));
+      for (let pass = 0; pass < 4; pass++) {
+        const all = totals(day.flatMap(m => m.items)), rk = t.kc - all.kc, rp = t.pr - all.p;
+        if (Math.abs(rk) < t.kc * .02 && rp < t.pr * .04) break;
+        free.forEach(m => { const mt = totals(m.items), w = m.share / freeShare; solve(m, mt.kc + rk * w, mt.p + Math.max(0, rp) * w); });
+      }
+    };
+    free.forEach(m => { m.fs = 1; });
+    /* vezels: boven de bovengrens worden de groente- en fruitporties kleiner (min. 60%) */
+    const fib0 = totals(day.flatMap(m => m.items)).f, fmax = fiberMax(prof);
+    if (fib0 > fmax) {
+      const k = Math.max(.6, fmax / fib0);
+      free.forEach(m => m.items.forEach(i => { const x = P[i.id]; if (!i.r && (x.c === 'g' || x.c === 'f') && !x.u) i.g = round(x, i.g * k); }));
+    }
+    run();
+    /* vet bijsturen: te veel vet → kleinere vetporties (koolhydraten vullen aan), te weinig → grotere */
+    const before = totals(day.flatMap(m => m.items)), fat = before.v;
+    if (fat > t.fat * 1.2 || fat < t.fat * .8) {
+      free.forEach(m => { m.fs = fat > t.fat ? .5 : 1.8; });
+      run();
+      /* calorieën gaan voor: kost de vetsturing het caloriedoel, dan terug naar de gewone porties */
+      const after = totals(day.flatMap(m => m.items));
+      if (Math.abs(after.kc - t.kc) > t.kc * .05 && Math.abs(after.kc - t.kc) > Math.abs(before.kc - t.kc)) {
+        free.forEach(m => { m.fs = 1; }); run();
+      }
     }
   }
 
@@ -144,13 +270,15 @@
       return pool(prof, 'k', 'o').length ? 'bowl' : 'brood';
     }
     if (type === 'Lunch') {
-      if (prof.restjes && d > 0) return 'rest';
+      if (prof.restjes && d > 0 && struct(prof).d !== false) return 'rest';
       const bread = pool(prof, 'k', 'b').length, warm = pool(prof, 'p', 'l').length && pool(prof, 'k', 'l').length;
       if (bread && warm) return alt ? 'brood' : 'warm';
       return bread ? 'brood' : 'warm';
     }
     if (type === 'Diner') return 'diner';
-    return alt ? 'snackP' : 'snackV';
+    const opts = ['snackP', 'snackV'];
+    if (hasPref(prof, 'k', 's')) opts.push('snackK');
+    return opts[Math.abs((prof.variatie === 'laag' ? 0 : d) + salt) % opts.length];
   }
 
   function buildMeal(prof, type, share, d, i, salt, used) {
@@ -166,7 +294,8 @@
     switch (m.style) {
       case 'bowl': add('p', 'o', 'P', s); add('k', 'o', 'K', s * 2 + 1); add('f', 'o', '', s + 2); add('v', 'o', '', s + 3); break;
       case 'brood': add('k', 'b', 'K', s * 2 + 1); add('p', 'b', 'P', s); add('g', 'b', '', s + 2);
-        if (hasPref(prof, 'v', 'b')) add('v', 'b', '', s + 3); break;
+        if (hasPref(prof, 'v', 'b')) add('v', 'b', '', s + 3);
+        if (hasPref(prof, 't', 'b') && s % 2 === 0) add('t', 'b', '', s + 4); break;
       case 'warm': add('p', 'l', 'P', s); add('k', 'l', 'K', s * 2 + 1); add('g', 'l', '', s + 2); add('v', 'l', '', s + 3); break;
       case 'diner': {
         add('p', 'd', 'P', s); add('k', 'd', 'K', s * 2 + 1);
@@ -176,6 +305,7 @@
       }
       case 'snackP': add('p', 's', 'P', s); add('f', 's', '', s + 1); break;
       case 'snackV': add('f', 's', '', s + 1); add('v', 's', '', s + 3); break;
+      case 'snackK': add('k', 's', 'K', s); if (hasPref(prof, 'p', 's')) add('p', 's', 'P', s + 1); break;
       case 'rest': break; // gevuld door syncLeftovers
     }
     /* snack zonder eiwitbron? dan wordt het fruit of de noot de schaalbare component */
@@ -196,7 +326,7 @@
   }
 
   function buildWeek(prof, salt = 0, prev = null) {
-    const sh = SHARES[prof.meals] || SHARES[4];
+    const sh = structure(prof);
     const menu = DAYS.map((_, d) => {
       const used = new Set();
       const day = sh.map(([type, share], i) => {
@@ -248,7 +378,7 @@
 
   function dayStatus(day, prof) {
     const t = targets(prof), x = totals(day.flatMap(m => m.items)), dk = x.kc - t.kc;
-    return { x, dk, kcOff: Math.abs(dk) > t.kc * .05, pLow: x.p < t.pr * .9 };
+    return { x, dk, kcOff: Math.abs(dk) > t.kc * .05, pLow: x.p < t.pr * .9, fibHigh: x.f > fiberMax(prof) };
   }
 
   /* ---------- boodschappen ---------- */
@@ -287,11 +417,11 @@
     const by = c => items.filter(x => x.c === c);
     const [p] = by('p'), [k] = by('k'), g = by('g'), [f] = by('f'), v = by('v'), x = by('x');
     const oil = v.find(o => o.id === 'olie');
-    if (meal.style === 'rest' && meal.from != null && menu) {
+    if (meal.style === 'rest' && meal.from != null && menu && menu[meal.from].some(m => m.type === 'Diner')) {
       const src = menu[meal.from].find(m => m.type === 'Diner');
       return { title: 'Restje: ' + recipe(src, menu).title, steps: [`Kook dit gerecht op ${DAYS[meal.from].toLowerCase()} dubbel. Warm het restje op of eet het koud.`] };
     }
-    if (meal.style === 'snackP' || meal.style === 'snackV' || meal.type === 'Tussendoor') {
+    if (/^snack/.test(meal.style) || meal.type === 'Tussendoor') {
       return { title: cap(join(items.map(low))), steps: [] };
     }
     if (meal.style === 'bowl') {
@@ -350,7 +480,8 @@
   }
 
   VP.engine = {
-    DAYS, SHARES, ACT, WENSEN, FIBER_GOAL,
+    DAYS, SHARES, ACT, WENSEN, FIBER_GOAL, FIBER_MAX, fiberMax, PAL, TEMPO,
+    struct, structure, mealCount, tdee, search, matchScore, norm,
     targets, allowed, score, totals, solve, balance, round,
     buildWeek, regenerateMeal, regenerateDay, swapItem, fixDay, syncLeftovers,
     dayStatus, shopping, recipe, coverage, autopick

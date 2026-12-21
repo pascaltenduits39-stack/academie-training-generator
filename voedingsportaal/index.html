@@ -12,7 +12,7 @@
 --bg:light-dark(#ffffff,#0e1713);--ink:light-dark(#14201a,#e9f0ec);--mute:light-dark(#5b6b62,#9db0a5);
 --deep:#134e3a;--deepink:#eaf6ee;--card:light-dark(#f3f7f4,#16241d);--line:light-dark(#dbe5de,#263a30);
 --acc:#ef5b3f;--accink:#fff;--ok:light-dark(#1d7a4f,#5fd39a);--warn:light-dark(#b5501b,#ffa36e);
---p:#d1495b;--k:#e0a526;--v:#4f86c6;--g:#3f9a5a;--f:#9b5fc0;--x:#8a7b6a}
+--p:#d1495b;--k:#e0a526;--v:#4f86c6;--g:#3f9a5a;--f:#9b5fc0;--x:#8a7b6a;--t:#b5651d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -164,6 +164,19 @@ dialog::backdrop{background:rgba(8,20,14,.55)}
 [hidden]{display:none!important}
 footer{color:var(--mute);font-size:13px}
 @media(prefers-reduced-motion:no-preference){.meter i,.minibars i{transition:all .3s}}
+
+.linkbtn{background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;font:inherit;cursor:pointer;min-height:0}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.row5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.row5{grid-template-columns:repeat(2,minmax(0,1fr))}.row3{grid-template-columns:repeat(2,minmax(0,1fr))}.row3>div[style]{grid-column:span 2!important}}
+.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}.seg4 label{padding:10px 8px}
+@media (max-width:560px){.seg4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.calcout{margin-top:14px}
+.calcout .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.calcout .big div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+.calcout .big small{display:block;color:var(--mute);font-size:12px}
+.calcout .big strong{font-size:20px}
+details.calc[open] summary{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -197,24 +210,57 @@ footer{color:var(--mute);font-size:13px}
  <h2>Wat is je doel deze week?</h2>
  <p class="hint">Je kunt dit elke keer aanpassen als je doel verandert.</p>
  <div id="coachnote"></div>
+ <details class="panel calc" style="margin-top:16px" id="calcbox">
+  <summary>Weet je je caloriedoel niet? Bereken het hier (TDEE-calculator)</summary>
+  <p class="hint">We berekenen eerst wat je lichaam in rust verbruikt (Mifflin-St Jeor) en vermenigvuldigen dat met je dagelijkse activiteit. Dat is je TDEE: wat je op een gemiddelde dag verbrandt. Voor afvallen eet je daar iets onder.</p>
+  <div class="grid2">
+   <div>
+    <label class="f">Geslacht</label>
+    <div class="seg"><label><input type="radio" name="sex" id="sxv" value="v"><b>Vrouw</b></label><label><input type="radio" name="sex" id="sxm" value="m"><b>Man</b></label></div>
+    <div class="row3">
+     <div><label for="c-age" class="f">Leeftijd</label><input id="c-age" type="number" inputmode="numeric" min="16" max="99"></div>
+     <div><label for="c-cm" class="f">Lengte (cm)</label><input id="c-cm" type="number" inputmode="numeric" min="130" max="220"></div>
+     <div><label for="c-kg" class="f">Gewicht nu (kg)</label><input id="c-kg" type="number" inputmode="decimal" min="35" max="300"></div>
+    </div>
+    <label for="c-pal" class="f">Hoe actief ben je op een gemiddelde dag?</label>
+    <select id="c-pal"></select>
+   </div>
+   <div>
+    <label class="f">Wat is je doel?</label>
+    <div class="seg"><label><input type="radio" name="cdoel" id="cd-af" value="af"><b>Afvallen</b></label><label><input type="radio" name="cdoel" id="cd-on" value="on"><b>Gewicht houden</b></label><label><input type="radio" name="cdoel" id="cd-aan" value="aan"><b>Aankomen</b>spieropbouw</label></div>
+    <div id="tempobox"><label class="f">Hoe snel?</label>
+    <div class="seg"><label><input type="radio" name="tempo" id="tp-r" value="rustig"><b>Rustig</b>−10%</label><label><input type="radio" name="tempo" id="tp-n" value="normaal"><b>Normaal</b>−20%</label><label><input type="radio" name="tempo" id="tp-s" value="snel"><b>Sneller</b>−25%</label></div></div>
+    <div id="calcout" class="calcout" aria-live="polite"></div>
+   </div>
+  </div>
+ </details>
  <div class="grid2" style="margin-top:16px">
   <div class="panel">
    <label for="kcal">Caloriedoel per dag</label>
    <input id="kcal" type="number" inputmode="numeric" min="1000" max="5000" step="50">
-   <label for="kg" class="f">Gewicht om mee te rekenen (kg)</label>
+   <p class="hint">Weet je dit niet? <button class="linkbtn" data-act="opencalc">Bereken het met de calculator</button>.</p>
+   <label for="kg" class="f">Streefgewicht (kg)</label>
    <input id="kg" type="number" inputmode="decimal" min="35" max="250">
-   <p class="hint">Bij flink overgewicht: vul je streefgewicht in, anders wordt het eiwitdoel onrealistisch hoog.</p>
+   <p class="hint">Je eiwitdoel rekenen we uit op je streefgewicht. Zo blijft het haalbaar, ook als je nog een flink stuk wilt afvallen.</p>
    <p class="lockhint" id="lock-doel" hidden>Ingesteld door je coach</p>
-   <label class="f">Eetmomenten per dag</label>
-   <div class="seg">
-    <label><input type="radio" name="meals" id="m3" value="3"><b>3</b>alleen maaltijden</label>
-    <label><input type="radio" name="meals" id="m4" value="4"><b>4</b>+ 1 tussendoor</label>
-    <label><input type="radio" name="meals" id="m5" value="5"><b>5</b>+ 2 tussendoor</label>
+   <label class="f">Welke hoofdmaaltijden eet je?</label>
+   <div class="row chips" id="mainmeals">
+    <label><input type="checkbox" id="mo"> Ontbijt</label>
+    <label><input type="checkbox" id="ml"> Lunch</label>
+    <label><input type="checkbox" id="md"> Diner</label>
    </div>
+   <label class="f">Hoeveel tussendoortjes per dag?</label>
+   <div class="seg seg4">
+    <label><input type="radio" name="snacks" id="s0" value="0"><b>0</b>geen</label>
+    <label><input type="radio" name="snacks" id="s1r" value="1"><b>1</b>middag</label>
+    <label><input type="radio" name="snacks" id="s2r" value="2"><b>2</b>ochtend + middag</label>
+    <label><input type="radio" name="snacks" id="s3r" value="3"><b>3</b>ook 's avonds</label>
+   </div>
+   <p class="hint" id="mealhint">Weet je niet wat bij je past? Overleg dit met je coach indien nodig.</p>
    <p class="lockhint" id="lock-meals" hidden>Ingesteld door je coach</p>
   </div>
   <div class="panel">
-   <label>Hoeveel beweeg je?</label>
+   <label>Hoeveel sport je? <small class="hint">(bepaalt je eiwitdoel)</small></label>
    <div class="seg">
     <label><input type="radio" name="act" id="a12" value="1.2"><b>Niet sportief</b>1,2 g eiwit per kg</label>
     <label><input type="radio" name="act" id="a14" value="1.4"><b>Licht actief</b>1,4 g per kg</label>
@@ -251,7 +297,23 @@ footer{color:var(--mute);font-size:13px}
  <div class="tabs" role="tablist" id="cats" style="margin-top:14px"></div>
  <div id="cover"></div>
  <div class="prods" id="prods"></div>
- <p class="demo" style="margin-top:14px">Voedingswaarden zijn afgeronde gemiddelden per 100 g, zoals in de NEVO-tabel. Merkproducten volgen later.</p>
+ <details class="panel" style="margin-top:16px" id="addbox">
+  <summary>Staat je product er niet bij? Voeg het zelf toe</summary>
+  <p class="hint">Neem de waarden per 100 gram over van de verpakking. Je product komt daarna in je favorieten en in je menu.</p>
+  <div class="row3">
+   <div style="grid-column:span 2"><label for="np-n" class="f">Naam</label><input id="np-n" maxlength="50" autocomplete="off"></div>
+   <div><label for="np-c" class="f">Soort</label><select id="np-c"></select></div>
+  </div>
+  <div class="row5">
+   <div><label for="np-kc" class="f">kcal</label><input id="np-kc" type="number" inputmode="decimal" min="0" max="900"></div>
+   <div><label for="np-p" class="f">Eiwit (g)</label><input id="np-p" type="number" inputmode="decimal" min="0" max="100"></div>
+   <div><label for="np-k" class="f">Koolh. (g)</label><input id="np-k" type="number" inputmode="decimal" min="0" max="100"></div>
+   <div><label for="np-v" class="f">Vet (g)</label><input id="np-v" type="number" inputmode="decimal" min="0" max="100"></div>
+   <div><label for="np-f" class="f">Vezels (g)</label><input id="np-f" type="number" inputmode="decimal" min="0" max="100"></div>
+  </div>
+  <div class="row f"><button data-act="addprod">Toevoegen</button><span class="hint" id="np-msg" aria-live="polite"></span></div>
+ </details>
+ <p class="demo" style="margin-top:14px">Voedingswaarden zijn afgeronde gemiddelden per 100 g. Merkproducten met exacte waarden en prijzen volgen in een latere versie.</p>
 </div></section>
 
 <section id="s3" class="band" hidden><div class="wrap">

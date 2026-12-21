@@ -7,31 +7,35 @@ const ok = (c, msg) => { n++; if (!c) { fail++; console.log('FOUT:', msg); } };
 
 let rnd = 7; const r = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
 const pick = a => a[Math.floor(r() * a.length)];
-const stats = { days: 0, kcOk: 0, pOk: 0, fib: 0 };
+const stats = { days: 0, kcOk: 0, pOk: 0, fib: 0, fatOk: 0, fibHigh: 0 };
+const N = +process.argv[2] || 1500;
 
-for (let t = 0; t < 300; t++) {
+for (let t = 0; t < N; t++) {
   const wensen = {}; E.WENSEN.forEach(([k]) => wensen[k] = r() < .2);
   const prof = { kcal: 1300 + Math.round(r() * 1700 / 50) * 50, kg: 55 + Math.round(r() * 45), act: pick(['1.2', '1.4', '1.6', '2.1']),
-    meals: pick(['3', '4', '5']), wensen, fav: [], nooit: [], aanbevolen: [], variatie: pick(['laag', 'normaal', 'hoog']), restjes: r() < .4, mee: Math.floor(r() * 3) };
+    struct: { o: r() > .1, l: r() > .1, d: r() > .05, s: Math.floor(r() * 4) }, wensen, fav: [], nooit: [], aanbevolen: [], variatie: pick(['laag', 'normaal', 'hoog']), restjes: r() < .4, mee: Math.floor(r() * 3) };
   if (r() < .3) prof.nooit = [pick(VP.products).id, pick(VP.products).id];
   prof.fav = E.autopick(prof);
   if (r() < .5) prof.fav = prof.fav.filter(() => r() < .6);
+  /* een deel van de klanten kiest ook 'gewone' producten: patat, frikandel, pizza, hagelslag, chips */
+  if (r() < .3) prof.fav.push(...['friet', 'frik', 'pizza', 'hagel', 'chips', 'doner', 'wbrood', 'mayo'].filter(id => E.allowed(P[id], prof) && r() < .5));
   const tg = E.targets(prof);
   if (tg.proteinPct > 40) continue; // onrealistisch profiel, UI waarschuwt hiervoor
   const menu = E.buildWeek(prof, t);
   ok(menu.length === 7, 'zeven dagen');
   menu.forEach((day, d) => {
-    ok(day.length === +prof.meals, 'aantal maaltijden');
+    ok(day.length === E.mealCount(prof), 'aantal maaltijden');
     day.forEach(m => m.items.forEach(it => {
       ok(E.allowed(P[it.id], prof), `verboden product ${it.id} bij ${JSON.stringify(prof.wensen)} nooit=${prof.nooit}`);
       ok(it.g > 0 && Number.isFinite(it.g), 'portie > 0 ' + it.id);
     }));
-    if (prof.restjes && d > 0) {
-      const l = day.find(m => m.type === 'Lunch'), din = menu[d - 1].find(m => m.type === 'Diner');
+    const l = day.find(m => m.type === 'Lunch'), din = menu[d - 1] && menu[d - 1].find(m => m.type === 'Diner');
+    if (prof.restjes && d > 0 && l && din && !l.locked) {
       ok(l.style === 'rest' && l.items.map(i => i.id).join() === din.items.map(i => i.id).join(), 'restje = diner van gisteren');
     }
     const s = E.dayStatus(day, prof);
     stats.days++; if (!s.kcOff) stats.kcOk++; if (!s.pLow) stats.pOk++; stats.fib += s.x.f;
+    if (Math.abs(s.x.v - tg.fat) <= tg.fat * .2) stats.fatOk++; if (s.fibHigh) stats.fibHigh++;
   });
   // boodschappen: totaal grammen = som van het menu (+ mee-eters bij diner)
   const sum = menu.flat().reduce((a, m) => a + m.items.reduce((b, i) => b + i.g * (m.type === 'Diner' ? 1 + prof.mee : 1), 0), 0);
@@ -52,4 +56,5 @@ for (let t = 0; t < 300; t++) {
 const pct = x => Math.round(x / stats.days * 100) + '%';
 console.log(`${n} controles, ${fail} fout`);
 console.log(`dagen binnen 5% van caloriedoel: ${pct(stats.kcOk)} · eiwit ≥ 90% van doel: ${pct(stats.pOk)} · gemiddeld ${Math.round(stats.fib / stats.days)} g vezels per dag`);
+console.log(`vet binnen 20% van doel: ${pct(stats.fatOk)} · dagen boven vezelgrens: ${pct(stats.fibHigh)}`);
 process.exit(fail ? 1 : 0);
