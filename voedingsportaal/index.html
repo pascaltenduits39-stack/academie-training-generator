@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekmenu naar winkelmand</title>
+<meta name="claude:search" content="Demo van een voedingsportaal: vul je caloriedoel, gewicht en beweegniveau in, kies favoriete producten uit eiwit-, koolhydraat- en vettenlijsten, en krijg een weekmenu dat je per product kunt swappen. Het menu wordt een boodschappenlijst per afdeling die in een online supermarktmandje gaat. Lijkt op een maaltijdplanner met boodschappenlijst.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1713);--ink:light-dark(#14201a,#e9f0ec);--mute:light-dark(#5b6b62,#9db0a5);
+--deep:#134e3a;--deepink:#eaf6ee;--card:light-dark(#f3f7f4,#16241d);--line:light-dark(#dbe5de,#263a30);
+--acc:#ef5b3f;--accink:#fff;--ok:light-dark(#1d7a4f,#5fd39a);--warn:light-dark(#b5501b,#ffa36e);
+--p:#d1495b;--k:#e0a526;--v:#4f86c6;--g:#3f9a5a;--f:#9b5fc0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:19px}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header{background:var(--deep);color:var(--deepink)}
+header p{margin:.5em 0 0;max-width:62ch;opacity:.9}
+nav.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+nav.steps button{background:rgba(255,255,255,.1);color:var(--deepink);border:1px solid rgba(255,255,255,.22)}
+nav.steps button[aria-current=step]{background:var(--acc);border-color:var(--acc)}
+nav.steps button:disabled{opacity:.45}
+button,.btn{font:600 15px/1 Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+button.ghost{background:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.panel{background:var(--card);border-radius:18px;padding:clamp(16px,2.5vw,26px)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips label{display:inline-flex;align-items:center;gap:8px;font-weight:500;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer;margin:0}
+.chips input{width:18px;min-height:0;height:18px;accent-color:var(--acc)}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.seg label{margin:0;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:var(--bg);font-weight:500}
+.seg input{position:absolute;opacity:0;width:1px}
+.seg label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.seg b{display:block;font-family:Outfit,sans-serif;font-size:17px}
+.big{font-family:Outfit,sans-serif;font-size:clamp(30px,4vw,42px);font-weight:700;line-height:1}
+.macros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.macros div{background:var(--bg);border-radius:12px;padding:12px}
+.macros small{display:block;color:var(--mute);font-size:13px}
+.macros strong{font-family:Outfit,sans-serif;font-size:22px}
+@media(max-width:520px){.macros{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.tabs button{flex:none}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-top:14px}
+.prod{text-align:left;display:block;height:auto;padding:12px 14px;border-radius:14px;background:var(--bg);font-weight:400;line-height:1.35;position:relative}
+.prod[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.prod b{display:block;font-weight:600;padding-right:26px}
+.prod small{color:var(--mute);font-size:13px;display:block;margin-top:3px}
+.prod .tick{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
+.prod[aria-pressed=true] .tick{background:var(--acc);border-color:var(--acc)}
+.prod[aria-pressed=true] .tick::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px;margin:5px 4px 0 0;background:var(--card);color:var(--ink)}
+.tag.t1{background:light-dark(#e1f3e7,#1c3a2a);color:var(--ok)}
+.tag.t2{background:light-dark(#fde7e2,#3d221c);color:var(--acc)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.sticky{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(5vw,16px);z-index:5}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.days button{flex:none;flex-direction:column;gap:3px;min-width:64px;height:auto;padding:8px 10px}
+.days button small{font-weight:500;font-size:12px}
+.days button[aria-selected=true]{background:var(--deep);color:var(--deepink);border-color:var(--deep)}
+.daybar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:16px 0}
+.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--ok)}
+.meter i.over{background:var(--warn)}
+.meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.meal{background:var(--card);border-radius:16px;padding:16px}
+.meal header{background:none;color:inherit;display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px}
+.meal header small{color:var(--mute);font-size:13px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.item small{color:var(--mute);font-size:13px;display:block}
+.item button{min-height:40px;padding:0 12px;font-size:14px}
+.warn{border-radius:12px;padding:12px 14px;background:light-dark(#fff1e8,#3a2416);color:var(--warn);font-weight:500;margin:10px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.okmsg{border-radius:12px;padding:12px 14px;background:light-dark(#e6f5ec,#17311f);color:var(--ok);font-weight:500;margin:10px 0}
+.shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.shop h3{margin-bottom:6px}
+.li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.li input{width:20px;height:20px;min-height:0;accent-color:var(--ok)}
+.li.have{opacity:.5}.li.have b{text-decoration:line-through}
+.li small{display:block;color:var(--mute);font-size:13px}
+.li a{font-size:13px;color:var(--mute)}
+.basket{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;align-items:center;background:var(--deep);color:var(--deepink);border-radius:20px;padding:clamp(18px,3vw,32px);margin-bottom:22px}
+@media(max-width:720px){.basket{grid-template-columns:minmax(0,1fr)}}
+.basket p{margin:.4em 0;opacity:.9}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--bg);color:var(--ink);max-height:86vh}
+dialog::backdrop{background:rgba(8,20,14,.55)}
+.dlg{padding:20px;display:flex;flex-direction:column;gap:12px;max-height:86vh}
+.dlg .list{overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:120px}
+.alt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;text-align:left;height:auto;padding:10px 12px;font-weight:400}
+.alt b{font-weight:600}.alt small{color:var(--mute);font-size:13px;display:block}
+.progress li{margin:8px 0;color:var(--mute)}
+.progress li.done{color:var(--ok);font-weight:600}
+.progress li.now{color:var(--ink);font-weight:600}
+.demo{font-size:13px;color:var(--mute)}
+section[hidden]{display:none}
+footer{color:var(--mute);font-size:13px}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .3s}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Weekmenu naar winkelmand</h1>
+  <p>Van je caloriedoel naar een weekmenu en een gevulde boodschappenmand, in ongeveer 2 minuten.</p>
+  <nav class="steps" id="steps" aria-label="Stappen">
+   <button data-s="1">1. Jouw doel</button>
+   <button data-s="2">2. Favorieten</button>
+   <button data-s="3">3. Weekmenu</button>
+   <button data-s="4">4. Boodschappen</button>
+  </nav>
+ </div>
+</header>
+
+<main>
+<section id="s1" class="band"><div class="wrap">
+ <h2>Wat is je doel deze week?</h2>
+ <p class="hint">Je vult dit elke keer opnieuw in als je doel verandert.</p>
+ <div class="grid2" style="margin-top:18px">
+  <div class="panel">
+   <label for="kcal">Caloriedoel per dag</label>
+   <input id="kcal" type="number" inputmode="numeric" min="1000" max="5000" step="50">
+   <label for="kg" style="margin-top:16px">Gewicht om mee te rekenen (kg)</label>
+   <input id="kg" type="number" inputmode="decimal" min="35" max="250">
+   <p class="hint">Bij flink overgewicht: vul je streefgewicht in, anders wordt het eiwitdoel onrealistisch hoog.</p>
+   <label style="margin-top:16px">Eetmomenten per dag</label>
+   <div class="seg" id="meals">
+    <label><input type="radio" name="meals" id="m3" value="3"><b>3</b>alleen maaltijden</label>
+    <label><input type="radio" name="meals" id="m4" value="4"><b>4</b>+ 1 tussendoor</label>
+    <label><input type="radio" name="meals" id="m5" value="5"><b>5</b>+ 2 tussendoor</label>
+   </div>
+  </div>
+  <div class="panel">
+   <label>Hoeveel beweeg je?</label>
+   <div class="seg" id="act">
+    <label><input type="radio" name="act" id="a1" value="1.2"><b>Niet sportief</b>1,2 g eiwit per kg</label>
+    <label><input type="radio" name="act" id="a2" value="1.4"><b>Licht actief</b>1,4 g per kg</label>
+    <label><input type="radio" name="act" id="a3" value="1.6"><b>Sport regelmatig</b>1,6 g per kg</label>
+    <label><input type="radio" name="act" id="a4" value="2.1"><b>Krachtsport</b>2,0–2,2 g per kg</label>
+   </div>
+   <label style="margin-top:16px">Voedingswensen</label>
+   <div class="row chips">
+    <label><input type="checkbox" id="veg"> Vegetarisch</label>
+    <label><input type="checkbox" id="lf"> Lactosevrij</label>
+    <label><input type="checkbox" id="gf"> Glutenvrij</label>
+   </div>
+   <p class="hint">Producten die niet passen worden helemaal verborgen.</p>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:20px">
+  <h3>Jouw dagdoelen</h3>
+  <div class="macros" id="macros"></div>
+  <p class="hint" id="macronote"></p>
+ </div>
+ <div class="row" style="margin-top:20px"><button class="pri" data-go="2">Verder: kies je favorieten</button></div>
+</div></section>
+
+<section id="s2" class="band" hidden><div class="wrap">
+ <h2>Kies je favoriete producten</h2>
+ <p class="hint">Zoek wat je lekker vindt, of kies uit de lijsten. Bovenaan staan de minst bewerkte producten met de meeste eiwitten en vezels.</p>
+ <div class="row" style="margin-top:16px">
+  <input id="q" type="search" placeholder="Zoek, bijvoorbeeld kwark, zalm of havermout" style="flex:1 1 260px" autocomplete="off">
+  <button id="autopick" class="ghost">Kies een basis voor mij</button>
+ </div>
+ <div class="tabs" role="tablist" id="cats" style="margin-top:14px"></div>
+ <div class="prods" id="prods"></div>
+ <p class="demo" style="margin-top:14px">Voedingswaarden zijn gemiddelden per 100 g, ongeveer zoals in de NEVO-tabel. Merkproducten volgen later.</p>
+</div></section>
+
+<section id="s3" class="band" hidden><div class="wrap">
+ <div class="row" style="justify-content:space-between">
+  <h2>Je weekmenu</h2>
+  <div class="row"><button id="undo" class="ghost" disabled>Ongedaan maken</button><button id="regen">Nieuw menu maken</button></div>
+ </div>
+ <p class="hint">Vind je iets niet lekker? Tik op Swap en kies iets anders.</p>
+ <div class="days" role="tablist" id="days" style="margin-top:14px"></div>
+ <div class="daybar" id="daybar"></div>
+ <div id="daywarn"></div>
+ <div class="meals" id="mealsview"></div>
+</div></section>
+
+<section id="s4" class="band" hidden><div class="wrap">
+ <div class="basket">
+  <div>
+   <h2>Je boodschappen voor 7 dagen</h2>
+   <p id="bsum"></p>
+   <p class="demo" style="color:inherit;opacity:.75">Demo: het mandje vullen is nog gesimuleerd. In de beta koppelen we je eigen Picnic-account.</p>
+  </div>
+  <div class="row" style="justify-content:flex-end">
+   <button class="pri" id="picnic">Zet alles in mijn Picnic-mandje</button>
+   <button id="copy" class="ghost" style="color:inherit;border-color:rgba(255,255,255,.35)">Kopieer lijst</button>
+  </div>
+ </div>
+ <p class="hint">Vink aan wat je al in huis hebt, dat gaat niet mee in de mand.</p>
+ <div class="shop" id="shop"></div>
+</div></section>
+</main>
+
+<div class="sticky" id="bar" hidden><div class="wrap row" style="justify-content:space-between">
+ <span id="bartext"></span><button class="pri" id="barbtn">Maak mijn weekmenu</button>
+</div></div>
+
+<footer class="band"><div class="wrap">Prototype. Gemiddelde voedingswaarden, geen medisch advies. Je ingevulde gegevens blijven in deze browser.</div></footer>
+
+<dialog id="swap"><div class="dlg">
+ <div class="row" style="justify-content:space-between"><h3 id="swaptitle">Swap</h3><button class="ghost" data-close>Sluiten</button></div>
+ <input id="sq" type="search" placeholder="Zoek een vervanger" autocomplete="off">
+ <div class="row chips" id="swapmode">
+  <label><input type="radio" name="sm" id="smk" value="k" checked> Zelfde calorieën</label>
+  <label><input type="radio" name="sm" id="smg" value="g"> Zelfde grammen</label>
+ </div>
+ <div class="list" id="alts"></div>
+</div></dialog>
+
+<dialog id="pdlg"><div class="dlg">
+ <h3>Naar je Picnic-mandje</h3>
+ <ol class="progress" id="plist"></ol>
+ <p class="demo">Demo-simulatie. Er gaat niets naar Picnic.</p>
+ <div class="row"><button class="pri" data-close>Klaar</button></div>
+</div></dialog>
+
+<script>
+{
+/* ---------- Productdatabase: gemiddelden per 100 g ----------
+ velden: id, naam, cat (p eiwit, k koolhydraat, v vet, g groente, f fruit),
+ rollen (o=ontbijtbowl, b=brood/beleg, l=lunch warm/salade, d=diner, s=tussendoor),
+ kcal, eiwit, koolh, vet, vezel, stukgewicht (0 = grammen), verpakking g, afdeling,
+ vlaggen (M=lactose, G=gluten, V=vlees/vis, B=bewerkt), stuknaam, maxportie, vaste portie */
+const RAW=[
+['kip','Kipfilet','p','ld',105,23.5,0,1.2,0,0,300,'Vlees en vis','V','',250],
+['kalk','Kalkoenfilet','p','ld',106,24,0,1,0,0,300,'Vlees en vis','V','',250],
+['geh','Rundergehakt mager','p','d',137,21,0,5.5,0,0,300,'Vlees en vis','V','',200],
+['bief','Biefstuk','p','d',130,23,0,4,0,0,250,'Vlees en vis','V','',220],
+['vhaas','Varkenshaas','p','d',120,22,0,3.5,0,0,300,'Vlees en vis','V','',220],
+['zalm','Zalmfilet','p','d',190,20,0,12,0,0,250,'Vlees en vis','V','',180],
+['kab','Kabeljauwfilet','p','d',80,18,0,0.7,0,0,300,'Vlees en vis','V','',250],
+['kool','Koolvisfilet','p','d',75,17,0,0.8,0,0,400,'Vlees en vis','V','',250],
+['garn','Garnalen','p','ld',75,17,0,0.8,0,0,200,'Vlees en vis','V','',200],
+['mak','Makreelfilet','p','bl',200,19,0,13.5,0,0,125,'Vlees en vis','V','',100],
+['ton','Tonijn in water','p','bl',105,25,0,0.8,0,0,145,'Houdbaar','V','',145],
+['kipb','Kipfilet beleg','p','b',100,20,1,2,0,0,100,'Vleeswaren en kaas','VB','',80],
+['ei','Eieren','p','bld',135,12.5,0.5,9.5,0,60,600,'Zuivel en eieren','','ei',240],
+['kwark','Magere kwark','p','os',55,9,4,0.2,0,0,500,'Zuivel en eieren','M','',400],
+['skyr','Skyr naturel','p','os',63,11,4,0.2,0,0,450,'Zuivel en eieren','M','',400],
+['grk','Griekse yoghurt 0%','p','os',57,10,3.5,0.2,0,0,500,'Zuivel en eieren','M','',400],
+['hut','Hüttenkäse','p','bs',95,12,2.5,4,0,0,200,'Zuivel en eieren','M','',200],
+['lvk','Lactosevrije kwark','p','os',60,9,4,0.3,0,0,500,'Zuivel en eieren','','',400],
+['soy','Sojayoghurt naturel','p','os',45,4,2,2.3,1,0,500,'Zuivel en eieren','','',350],
+['kaas','Kaas 30+','p','b',285,31,0,17,0,0,400,'Vleeswaren en kaas','M','',60],
+['moz','Mozzarella light','p','l',165,19,1,9.5,0,0,125,'Vleeswaren en kaas','M','',125],
+['tofu','Tofu naturel','p','ld',120,13,1.5,7,0.5,0,375,'Vegetarisch','','',250],
+['tem','Tempeh','p','ld',190,19,9,9,5,0,200,'Vegetarisch','','',200],
+['lin','Linzen (gekookt)','p','ld',115,9,17,0.4,8,0,400,'Houdbaar','','',300],
+['kik','Kikkererwten (gekookt)','p','ld',130,7,17,2.6,7.5,0,400,'Houdbaar','','',300],
+['kid','Kidneybonen (gekookt)','p','d',105,8,14,0.5,7,0,400,'Houdbaar','','',300],
+['eda','Edamame','p','lds',120,11,7,5,5,0,300,'Diepvries','','',200],
+['vkip','Vega kipstukjes','p','ld',175,20,4,8,4,0,160,'Vegetarisch','GB','',160],
+['whey','Wei-eiwitpoeder','p','os',380,75,8,6,0,0,1000,'Houdbaar','MB','',35],
+['hav','Havermout','k','o',370,13,59,7,10,0,500,'Ontbijt','G','',90],
+['gfhav','Glutenvrije havermout','k','o',370,13,59,7,10,0,500,'Ontbijt','','',90],
+['mues','Muesli zonder toegevoegde suiker','k','o',360,10,60,7,9,0,750,'Ontbijt','G','',80],
+['vbrood','Volkorenbrood','k','b',230,10,38,3,7,35,800,'Brood','G','snee',140],
+['rog','Roggebrood','k','b',200,6,38,1.5,8,45,500,'Brood','G','snee',135],
+['gfbr','Glutenvrij brood','k','b',250,4,42,6,6,35,450,'Brood','B','snee',140],
+['wrap','Volkoren wraps','k','b',300,9,48,7,6,60,360,'Brood','GB','wrap',120],
+['rw','Rijstwafels','k','bs',380,8,80,3,3.5,8,130,'Ontbijt','B','wafel',40],
+['pasta','Volkorenpasta','k','d',350,13,65,2.5,9,0,500,'Houdbaar','G','',110],
+['rijst','Zilvervliesrijst','k','ld',355,7.5,74,2.7,3.5,0,400,'Houdbaar','','',100],
+['quin','Quinoa','k','ld',370,14,62,6,7,0,400,'Houdbaar','','',90],
+['cous','Volkoren couscous','k','ld',355,12,65,2,8,0,500,'Houdbaar','G','',100],
+['aard','Aardappelen','k','d',80,2,17,0.1,1.6,0,1500,'Groente en fruit','','',400],
+['zoet','Zoete aardappel','k','d',85,1.6,18,0.1,3,0,1000,'Groente en fruit','','',400],
+['boek','Boekweit','k','d',345,13,68,3.4,10,0,500,'Houdbaar','','',100],
+['brocc','Broccoli','g','d',34,3,3,0.4,3,0,500,'Groente en fruit','','',0],
+['spin','Spinazie','g','ld',23,2.9,1,0.4,2.2,0,300,'Groente en fruit','','',0],
+['sper','Sperziebonen','g','d',31,2,4,0.2,3.4,0,400,'Groente en fruit','','',0],
+['papr','Paprika','g','bld',30,1,5,0.3,1.8,0,450,'Groente en fruit','','',0],
+['cour','Courgette','g','d',17,1.2,2,0.3,1.1,0,300,'Groente en fruit','','',0],
+['bloem','Bloemkool','g','d',25,2,3,0.3,2.4,0,600,'Groente en fruit','','',0],
+['champ','Champignons','g','ld',22,3,0.5,0.3,1.5,0,250,'Groente en fruit','','',0],
+['wort','Wortel','g','ld',35,0.8,7,0.2,2.8,0,500,'Groente en fruit','','',0],
+['tom','Tomaat','g','bl',18,0.9,3,0.2,1.2,0,500,'Groente en fruit','','',0],
+['kom','Komkommer','g','bl',12,0.7,1.8,0.1,0.6,0,350,'Groente en fruit','','',0],
+['sla','Slamix','g','bl',15,1.2,1.5,0.2,1.5,0,200,'Groente en fruit','','',0],
+['spr','Spruitjes','g','d',43,3.4,4,0.5,4,0,500,'Groente en fruit','','',0],
+['wok','Wokgroente','g','d',30,2,4,0.3,2.5,0,400,'Groente en fruit','','',0],
+['ban','Banaan','f','os',90,1.1,20,0.3,2.6,120,720,'Groente en fruit','','stuk',0],
+['app','Appel','f','os',55,0.3,12,0.2,2.4,150,900,'Groente en fruit','','stuk',0],
+['peer','Peer','f','os',55,0.4,12,0.1,3,170,1000,'Groente en fruit','','stuk',0],
+['sin','Sinaasappel','f','s',45,1,9,0.1,2,160,960,'Groente en fruit','','stuk',0],
+['kiwi','Kiwi','f','os',60,1,12,0.5,3,75,450,'Groente en fruit','','stuk',0],
+['blauw','Blauwe bessen','f','os',57,0.7,12,0.3,2.4,0,125,'Groente en fruit','','',0],
+['aardb','Aardbeien','f','os',32,0.7,6,0.3,1.8,0,400,'Groente en fruit','','',0],
+['fram','Frambozen (diepvries)','f','os',50,1.2,5,0.7,6.5,0,300,'Diepvries','','',0],
+['olie','Olijfolie','v','ld',900,0,0,100,0,0,500,'Houdbaar','','',0,10],
+['avo','Avocado','v','bl',160,2,2,15,6.7,0,300,'Groente en fruit','','',0,50],
+['aman','Amandelen','v','os',600,21,7,52,12,0,200,'Noten en zaden','','',0,15],
+['wal','Walnoten','v','os',680,15,7,65,6.5,0,200,'Noten en zaden','','',0,15],
+['cash','Cashewnoten','v','s',580,18,27,46,3,0,200,'Noten en zaden','','',0,15],
+['pinda','Pindakaas 100% pinda','v','bos',620,25,12,50,8,0,350,'Houdbaar','','',0,15],
+['chia','Chiazaad','v','o',480,17,8,31,34,0,250,'Noten en zaden','','',0,10],
+['lijn','Lijnzaad','v','o',520,18,2,42,27,0,250,'Noten en zaden','','',0,10],
+['pomp','Pompoenpitten','v','ol',580,30,5,49,6,0,200,'Noten en zaden','','',0,10],
+['oliv','Olijven','v','l',145,1,1,15,3,0,200,'Houdbaar','','',0,30],
+['feta','Feta','v','l',240,17,0,19,0,0,200,'Vleeswaren en kaas','M','',0,30],
+['hum','Hummus','v','b',230,7,11,17,6,0,200,'Vegetarisch','B','',0,40],
+['choc','Pure chocolade 85%','v','s',590,11,19,50,12,0,100,'Houdbaar','B','',0,15]];
+const P={},ALL=RAW.map(r=>{const o={id:r[0],n:r[1],c:r[2],r:r[3],kc:r[4],p:r[5],k:r[6],v:r[7],f:r[8],u:r[9],pk:r[10],a:r[11],fl:r[12],un:r[13],mx:r[14],dp:r[15]||0};P[o.id]=o;return o});
+const CATS=[['p','Eiwit'],['k','Koolhydraten'],['v','Vetten'],['g','Groente'],['f','Fruit']];
+const CATCOL={p:'var(--p)',k:'var(--k)',v:'var(--v)',g:'var(--g)',f:'var(--f)'};
+const DAYS=['Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag','Zondag'];
+const SHARES={3:[['Ontbijt',.3],['Lunch',.3],['Diner',.4]],4:[['Ontbijt',.25],['Lunch',.3],['Tussendoor',.1],['Diner',.35]],5:[['Ontbijt',.22],['Tussendoor',.09],['Lunch',.27],['Tussendoor',.09],['Diner',.33]]};
+
+/* score: eiwit en vezels per 100 kcal, minder bewerkt hoger */
+const score=x=>{const pk=x.p/x.kc*100,fk=x.f/x.kc*100;const base=x.c==='p'?pk*3+fk:x.c==='k'?fk*3+pk:x.c==='v'?fk*2+pk:fk*2+pk;return base-(x.fl.includes('B')?4:0)};
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('nl-NL');
+
+let S={step:1,goal:{kcal:1800,kg:80,act:'1.6',meals:'4',veg:false,lf:false,gf:false},fav:[],cat:'p',q:'',menu:null,day:0,have:{},undo:null};
+
+function save(){try{localStorage.setItem('vp-state',JSON.stringify(S))}catch(e){}}
+function load(d){
+ let src=d&&d.goal?d:null;
+ if(!src){try{src=JSON.parse(localStorage.getItem('vp-state')||'null')}catch(e){}}
+ if(src&&src.goal)S=Object.assign(S,src);
+}
+
+const ok=x=>!(S.goal.veg&&x.fl.includes('V'))&&!(S.goal.lf&&x.fl.includes('M'))&&!(S.goal.gf&&x.fl.includes('G'));
+
+function targets(){const g=S.goal,kc=+g.kcal||1800,pr=Math.round((+g.kg||80)*(+g.act||1.6)),fat=Math.round(kc*.3/9),carb=Math.max(0,Math.round((kc-pr*4-fat*9)/4));return{kc,pr,fat,carb}}
+
+/* ---------- stap 1 ---------- */
+function bindGoal(){
+ const g=S.goal;$('kcal').value=g.kcal;$('kg').value=g.kg;
+ ({'1.2':'a1','1.4':'a2','1.6':'a3','2.1':'a4'})[g.act]&&($(({'1.2':'a1','1.4':'a2','1.6':'a3','2.1':'a4'})[g.act]).checked=true);
+ $('m'+g.meals).checked=true;$('veg').checked=g.veg;$('lf').checked=g.lf;$('gf').checked=g.gf;
+ renderMacros();
+}
+function readGoal(){const g=S.goal;g.kcal=+$('kcal').value||0;g.kg=+$('kg').value||0;
+ g.act=(document.querySelector('input[name=act]:checked')||{}).value||'1.6';
+ g.meals=(document.querySelector('input[name=meals]:checked')||{}).value||'4';
+ g.veg=$('veg').checked;g.lf=$('lf').checked;g.gf=$('gf').checked;
+ S.fav=S.fav.filter(id=>ok(P[id]));renderMacros();save()}
+function renderMacros(){const t=targets(),pPct=Math.round(t.pr*4/t.kc*100);
+ $('macros').innerHTML=[['Calorieën',fmt(t.kc)+' kcal'],['Eiwit',t.pr+' g'],['Koolhydraten',t.carb+' g'],['Vet',t.fat+' g']].map(([a,b])=>`<div><small>${a}</small><strong>${b}</strong></div>`).join('');
+ $('macronote').textContent=`Eiwit is ${pPct}% van je calorieën. Vet staat op 30%, koolhydraten vullen de rest aan.`+(pPct>40?' Dat is erg hoog: reken met je streefgewicht of een lager beweegniveau.':'');
+}
+
+/* ---------- stap 2 ---------- */
+function renderCats(){$('cats').innerHTML=CATS.map(([c,n])=>{const cnt=S.fav.filter(id=>P[id].c===c).length;return`<button role="tab" data-cat="${c}" aria-selected="${S.cat===c&&!S.q}"><span class="dot" style="background:${CATCOL[c]}"></span>${n}${cnt?` (${cnt})`:''}</button>`}).join('')}
+function renderProds(){
+ const q=S.q.trim().toLowerCase();
+ let list=ALL.filter(ok);
+ list=q?list.filter(x=>x.n.toLowerCase().includes(q)):list.filter(x=>x.c===S.cat).sort((a,b)=>score(b)-score(a));
+ const top=new Set(list.slice(0,4).map(x=>x.id));
+ $('prods').innerHTML=list.length?list.map(x=>{const on=S.fav.includes(x.id);
+  const tags=[!x.fl.includes('B')?'<span class="tag t1">Onbewerkt</span>':'<span class="tag">Bewerkt</span>',x.p/x.kc*100>=10?'<span class="tag t2">Veel eiwit</span>':'',x.f>=6?'<span class="tag t1">Veel vezels</span>':'',!q&&top.has(x.id)?'<span class="tag t2">Topkeuze</span>':''].join('');
+  return`<button class="prod" data-id="${x.id}" aria-pressed="${on}"><span class="tick"></span><b><span class="dot" style="background:${CATCOL[x.c]}"></span>${esc(x.n)}</b><small>${x.kc} kcal · ${x.p} g eiwit · ${x.f} g vezels per 100 g</small>${tags}</button>`}).join(''):'<p class="hint">Niets gevonden. Probeer een ander woord, of het product past niet bij je voedingswensen.</p>';
+ renderCats();renderBar();
+}
+function autopick(){const pick=(c,n)=>ALL.filter(x=>x.c===c&&ok(x)&&!x.fl.includes('B')).sort((a,b)=>score(b)-score(a)).slice(0,n).map(x=>x.id);
+ const add=[...pick('p',6),...pick('k',4),...pick('v',3),...pick('g',5),...pick('f',3)];
+ /* zorg voor ontbijt-, brood- en dinerdekking */
+ (S.goal.lf?['lvk','soy']:['kwark']).concat(S.goal.gf?['gfhav','gfbr']:['hav','vbrood'],['ei','rijst','aard','olie','tom']).forEach(id=>{if(ok(P[id])&&!add.includes(id))add.push(id)});
+ S.fav=[...new Set([...S.fav,...add])].filter(id=>ok(P[id]));renderProds();save()}
+
+/* ---------- menu-generator ---------- */
+function pool(c,role){return ALL.filter(x=>x.c===c&&x.r.includes(role)&&ok(x))}
+function choose(c,role,seed){const all=pool(c,role);if(!all.length)return null;const fav=all.filter(x=>S.fav.includes(x.id));const src=fav.length?fav:all.sort((a,b)=>score(b)-score(a)).slice(0,4);return src[seed%src.length].id}
+function minG(x){return x.u?x.u:30}
+/* maximale portie groeit mee met de grootte van de maaltijd */
+function maxG(x,mkc){const cap=x.kc>200?mkc*.55/(x.kc/100):x.c==='p'?Math.max(x.mx||300,mkc*.6/(x.kc/100)):400;return x.u?Math.max(x.u,x.mx||x.u*4):x.mx&&x.kc>200&&x.c==='p'?Math.min(x.mx*1.5,cap):Math.max(minG(x),Math.min(cap,x.c==='p'?500:cap))}
+function round(x,g){if(x.u)return Math.max(1,Math.round(g/x.u))*x.u;return g>=100?Math.round(g/10)*10:Math.max(5,Math.round(g/5)*5)}
+function fixedG(x,role){if(x.c==='g')return role==='b'?80:role==='l'?150:200;if(x.c==='f')return x.u||125;return x.dp||15}
+const tot=items=>items.reduce((a,it)=>{const x=P[it.id];a.kc+=x.kc*it.g/100;a.p+=x.p*it.g/100;return a},{kc:0,p:0});
+
+function solve(meal,T,Pt){
+ T=T??meal.kc;Pt=Pt??meal.pt;
+ const fixed=meal.items.filter(i=>!i.r),Pi=meal.items.find(i=>i.r==='P'),Ki=meal.items.find(i=>i.r==='K');
+ fixed.forEach(i=>{const x=P[i.id];if(x.c==='v')i.g=x.dp||15});
+ const F=tot(fixed);
+ const clamp=(x,g)=>Math.min(maxG(x,T),Math.max(minG(x),g));
+ if(Pi&&Ki){const a=P[Pi.id],b=P[Ki.id];
+  const a1=a.p/100,b1=b.p/100,c1=Pt-F.p,a2=a.kc/100,b2=b.kc/100,c2=T-F.kc,det=a1*b2-b1*a2;
+  let gp=det?(c1*b2-b1*c2)/det:NaN,gk=det?(a1*c2-c1*a2)/det:NaN;
+  if(!(gp>=minG(a)&&gp<=maxG(a,T)&&gk>=minG(b)&&gk<=maxG(b,T))){gp=clamp(a,(c1-b1*minG(b))/a1);gk=clamp(b,(c2-a2*gp)/b2)}
+  Pi.g=round(a,gp);Ki.g=round(b,gk);
+ }else if(Pi){const a=P[Pi.id];Pi.g=round(a,clamp(a,(T-F.kc)/(a.kc/100)))}
+ else if(Ki){const b=P[Ki.id];Ki.g=round(b,clamp(b,(T-F.kc)/(b.kc/100)))}
+ /* restverschil: vetbron (noten, olie, avocado) mag tussen half en drie keer de standaardportie */
+ const fat=fixed.find(i=>P[i.id].c==='v');const diff=T-tot(meal.items).kc;
+ if(fat&&Math.abs(diff)>T*.03){const x=P[fat.id],d=x.dp||15;fat.g=round(x,Math.min(d*3,Math.max(d*.5,fat.g+diff/(x.kc/100))))}
+}
+/* verdeel wat een maaltijd niet haalt over de andere maaltijden van die dag */
+function balance(day){
+ for(let pass=0;pass<4;pass++){
+  const t=targets(),all=tot(day.flatMap(m=>m.items)),rk=t.kc-all.kc,rp=t.pr-all.p;
+  if(Math.abs(rk)<t.kc*.02&&rp<t.pr*.04)break;
+  day.forEach(m=>{const mt=tot(m.items),w=m.kc/t.kc;solve(m,mt.kc+rk*w,mt.p+Math.max(0,rp)*w)});
+ }
+}
+function buildMeal(name,share,d,i){
+ const t=targets(),m={name,kc:t.kc*share,pt:t.pr*share,items:[]};
+ const add=(c,role,r,seed)=>{const id=choose(c,role,seed);if(id&&!m.items.some(x=>x.id===id))m.items.push({id,r,g:r?0:fixedG(P[id],role)})};
+ const s=d*3+i;
+ if(name==='Ontbijt'){
+  const bowl=pool('k','o').some(x=>S.fav.includes(x.id)),bread=pool('k','b').some(x=>S.fav.includes(x.id));
+  const useBowl=bowl&&bread?d%2===0:bowl||!bread;
+  if(useBowl){add('p','o','P',s);add('k','o','K',s);add('f','o','',s);add('v','o','',s)}
+  else{add('k','b','K',s);add('p','b','P',s);add('g','b','',s)}
+ }else if(name==='Lunch'){
+  if(d%2===0){add('k','b','K',s+1);add('p','b','P',s+1);add('g','b','',s+1)}
+  else{add('p','l','P',s);add('k','l','K',s);add('g','l','',s);add('v','l','',s)}
+ }else if(name==='Diner'){add('p','d','P',d);add('k','d','K',d+1);add('g','d','',d);add('v','d','',d)}
+ else{if((d+i)%2===0){add('p','s','P',s);add('f','s','',s)}else{add('f','s','',s);add('v','s','',s)}}
+ solve(m);return m;
+}
+function buildMenu(){const sh=SHARES[S.goal.meals]||SHARES[4];S.menu=DAYS.map((_,d)=>{const day=sh.map(([n,f],i)=>buildMeal(n,f,d,i));balance(day);return day});S.undo=null;S.day=0;save()}
+
+/* ---------- stap 3 ---------- */
+function dayTot(d){return tot(S.menu[d].flatMap(m=>m.items))}
+function status(d){const t=targets(),x=dayTot(d),dk=x.kc-t.kc;return{x,dk,kcOff:Math.abs(dk)>t.kc*.05,pLow:x.p<t.pr*.9}}
+function renderDays(){$('days').innerHTML=DAYS.map((n,d)=>{const s=status(d);return`<button role="tab" data-day="${d}" aria-selected="${S.day===d}">${n.slice(0,2)}<small>${fmt(s.x.kc)} kcal${s.kcOff||s.pLow?' · let op':''}</small></button>`}).join('')}
+function renderDay(){
+ const t=targets(),d=S.day,s=status(d);
+ const bar=(lbl,v,goal,unit,warnOver=true)=>{const pct=Math.min(100,v/goal*100);return`<div class="panel"><div class="row" style="justify-content:space-between"><span>${lbl}</span><strong>${fmt(v)} / ${fmt(goal)} ${unit}</strong></div><div class="meter"><i class="${warnOver&&v>goal*1.05?'over':''}" style="width:${pct}%"></i></div></div>`};
+ $('daybar').innerHTML=bar(DAYS[d]+': calorieën',s.x.kc,t.kc,'kcal')+bar('Eiwit',s.x.p,t.pr,'g',false);
+ let w=[];if(s.kcOff)w.push(`Je zit ${fmt(Math.abs(s.dk))} kcal ${s.dk>0?'boven':'onder'} je doel.`);if(s.pLow)w.push(`Je haalt ${fmt(t.pr-s.x.p)} g eiwit te weinig.`);
+ $('daywarn').innerHTML=w.length?`<div class="warn"><span>${w.join(' ')}</span><button id="fix">Porties aanpassen</button></div>`:`<div class="okmsg">Deze dag past bij je doel.</div>`;
+ $('mealsview').innerHTML=S.menu[d].map((m,mi)=>{const mt=tot(m.items);return`<article class="meal"><header><h3>${m.name}</h3><small>${fmt(mt.kc)} kcal · ${fmt(mt.p)} g eiwit</small></header>${m.items.map((it,ii)=>{const x=P[it.id];const amt=x.u?`${it.g/x.u} ${x.un}${it.g/x.u>1&&x.un!=='ei'?'s':x.un==='ei'&&it.g/x.u>1?'eren':''} (${it.g} g)`:`${it.g} g`;return`<div class="item"><div><b><span class="dot" style="background:${CATCOL[x.c]}"></span>${esc(x.n)}</b><small>${amt} · ${fmt(x.kc*it.g/100)} kcal · ${fmt(x.p*it.g/100)} g eiwit</small></div><button data-swap="${mi}.${ii}">Swap</button></div>`}).join('')}</article>`}).join('');
+ renderDays();
+}
+function fixDay(){S.undo=JSON.stringify(S.menu);const t=targets(),sh=SHARES[S.goal.meals]||SHARES[4];
+ S.menu[S.day].forEach((m,i)=>{m.kc=t.kc*sh[i][1];m.pt=t.pr*sh[i][1];
+  /* geswapte items zonder rol: geef het eiwitrijkste een P-rol en het koolhydraatrijkste een K-rol */
+  if(!m.items.some(x=>x.r==='P')){const c=m.items.filter(x=>!x.r&&P[x.id].c==='p')[0];if(c)c.r='P'}
+  if(!m.items.some(x=>x.r==='K')){const c=m.items.filter(x=>!x.r&&P[x.id].c==='k')[0];if(c)c.r='K'}
+  solve(m)});
+ balance(S.menu[S.day]);
+ $('undo').disabled=false;save();renderDay()}
+
+/* swap */
+let SW=null;
+function openSwap(mi,ii){SW={mi,ii};const it=S.menu[S.day][mi].items[ii],x=P[it.id];$('swaptitle').textContent='Vervang '+x.n;$('sq').value='';renderAlts();$('swap').showModal();$('sq').focus()}
+function renderAlts(){
+ const it=S.menu[S.day][SW.mi].items[SW.ii],x=P[it.id],q=$('sq').value.trim().toLowerCase(),mode=$('smk').checked?'k':'g';
+ const kc=x.kc*it.g/100;
+ let list=ALL.filter(y=>ok(y)&&y.id!==x.id&&(q?y.n.toLowerCase().includes(q):y.c===x.c));
+ list.sort((a,b)=>(S.fav.includes(b.id)-S.fav.includes(a.id))||score(b)-score(a));
+ $('alts').innerHTML=(q?'':`<p class="hint" style="margin:0">Zelfde soort product. Zoek om iets heel anders te kiezen.</p>`)+list.map(y=>{let g=mode==='k'?kc/y.kc*100:it.g;g=round(y,g);return`<button class="alt" data-alt="${y.id}"><span><b>${esc(y.n)}</b><small>${g} g · ${fmt(y.kc*g/100)} kcal · ${fmt(y.p*g/100)} g eiwit${S.fav.includes(y.id)?' · favoriet':''}</small></span><span>Kies</span></button>`}).join('')||'<p class="hint">Niets gevonden.</p>';
+}
+function doSwap(id){S.undo=JSON.stringify(S.menu);const it=S.menu[S.day][SW.mi].items[SW.ii],x=P[it.id],y=P[id],mode=$('smk').checked?'k':'g';
+ it.g=round(y,mode==='k'?x.kc*it.g/100/y.kc*100:it.g);it.id=id;if(it.r==='P'&&y.c!=='p'||it.r==='K'&&y.c!=='k')it.r='';
+ $('swap').close();$('undo').disabled=false;save();renderDay()}
+
+/* ---------- stap 4 ---------- */
+function shopList(){const need={};S.menu.flat().forEach(m=>m.items.forEach(it=>{need[it.id]=(need[it.id]||0)+it.g}));
+ return Object.entries(need).map(([id,g])=>{const x=P[id];return{x,g,packs:Math.max(1,Math.ceil(g/x.pk))}})}
+function renderShop(){const L=shopList(),by={};L.forEach(r=>(by[r.x.a]=by[r.x.a]||[]).push(r));
+ const inMand=L.filter(r=>!S.have[r.x.id]);
+ $('bsum').textContent=`${inMand.length} producten gaan mee in de mand, ${L.length-inMand.length} heb je al in huis. Afronden en een bezorgmoment kiezen doe je in de Picnic-app.`;
+ $('shop').innerHTML=Object.keys(by).sort().map(a=>`<div class="panel"><h3>${esc(a)}</h3>${by[a].sort((p,q)=>p.x.n.localeCompare(q.x.n)).map(r=>{const h=!!S.have[r.x.id],pk=r.x.pk>=1000?(r.x.pk/1000).toLocaleString('nl-NL')+' kg':r.x.pk+' g';const s=encodeURIComponent(r.x.n.replace(/\s*\(.*\)/,''));
+  return`<div class="li${h?' have':''}"><input type="checkbox" id="h-${r.x.id}" data-have="${r.x.id}" ${h?'checked':''} aria-label="${esc(r.x.n)} heb ik al"><label for="h-${r.x.id}" style="margin:0;font-weight:400"><b style="font-weight:600">${r.packs}× ${esc(r.x.n)}</b><small>verpakking ${pk} · nodig ${fmt(r.g)} g</small></label><span><a href="https://www.ah.nl/zoeken?query=${s}">AH</a> · <a href="https://www.jumbo.com/zoeken/?searchTerms=${s}">Jumbo</a></span></div>`}).join('')}</div>`).join('');
+}
+function listText(){return shopList().filter(r=>!S.have[r.x.id]).map(r=>`${r.packs}x ${r.x.n}`).join('\n')}
+function picnic(){const n=shopList().filter(r=>!S.have[r.x.id]).length,steps=['Inloggen met je Picnic-account','Producten zoeken in het Picnic-assortiment',`${n} producten in je mandje zetten`,'Klaar: open de Picnic-app om een bezorgmoment te kiezen en af te rekenen'];
+ let k=0;const draw=()=>{$('plist').innerHTML=steps.map((s,i)=>`<li class="${i<k?'done':i===k?'now':''}">${s}${i<k?' ✓':''}</li>`).join('')};draw();$('pdlg').showModal();
+ const tick=()=>{k++;draw();if(k<steps.length)setTimeout(tick,matchMedia('(prefers-reduced-motion: reduce)').matches?150:700)};setTimeout(tick,500)}
+
+/* ---------- navigatie ---------- */
+function canGo(s){return s<=2||(s>=3&&S.fav.length>=3)}
+function go(s){if(!canGo(s))s=2;if(s>=3&&!S.menu)buildMenu();S.step=s;
+ [1,2,3,4].forEach(i=>$('s'+i).hidden=i!==s);
+ document.querySelectorAll('#steps button').forEach(b=>{const i=+b.dataset.s;b.setAttribute('aria-current',i===s?'step':'false');b.disabled=!canGo(i)});
+ if(s===2)renderProds();if(s===3)renderDay();if(s===4)renderShop();renderBar();save();
+ if(document.readyState==='complete')scrollTo({top:0})}
+function renderBar(){const show=S.step===2;$('bar').hidden=!show;if(!show)return;const n=S.fav.length;
+ $('bartext').textContent=n<3?`Kies minimaal 3 producten (${n} gekozen)`:`${n} favorieten gekozen`;$('barbtn').disabled=n<3;
+ document.querySelectorAll('#steps button').forEach(b=>b.disabled=!canGo(+b.dataset.s))}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-have]');if(!b)return;
+ if(b.dataset.s)go(+b.dataset.s);
+ else if(b.dataset.go)go(+b.dataset.go);
+ else if(b.dataset.cat){S.cat=b.dataset.cat;S.q='';$('q').value='';renderProds()}
+ else if(b.dataset.id){const id=b.dataset.id;S.fav=S.fav.includes(id)?S.fav.filter(x=>x!==id):[...S.fav,id];S.menu=null;b.setAttribute('aria-pressed',S.fav.includes(id));renderCats();renderBar();save()}
+ else if(b.dataset.day){S.day=+b.dataset.day;renderDay();save()}
+ else if(b.dataset.swap){const[m,i]=b.dataset.swap.split('.').map(Number);openSwap(m,i)}
+ else if(b.dataset.alt)doSwap(b.dataset.alt);
+ else if(b.dataset.have){S.have[b.dataset.have]=b.checked;save();renderShop()}
+ else if(b.hasAttribute('data-close'))b.closest('dialog').close();
+ else if(b.id==='fix')fixDay();
+});
+$('autopick').onclick=autopick;
+$('barbtn').onclick=()=>{S.menu=null;go(3)};
+$('regen').onclick=()=>{const keep=S.day;buildMenu();S.day=keep;renderDay()};
+$('undo').onclick=()=>{if(S.undo){S.menu=JSON.parse(S.undo);S.undo=null;$('undo').disabled=true;save();renderDay()}};
+$('q').oninput=e=>{S.q=e.target.value;renderProds()};
+$('sq').oninput=renderAlts;$('swapmode').onchange=renderAlts;
+['kcal','kg'].forEach(i=>$(i).oninput=()=>{readGoal();S.menu=null});
+document.querySelectorAll('#s1 input[type=radio],#s1 input[type=checkbox]').forEach(el=>el.onchange=()=>{readGoal();S.menu=null});
+$('picnic').onclick=picnic;
+$('copy').onclick=async()=>{const t=listText();try{await navigator.clipboard.writeText(t);$('copy').textContent='Gekopieerd'}catch(err){$('copy').textContent='Kopiëren lukt hier niet'}setTimeout(()=>$('copy').textContent='Kopieer lijst',2000)};
+addEventListener('claude:export',e=>{if(S.menu)e.detail.setRows('#shop',shopList().map(r=>({Product:r.x.n,Aantal:r.packs,'Nodig (g)':Math.round(r.g),Afdeling:r.x.a,'In huis':S.have[r.x.id]?'ja':'nee'})))});
+
+/* ---------- start ---------- */
+const start=d=>{load(d);bindGoal();$('q').value=S.q||'';go(S.step||1)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data??null);
+}
+</script>
+</body>
+</html>
