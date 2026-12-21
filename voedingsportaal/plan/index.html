@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Weekmenu naar winkelmand · Plan van aanpak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1713);--ink:light-dark(#14201a,#e9f0ec);--mute:light-dark(#5b6b62,#9db0a5);
+--deep:#134e3a;--deepink:#eaf6ee;--card:light-dark(#f3f7f4,#16241d);--line:light-dark(#dbe5de,#263a30);
+--acc:#ef5b3f;--ok:light-dark(#1f7a4a,#5fd39a);--warn:light-dark(#a6531a,#f0a46a)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px}
+header{background:var(--deep);color:var(--deepink);padding:56px 0 44px}
+header h1{font:700 clamp(32px,5vw,50px)/1.08 Outfit,sans-serif;margin:8px 0 14px;text-wrap:balance}
+header p{max-width:680px;margin:0;opacity:.9;font-size:18px}
+.kicker{font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+nav.toc a{color:var(--deepink);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px;font-size:14px;text-decoration:none}
+nav.toc a:hover{background:rgba(255,255,255,.1)}
+section{padding:48px 0;border-bottom:1px solid var(--line)}
+h2{font:700 30px/1.15 Outfit,sans-serif;margin:0 0 6px;text-wrap:balance}
+h3{font:600 19px/1.3 Outfit,sans-serif;margin:26px 0 8px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:720px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card b{display:block;font:600 17px Outfit,sans-serif;margin-bottom:4px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.stats4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.stat strong{display:block;font:700 30px/1.1 Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.stat small{color:var(--mute);font-size:14px}
+.tw{overflow-x:auto;margin:10px 0;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:560px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--card);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.verdict{border-left:4px solid var(--acc);background:var(--card);border-radius:0 14px 14px 0;padding:16px 20px;margin:18px 0}
+.verdict p{margin:6px 0 0}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;counter-reset:s}
+.flow div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative}
+.flow div::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-weight:600;font-size:13px;margin-bottom:6px}
+.flow b{display:block}
+.flow small{color:var(--mute)}
+.phases{display:grid;gap:12px}
+.phase{display:grid;grid-template-columns:150px 1fr;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.phase .when{font:600 15px Outfit,sans-serif}
+.phase .when small{display:block;font:400 13px Inter,sans-serif;color:var(--mute)}
+.phase ul{margin:0;padding-left:18px}
+.phase .gate{margin-top:8px;font-size:14px;color:var(--ok);font-weight:500}
+@media (max-width:620px){.phase{grid-template-columns:1fr;gap:6px}}
+ul.tight{margin:6px 0;padding-left:20px}
+ul.tight li{margin:3px 0}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line);margin-right:4px}
+.tag.hoog{color:var(--warn);border-color:currentColor}.tag.mid{color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+footer{padding:36px 0 56px;color:var(--mute);font-size:14px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="kicker">Plan van aanpak · december 2026</div>
+ <h1>Weekmenu naar winkelmand</h1>
+ <p>Van caloriedoel naar een weekmenu dat de klant lekker vindt, en daarna naar een gevulde boodschappenmand. Hieronder: de markt, het verdienmodel (ook het idee "gratis voor coaches, Picnic betaalt"), kosten, marketing en de route naar een echt product.</p>
+ <nav class="toc" aria-label="Inhoud">
+  <a href="#kort">In het kort</a><a href="#product">Product</a><a href="#markt">Markt</a><a href="#concurrentie">Concurrentie</a><a href="#gratis">Gratis + Picnic</a><a href="#verdienmodel">Verdienmodel</a><a href="#kosten">Kosten</a><a href="#marketing">Marketing</a><a href="#picnic">Picnic-gesprek</a><a href="#route">Route</a><a href="#risico">Risico's</a>
+ </nav>
+</div></header>
+
+<main>
+<section id="kort"><div class="wrap">
+ <h2>In het kort</h2>
+ <p class="lead">Het idee is sterk en de techniek werkt. Of er geld in zit, hangt af van één ding dat we nog niet weten: of de bestellingen van klanten via een supermarkt geld opleveren.</p>
+ <div class="cards">
+  <div class="card"><b>Het product werkt</b><p>De demo maakt in 2 minuten een weekmenu op calorie- en eiwitdoel. Bij 20.000 geteste dagmenu's zit 98% binnen 5% van het caloriedoel.</p></div>
+  <div class="card"><b>Gratis voor coaches is slim</b><p>Coaches hoeven dan niets af te wegen om te beginnen. Zo groeit het aantal gebruikers het snelst, en die gebruikers heb je nodig voor het gesprek met Picnic.</p></div>
+  <div class="card"><b>Maar Picnic betaalt nu alleen voor nieuwe klanten</b><p>Het bestaande partnerprogramma betaalt per nieuwe klant of per actie, niet een percentage van elke bestelling. Een vast percentage per bestelling moet je apart onderhandelen.</p></div>
+ </div>
+ <div class="verdict"><b>Advies</b>
+  <p>Start <b>gratis voor coaches</b> en meld je meteen aan bij het Picnic-partnerprogramma voor de vergoeding per nieuwe klant. Verzamel 3 maanden cijfers en ga daarmee naar Picnic voor een percentage per bestelling. Bouw er een <b>betaalde Pro-versie</b> naast (eigen logo, meer klanten, inzicht in de voortgang van klanten), zodat je inkomen niet van één partij afhangt.</p></div>
+</div></section>
+
+<section id="product"><div class="wrap">
+ <h2>Het product in vier stappen</h2>
+ <p class="lead">Zoals het nu in de demo werkt. Alles is te bedienen zonder kennis van voeding.</p>
+ <div class="flow">
+  <div><b>Doel</b><small>TDEE-calculator of eigen caloriedoel, streefgewicht, eiwit naar beweegniveau, maaltijden en tussendoortjes zelf kiezen</small></div>
+  <div><b>Favorieten</b><small>291 producten, zoeken met spreektaal en typfouten, voorkeurslijsten per eiwit, koolhydraat en vet, eigen product toevoegen</small></div>
+  <div><b>Weekmenu</b><small>Porties automatisch op doel, vrij swappen met waarschuwing, restjes als lunch, maaltijden vastzetten</small></div>
+  <div><b>Mandje</b><small>Boodschappenlijst per afdeling in hele verpakkingen, in één keer naar de supermarkt</small></div>
+ </div>
+ <h3>Wat de coach krijgt</h3>
+ <ul class="tight">
+  <li>Klanten met sjablonen klaarzetten: caloriedoel, maaltijden, aanbevolen producten en producten die nooit mogen.</li>
+  <li>Instellingen vastzetten, zodat de klant zijn doel niet zelf verandert.</li>
+  <li>Eigen naam en huisstijlkleur (white-label), en een koppelcode of uitnodigingslink voor de klant.</li>
+ </ul>
+</div></section>
+
+<section id="markt"><div class="wrap">
+ <h2>Markt en doelgroepen</h2>
+ <p class="lead">Nederland eerst. Per doelgroep: wat ze nodig hebben en hoe we ze bereiken.</p>
+ <div class="cards stats4" style="margin-bottom:18px">
+  <div class="card stat"><strong>~8.400</strong><small>personal trainers in Nederland (KvK 2025), vier keer zoveel als tien jaar geleden</small></div>
+  <div class="card stat"><strong>~5.500</strong><small>leefstijlcoaches, waarvan een deel de GLI geeft (vergoed uit de basisverzekering)</small></div>
+  <div class="card stat"><strong>~80.000</strong><small>gebruikers van afvalmedicatie (GLP-1). Het merendeel krijgt geen begeleiding bij voeding</small></div>
+  <div class="card stat"><strong>3,6 mln</strong><small>klanten bij Picnic (2025), €1,9 mld omzet, gemiddeld ruim €500 per klant per jaar</small></div>
+ </div>
+ <div class="tw"><table>
+  <thead><tr><th>Doelgroep</th><th>Waarom ze dit willen</th><th>Hoe bereiken</th><th>Prioriteit</th></tr></thead>
+  <tbody>
+   <tr><td><b>Afval- en leefstijlcoaches</b></td><td>Geen schema's meer handmatig maken, en klanten die het makkelijker volhouden</td><td>Eigen netwerk, Academie Overgewicht, Instagram en LinkedIn, coachopleidingen</td><td><span class="tag hoog">1</span></td></tr>
+   <tr><td><b>Personal trainers</b></td><td>Voeding erbij bieden zonder diëtist te zijn; eiwitdoelen voor krachtsport</td><td>Sportscholen, PT-opleidingen, vakbeurzen</td><td><span class="tag hoog">1</span></td></tr>
+   <tr><td><b>GLI-aanbieders</b></td><td>41% van de deelnemers stopt vroegtijdig (RIVM). Een praktisch hulpmiddel helpt ze binnenhouden</td><td>Brancheorganisaties (BLCN), regionale zorggroepen</td><td><span class="tag mid">2</span></td></tr>
+   <tr><td><b>GLP-1-gebruikers</b></td><td>Weinig eetlust, dus veel eiwit nodig om spiermassa te behouden</td><td>Via coaches en apotheken. Pas als er goede begeleiding omheen zit</td><td><span class="tag mid">2</span></td></tr>
+   <tr><td><b>Particulieren zonder coach</b></td><td>"Gewoon weten wat ik deze week eet en het in 2 minuten bestellen"</td><td>Gratis versie, mond-tot-mond, SEO (bijvoorbeeld "weekmenu 1800 kcal")</td><td><span class="tag mid">2</span></td></tr>
+   <tr><td><b>Werkgevers en verzekeraars</b></td><td>Vitaliteitsprogramma's met meetbaar gebruik</td><td>Pas na de beta, met cijfers</td><td><span class="tag mid">3</span></td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section id="concurrentie"><div class="wrap">
+ <h2>Concurrentie</h2>
+ <p class="lead">Je eerste gevoel klopt half. Menu naar mandje bestaat al in Nederland, maar niet als tool voor coaches en niet op calorie- en eiwitdoel met vrij swappen.</p>
+ <div class="tw"><table>
+  <thead><tr><th>Wie</th><th>Wat ze doen</th><th>Wat wij anders doen</th></tr></thead>
+  <tbody>
+   <tr><td>Haplijst</td><td>Weekmenu naar Picnic-mandje, voor consumenten</td><td>Op caloriedoel, met een coach erachter, met eigen favorieten</td></tr>
+   <tr><td>Picnic zelf</td><td>Eigen maaltijdplanner in de app</td><td>Geen calorie- en eiwitdoel en geen coach. Picnic kan coaches zelf niet bereiken; wij wel</td></tr>
+   <tr><td>FitmetMike, Energie voor Tien, Makkelijk Afvallen</td><td>Menu op energiebehoefte, koppeling met AH</td><td>Gebonden aan één merk of coach. Wij zijn white-label voor elke coach</td></tr>
+   <tr><td>Eat This Much, That Clean Life (VS)</td><td>Bewijs dat het model werkt: menu op doel, mandje via Instacart, aparte versie voor coaches</td><td>Niet in Nederland en niet in het Nederlands, geen Nederlandse supermarkten</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section id="gratis"><div class="wrap">
+ <h2>Jouw idee doorgerekend: gratis voor coaches, Picnic betaalt</h2>
+ <p class="lead">Het idee: coaches krijgen de tool gratis, en jij verdient aan de bestellingen van hun klanten bij Picnic.</p>
+ <h3>Wie betaalt wie?</h3>
+ <ul class="tight">
+  <li><b>Jij betaalt Picnic niets.</b> Picnic betaalt jou, omdat jij klanten en bestellingen aanbrengt. Zo werken affiliate- en partnerprogramma's.</li>
+  <li><b>Wat er nu al kan:</b> het Picnic-partnerprogramma via Awin. Je verdient per actie (bijvoorbeeld per app-installatie of nieuwe klant), met een cookie van 30 dagen. Eerder vonden we bedragen van €3 tot €25 per nieuwe klant. Klanten die al bij Picnic bestelden leveren je zo <b>niets</b> op.</li>
+  <li><b>Wat je wilt onderhandelen:</b> een vergoeding voor <b>elke</b> bestelling die via de tool binnenkomt. Dat is maatwerk. Het lukt pas als je kunt laten zien hoeveel omzet je aanbrengt.</li>
+ </ul>
+ <h3>Rekenvoorbeeld</h3>
+ <p class="note">Aannames, nog niet getoetst: 35% van de klanten bestelt via Picnic (de rest woont buiten het bezorggebied of doet liever zelf boodschappen), 3 bestellingen per maand van €75. Een vergoeding van 2% levert dan €4,50 per bestellend huishouden per maand op.</p>
+ <div class="tw"><table>
+  <thead><tr><th>Scenario</th><th class="n">Coaches</th><th class="n">Gebruikers</th><th class="n">Bestellen via Picnic</th><th class="n">Omzet voor Picnic / jaar</th><th class="n">Jij, bij 2% / maand</th></tr></thead>
+  <tbody>
+   <tr><td>Pilot (maand 3)</td><td class="n">25</td><td class="n">375</td><td class="n">131</td><td class="n">€ 354.000</td><td class="n">€ 590</td></tr>
+   <tr><td>Jaar 1</td><td class="n">200</td><td class="n">4.000</td><td class="n">1.400</td><td class="n">€ 3,8 mln</td><td class="n">€ 6.300</td></tr>
+   <tr><td>Jaar 2–3</td><td class="n">1.000</td><td class="n">30.000*</td><td class="n">10.500</td><td class="n">€ 28 mln</td><td class="n">€ 47.000</td></tr>
+  </tbody></table></div>
+ <p class="note">* 20.000 klanten van coaches plus 10.000 particulieren zonder coach. Bij 1% vergoeding halveren de bedragen, bij 3% worden ze anderhalf keer zo hoog.</p>
+ <div class="verdict"><b>Kan dit een goed werkend model zijn?</b>
+  <p><b>Ja, als groeimotor. Nee, als enige inkomstenbron.</b></p>
+  <ul class="tight">
+   <li><b>Sterk:</b> gratis haalt de drempel voor coaches weg. Je bouwt snel een netwerk op dat Picnic zelf niet heeft: mensen die elke week gepland boodschappen doen. Voor Picnic zijn dat goud waard, want vaste weekmandjes zijn makkelijker in te kopen en te plannen.</li>
+   <li><b>Zwak:</b> tot er een afspraak is verdien je alleen aan nieuwe Picnic-klanten. Picnic heeft ook een eigen maaltijdplanner, en kan voorwaarden op elk moment veranderen. Mensen buiten het bezorggebied leveren niets op.</li>
+   <li><b>Oplossing:</b> de basis gratis, met een Pro-versie ernaast, en meer dan één supermarkt (AH heeft ook een partnerprogramma). Beloof coaches "gratis basisversie", niet "altijd alles gratis".</li>
+  </ul></div>
+</div></section>
+
+<section id="verdienmodel"><div class="wrap">
+ <h2>Advies verdienmodel: drie lagen</h2>
+ <p class="lead">Een combinatie die bij elkaar opgeteld het meest oplevert en het minst afhangt van één partij.</p>
+ <div class="tw"><table>
+  <thead><tr><th>Laag</th><th>Wat</th><th>Prijs</th><th>Waarom</th></tr></thead>
+  <tbody>
+   <tr><td><b>1. Gratis Coach</b></td><td>Tot 15 klanten, sjablonen, koppelcode, boodschappenmand</td><td>€ 0</td><td>Instap zonder nadenken. Zorgt voor bestellingen bij Picnic</td></tr>
+   <tr><td><b>2. Coach Pro</b></td><td>Onbeperkt klanten, eigen logo en domein, voortgang en gewicht van klanten, eigen recepten, export</td><td>€ 29–39 / maand</td><td>Goedkoper dan de Amerikaanse tools ($30–60 per maand), en vaak terugverdiend met één extra klant</td></tr>
+   <tr><td><b>3. Supermarkten</b></td><td>Vergoeding per nieuwe klant (nu), later een percentage of een vast bedrag per actief huishouden</td><td>1–3% of ±€1 per huishouden per maand</td><td>Groeit mee met het gebruik, zonder dat de coach of de klant iets betaalt</td></tr>
+   <tr><td><b>Later</b></td><td>Particulier Plus (€4,99 per maand), merkproducten in de lijsten, werkgevers en verzekeraars</td><td>maatwerk</td><td>Pas als de basis staat</td></tr>
+  </tbody></table></div>
+ <p class="note">Voorbeeld jaar 1: 200 coaches, waarvan 30 met Pro (30 × €29 = €870 per maand), plus €6.300 per maand van Picnic bij een afspraak van 2%. Zonder afspraak met Picnic: Pro plus eenmalige vergoedingen voor nieuwe klanten (bijvoorbeeld 420 nieuwe klanten × gemiddeld €15 = €6.300 eenmalig).</p>
+</div></section>
+
+<section id="kosten"><div class="wrap">
+ <h2>Kosten</h2>
+ <p class="lead">Voor de beta is het bijna gratis. De grootste kosten zitten in de stap naar een echt product met inloggen.</p>
+ <div class="tw"><table>
+  <thead><tr><th>Post</th><th>Fase 1: beta</th><th>Fase 2: product</th><th>Toelichting</th></tr></thead>
+  <tbody>
+   <tr><td>Hosting website</td><td class="n">€ 0</td><td class="n">€ 0–20 / mnd</td><td>Cloudflare Pages of Netlify</td></tr>
+   <tr><td>Database en inloggen</td><td class="n">€ 0</td><td class="n">± € 25 / mnd</td><td>Supabase (Europese server), gratis tot je groeit</td></tr>
+   <tr><td>Domeinnaam en e-mail</td><td class="n">€ 15 / jaar</td><td class="n">€ 10–20 / mnd</td><td>Uitnodigingen en wachtwoordmails</td></tr>
+   <tr><td>Voedingsdata</td><td class="n">€ 0</td><td class="n">€ 0–100 / mnd</td><td>NEVO mag niet zomaar commercieel worden gebruikt; vraag RIVM om toestemming, of gebruik Open Food Facts (gratis) of FatSecret (gratis tot 5.000 calls per dag)</td></tr>
+   <tr><td>Privacy (AVG)</td><td class="n">€ 0–500</td><td class="n">€ 1.000–3.000 eenmalig</td><td>Privacyverklaring en verwerkersovereenkomst met coaches. Gewicht en voedingswensen zijn gezondheidsgegevens</td></tr>
+   <tr><td>Ontwikkeling</td><td class="n">eigen tijd</td><td class="n">€ 8.000–20.000</td><td>Als je het uitbesteedt: inloggen, coachdashboard, uitnodigingen, betalingen. Met AI-hulp zelf kan het veel goedkoper</td></tr>
+   <tr><td>Marketing</td><td class="n">€ 0</td><td class="n">€ 300–1.000 / mnd</td><td>Optioneel: advertenties naar coaches, content</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section id="marketing"><div class="wrap">
+ <h2>Marketingplan: hoe coaches instappen</h2>
+ <div class="cards">
+  <div class="card"><b>1. Eerst je eigen klanten</b><p>Gebruik het binnen Academie Overgewicht. Verzamel 3 korte verhalen van klanten ("in 2 minuten mijn boodschappen besteld") en de cijfers.</p></div>
+  <div class="card"><b>2. 25 coaches als vroege gebruikers</b><p>Persoonlijk benaderen uit je netwerk, gratis en voor altijd een Pro-account in ruil voor feedback en een testimonial.</p></div>
+  <div class="card"><b>3. Demo van 60 seconden</b><p>Schermopname van doel naar mandje. Dat is je belangrijkste verkoopmiddel op Instagram, LinkedIn en in DM's.</p></div>
+  <div class="card"><b>4. Coach nodigt coach uit</b><p>Een maand Pro gratis per coach die je aanbrengt. Coaches kennen elkaar via opleidingen en communities.</p></div>
+  <div class="card"><b>5. Opleidingen en sportscholen</b><p>Gratis voor studenten van PT- en leefstijlopleidingen. Die nemen de tool mee in hun praktijk.</p></div>
+  <div class="card"><b>6. Content voor particulieren</b><p>Pagina's als "weekmenu 1600 kcal met boodschappenlijst" trekken gratis gebruikers via Google.</p></div>
+ </div>
+ <h3>De boodschap aan coaches</h3>
+ <div class="verdict" style="border-left-color:var(--ok)"><p>"Je klant eet alleen wat hij lekker vindt, en altijd binnen het doel dat jullie samen afspreken. In 2 minuten een weekmenu, een boodschappenlijst en een bestelling bij Picnic. Gratis voor jou. Jij hoeft geen schema's meer te maken, en je klant houdt het langer vol."</p></div>
+</div></section>
+
+<section id="picnic"><div class="wrap">
+ <h2>Het gesprek met Picnic</h2>
+ <p class="lead">Ga pas als je cijfers hebt. Meld je in de tussentijd wel meteen aan voor het partnerprogramma op Awin.</p>
+ <div class="cards">
+  <div class="card"><b>Wat je meeneemt</b><p>Aantal actieve gebruikers, het percentage dat bestelt, de gemiddelde mandwaarde, in hoeveel weken er besteld wordt, en hoe lang mensen blijven. Plus de demo.</p></div>
+  <div class="card"><b>Wat je biedt</b><p>Een kanaal via coaches dat Picnic zelf niet heeft. Vaste, geplande weekmandjes met veel vers. Een eigen kanaal dat je zelf in de markt zet, zonder kosten voor Picnic.</p></div>
+  <div class="card"><b>Wat je vraagt</b><p>1) Een officiële manier om het mandje te vullen (API of link). 2) Een vergoeding per bestelling (1–3%) of per actief huishouden. 3) Een hogere vergoeding per nieuwe klant.</p></div>
+ </div>
+ <p class="note" style="margin-top:14px">Privacy: naar Picnic gaat alleen de productlijst, nooit gewicht, doel of voedingswensen. Dat maakt de afspraak juridisch eenvoudiger.</p>
+</div></section>
+
+<section id="route"><div class="wrap">
+ <h2>Route naar een echt product</h2>
+ <div class="phases">
+  <div class="phase"><div class="when">Fase 0<small>nu – januari</small></div><div><ul><li>Zelf testen, en met 5 klanten van Academie Overgewicht</li><li>Aanmelden bij het Picnic-partnerprogramma (Awin) en het AH-partnerprogramma</li><li>Toestemming voor de voedingsdata navragen bij RIVM</li></ul><div class="gate">Door als: 4 van de 5 klanten het nog gebruiken na 2 weken</div></div></div>
+  <div class="phase"><div class="when">Fase 1: beta<small>feb – apr</small></div><div><ul><li>Echte login voor coach en klant, uitnodigingslink, privacyverklaring</li><li>25 vroege coaches, met meten wat werkt</li><li>Mandje via de partnerlink van Picnic</li></ul><div class="gate">Door als: 150+ actieve gebruikers, 30%+ bestelt</div></div></div>
+  <div class="phase"><div class="when">Fase 2: Picnic<small>mei – jun</small></div><div><ul><li>Gesprek met Picnic met de cijfers uit de beta</li><li>Pro-versie live (eigen logo, onbeperkt klanten)</li><li>Merkproducten en prijzen in de database</li></ul><div class="gate">Door als: afspraak met Picnic, of 25+ betalende coaches</div></div></div>
+  <div class="phase"><div class="when">Fase 3: groei<small>2e helft 2027</small></div><div><ul><li>Coach-nodigt-coach, opleidingen, content voor particulieren</li><li>Tweede supermarkt (AH of Jumbo) voor wie buiten het bezorggebied van Picnic woont</li><li>Eventueel een app in de app-winkels</li></ul></div></div>
+ </div>
+</div></section>
+
+<section id="risico"><div class="wrap">
+ <h2>Risico's en wat we eraan doen</h2>
+ <div class="tw"><table>
+  <thead><tr><th>Risico</th><th>Kans</th><th>Wat we doen</th></tr></thead>
+  <tbody>
+   <tr><td>Picnic wil geen vergoeding per bestelling</td><td><span class="tag hoog">middel</span></td><td>Pro-versie als tweede inkomstenbron, AH als tweede supermarkt</td></tr>
+   <tr><td>Onofficiële koppeling met Picnic wordt geblokkeerd</td><td><span class="tag hoog">hoog</span></td><td>Alleen officiële routes gebruiken; de boodschappenlijst werkt altijd als terugvaloptie</td></tr>
+   <tr><td>Licentie voor de voedingsdata (NEVO)</td><td><span class="tag mid">middel</span></td><td>Toestemming bij RIVM vragen, of overstappen op Open Food Facts of FatSecret</td></tr>
+   <tr><td>Privacy (gezondheidsgegevens)</td><td><span class="tag mid">middel</span></td><td>Uitdrukkelijke toestemming, Europese servers, verwerkersovereenkomst met coaches</td></tr>
+   <tr><td>Iemand eet te weinig door een te laag doel</td><td><span class="tag mid">laag</span></td><td>Ondergrens in de calculator, waarschuwingen, verwijzing naar coach en huisarts</td></tr>
+   <tr><td>Picnic bouwt dit zelf</td><td><span class="tag mid">middel</span></td><td>Onze voorsprong zit in het netwerk van coaches en de begeleiding. Positioneer je als partner, niet als concurrent</td></tr>
+  </tbody></table></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <p><b>Bronnen.</b> Picnic op Awin: <a href="https://ui.awin.com/merchant-profile/102995">partnerprofiel</a> en <a href="https://ui.awin.com/merchant-profile/102995/commission-groups">commissiegroepen</a>. Picnic-cijfers 2025: <a href="https://www.topagrar.com/perspektiven/news/starke-umsatzsteigerung-lebensmittellieferdienst-picnic-will-marktfuhrer-werden-20027373.html">Topagrar</a>, <a href="https://www.retaildetail.eu/news/food/picnic-sees-40-growth-in-france/">RetailDetail</a>. Concurrenten: <a href="https://www.haplijst.nl/">Haplijst</a>, <a href="https://www.eatthismuch.com/professionals/health-coach">Eat This Much voor coaches</a>, <a href="https://practicebetter.io/blog/how-the-instacart-integration-helps-clients-stick-to-nutrition-plans">That Clean Life + Instacart</a>. Marktcijfers coaches, GLI en GLP-1 zoals verzameld in het eerdere onderzoek (KvK, BLCN, RIVM, Radar).</p>
+ <p>Bedragen in het rekenvoorbeeld zijn aannames om mee te rekenen, geen toezeggingen van Picnic of andere partijen.</p>
+</div></footer>
+</body>
+</html>
