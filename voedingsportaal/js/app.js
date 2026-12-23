@@ -286,6 +286,17 @@
     const n = it.g / x.u, un = x.un || 'stuk', w = PL[un] || [un, E.plural(un)];
     return `${n}${n === 1 ? ' ' + w[0] : w[1] ? ' ' + w[1] : '× ' + w[0]} (${fmt(it.g)} g)`;
   }
+  /* boodschappenregel: stukproducten in stuks ("6 eieren"), de rest in verpakkingen ("2× kipfilet, 300 g") */
+  function shopText(r) {
+    const x = r.x, pk = x.pk >= 1000 ? (x.pk / 1000).toLocaleString('nl-NL') + ' kg' : x.pk + ' g';
+    const un = x.un || 'stuk';
+    if (x.u >= 20 && (un === 'ei' || (un === 'stuk' && (x.c === 'f' || x.c === 'g')))) {
+      const n = Math.ceil(r.g / x.u - .05), name = x.n.replace(/\s*\(.*\)/, '').toLowerCase();
+      const word = un === 'ei' ? (n === 1 ? 'ei' : 'eieren') : n === 1 ? name : E.plural(name);
+      return { main: `${n} ${word}`, sub: `ongeveer ${fmt(r.g)} g` };
+    }
+    return { main: `${r.packs}× ${x.n}`, sub: `verpakking ${pk} · je gebruikt ${fmt(r.g)} g` };
+  }
   function renderDays() {
     const p = prof();
     $('days').innerHTML = E.DAYS.map((n, d) => {
@@ -397,14 +408,14 @@
     $('bsum').textContent = `${n} producten ${ACAD ? 'op je lijst' : 'gaan mee in de mand'}${L.length - n ? `, ${L.length - n} heb je al in huis` : ''}.` +
       (p.mee > 0 ? ` Inclusief het diner voor ${p.mee} mee-eter${p.mee > 1 ? 's' : ''}.` : '') + (ACAD ? '' : ' Afronden en een bezorgmoment kiezen doe je in de Picnic-app.');
     $('shop').innerHTML = VP.AISLES.filter(a => by[a]).map(a => `<div class="panel"><h3>${esc(a)}</h3>${by[a].map(r => {
-      const h = !!p.have[r.id], pk = r.x.pk >= 1000 ? (r.x.pk / 1000).toLocaleString('nl-NL') + ' kg' : r.x.pk + ' g';
+      const h = !!p.have[r.id], tx = shopText(r);
       const s = encodeURIComponent(r.x.n.replace(/\s*\(.*\)/, ''));
-      return `<div class="li${h ? ' have' : ''}"><input type="checkbox" id="h-${r.id}" data-act="have" data-id="${r.id}" ${h ? 'checked' : ''}><label for="h-${r.id}" style="margin:0;font-weight:400"><b style="font-weight:600">${r.packs}× ${esc(r.x.n)}</b><small>verpakking ${pk} · nodig ${fmt(r.g)} g</small></label>${ACAD ? '<span></span>' : `<span><a href="https://www.ah.nl/zoeken?query=${s}">AH</a> · <a href="https://www.jumbo.com/zoeken/?searchTerms=${s}">Jumbo</a></span>`}</div>`;
+      return `<div class="li${h ? ' have' : ''}"><input type="checkbox" id="h-${r.id}" data-act="have" data-id="${r.id}" ${h ? 'checked' : ''}><label for="h-${r.id}" style="margin:0;font-weight:400"><b style="font-weight:600">${esc(tx.main)}</b><small>${esc(tx.sub)}</small></label>${ACAD ? '<span></span>' : `<span><a href="https://www.ah.nl/zoeken?query=${s}">AH</a> · <a href="https://www.jumbo.com/zoeken/?searchTerms=${s}">Jumbo</a></span>`}</div>`;
     }).join('')}</div>`).join('');
   }
   function listText() {
     const p = prof();
-    return `Boodschappen weekmenu (${S.brand.naam})\n` + E.shopping(p.menu, p).filter(r => !p.have[r.id]).map(r => `${r.packs}x ${r.x.n}`).join('\n');
+    return `Boodschappen weekmenu (${S.brand.naam})\n` + E.shopping(p.menu, p).filter(r => !p.have[r.id]).map(r => '- ' + shopText(r).main).join('\n');
   }
   /* PDF: weekmenu (met boodschappenlijst achteraan) of alleen de lijst. jsPDF laden we pas bij de eerste klik. */
   const laad = src => new Promise((ok, nee) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = nee; document.head.appendChild(el); });
@@ -423,8 +434,7 @@
             return { kop: `${m.type.toUpperCase()} · ${fmt(mt.kc)} kcal · ${fmt(mt.p)} g eiwit`, titel: rc.title, items: m.items.map(it => `${P[it.id].n}: ${amount(it)}`), stappen: rc.steps }; }) };
       }),
       lijstSub: `${L.length} producten voor 7 dagen${p.mee > 0 ? `, inclusief het diner voor ${p.mee} mee-eter${p.mee > 1 ? 's' : ''}` : ''}`,
-      lijst: VP.AISLES.filter(a => by[a]).map(a => ({ afdeling: a, items: by[a].map(r => ({ tekst: `${r.packs}× ${r.x.n}`,
-        sub: `verpakking ${r.x.pk >= 1000 ? (r.x.pk / 1000).toLocaleString('nl-NL') + ' kg' : r.x.pk + ' g'} · nodig ${fmt(r.g)} g` })) })),
+      lijst: VP.AISLES.filter(a => by[a]).map(a => ({ afdeling: a, items: by[a].map(r => { const tx = shopText(r); return { tekst: tx.main, sub: tx.sub }; }) })),
       voet: `${S.brand.naam || MERK} · gemaakt op ${datum} · gemiddelde waarden, geen medisch advies · bron o.a. NEVO 2025 (RIVM)`
     };
   }
@@ -443,15 +453,40 @@
       .catch(e => { if (!e || !e.code) pdfKlaar = null; b.textContent = e && e.code === 'declined' ? 'Niet opgeslagen' : 'Downloaden lukt niet, probeer opnieuw'; })
       .finally(() => setTimeout(() => { b.disabled = false; b.textContent = oud; }, 2200));
   }
+  /* Winkelmand-flow (demo): kies supermarkt → producten koppelen aan verpakkingen → mandje vullen → afrekenen in de winkel-app.
+     Echte koppeling volgt via een partner (Picnic, of AH en Jumbo via een receptkoppeling); zie docs/supermarkt-koppeling.md. */
+  const STORES = [
+    { id: 'picnic', naam: 'Picnic', sub: 'Gratis thuisbezorgd, kies daarna je bezorgmoment', app: 'de Picnic-app' },
+    { id: 'ah', naam: 'Albert Heijn', sub: 'Bezorgen of ophalen bij een AH-punt', app: 'de AH-app' },
+    { id: 'jumbo', naam: 'Jumbo', sub: 'Bezorgen of ophalen bij een Jumbo', app: 'de Jumbo-app' }
+  ];
+  let PK = null;
   function picnic() {
-    const p = prof(), n = E.shopping(p.menu, p).filter(r => !p.have[r.id]).length;
-    const steps = ['Inloggen met je Picnic-account', 'Producten zoeken in het Picnic-assortiment', `${n} producten in je mandje zetten`, 'Klaar: open de Picnic-app om een bezorgmoment te kiezen en af te rekenen'];
-    let k = 0;
-    const draw = () => { $('plist').innerHTML = steps.map((s, i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}">${s}${i < k ? ' (klaar)' : ''}</li>`).join(''); };
-    draw(); $('pdlg').showModal();
-    const fast = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const tick = () => { k++; draw(); if (k < steps.length) setTimeout(tick, fast ? 150 : 700); };
-    setTimeout(tick, 500);
+    PK = { stap: 0, store: null };
+    drawBasket(); $('pdlg').showModal(); $('ptitle').focus();
+  }
+  function drawBasket() {
+    const p = prof(), L = E.shopping(p.menu, p).filter(r => !p.have[r.id]);
+    const st = STORES.find(x => x.id === PK.store);
+    if (PK.stap === 0) {
+      $('pbody').innerHTML = `<p>Bij welke supermarkt doe je je boodschappen? Je ${L.length} producten gaan in één keer in je mandje.</p>
+        <div class="stores">${STORES.map(x => `<button data-act="pstore" data-v="${x.id}"><b>${x.naam}</b><small>${x.sub}</small></button>`).join('')}</div>`;
+      return;
+    }
+    if (PK.stap === 1) {
+      const packs = L.reduce((a, r) => a + r.packs, 0);
+      $('pbody').innerHTML = `<p><b>Zo komt het in je mandje bij ${st.naam}.</b> We rekenen je hoeveelheden om naar wat de winkel verkoopt.</p>
+        <div class="match">${L.map(r => { const pk = r.x.pk >= 1000 ? (r.x.pk / 1000).toLocaleString('nl-NL') + ' kg' : r.x.pk + ' g';
+          return `<div><span>${esc(r.x.n.replace(/\s*\(.*\)/, ''))}<small>je gebruikt ${fmt(r.g)} g → verpakking van ${pk}</small></span><b>${r.packs}×</b></div>`; }).join('')}</div>
+        <p class="hint">${packs} verpakkingen. Wat je al in huis hebt, staat er niet tussen. Welk merk het precies wordt, kies je straks zelf in ${st.app}.</p>
+        <div class="row"><button class="pri" data-act="pfill">Zet in mijn mandje bij ${st.naam}</button><button class="ghost" data-act="pback">Andere supermarkt</button></div>`;
+      return;
+    }
+    const steps = [`Verbinden met ${st.naam}`, `${L.length} producten opzoeken in het assortiment`, `${L.reduce((a, r) => a + r.packs, 0)} verpakkingen in je mandje zetten`, `Klaar: open ${st.app}, kies een bezorg- of ophaalmoment en reken af`];
+    const k = PK.stap - 2;
+    $('pbody').innerHTML = `<ol class="progress">${steps.map((s, i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}">${s}${i < k ? ' (klaar)' : ''}</li>`).join('')}</ol>` +
+      (k >= steps.length - 1 ? `<div class="okmsg">Je weekboodschappen staan klaar in je mandje bij ${st.naam}.</div><div class="row" style="margin-top:12px"><button class="pri" data-act="close">Klaar</button></div>` : '');
+    if (k < steps.length - 1) setTimeout(() => { if (PK && PK.stap === k + 2 && $('pdlg').open) { PK.stap++; drawBasket(); } }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 750);
   }
 
   /* ================= COACH ================= */
@@ -663,6 +698,9 @@
       case 'swapdel': doRemove(); break;
       case 'have': p.have[id] = b.checked; save(); renderShop(); break;
       case 'picnic': picnic(); break;
+      case 'pstore': PK.store = b.dataset.v; PK.stap = 1; drawBasket(); break;
+      case 'pback': PK.stap = 0; drawBasket(); break;
+      case 'pfill': PK.stap = 2; drawBasket(); break;
       case 'pdf': pdf(v, b); break;
       case 'copy': clip(listText()).then(() => { b.textContent = 'Gekopieerd'; }, () => { b.textContent = 'Kopiëren lukt hier niet'; }).finally(() => setTimeout(() => b.textContent = 'Kopieer lijst', 2000)); break;
       case 'close': b.closest('dialog').close(); break;

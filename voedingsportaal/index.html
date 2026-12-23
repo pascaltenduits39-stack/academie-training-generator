@@ -132,6 +132,8 @@ label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
 .qty button,.iact>button{min-height:40px}
 .mmore summary{cursor:pointer;color:var(--mute);font-size:14px;margin:6px 0}
 .npal{border:0;padding:0;margin:12px 0 0}.npal legend{padding:0}
+.stores{display:grid;gap:10px;margin:12px 0}.stores button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;height:auto;padding:14px 16px;gap:4px}.stores button small{font-weight:400;color:var(--mute)}
+.match{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0}.match div{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 12px;border-top:1px solid var(--line);font-size:14px}.match div:first-child{border-top:0}.match small{display:block;color:var(--mute)}
 .item small.fixed{color:var(--ok);font-weight:600}.linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;min-height:0}
 .mact{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .mact button[aria-pressed=true]{background:var(--deep);color:var(--deepink);border-color:var(--deep)}
@@ -401,10 +403,10 @@ details.calc[open] summary{margin-bottom:8px}
   <div>
    <h2>Je boodschappen voor 7 dagen</h2>
    <p id="bsum"></p>
-   <p class="demo only-wm" style="color:inherit;opacity:.75">Demo: het mandje vullen is nog gesimuleerd. In de beta koppelen we je eigen Picnic-account.</p>
+   <p class="demo only-wm" style="color:inherit;opacity:.75">Demo: het mandje vullen is nog nagebootst. Je kiest straks zelf je supermarkt.</p>
   </div>
   <div class="row">
-   <button class="pri only-wm" data-act="picnic">Zet alles in mijn Picnic-mandje</button>
+   <button class="pri only-wm" data-act="picnic">Zet alles in mijn winkelmand</button>
    <button class="pri only-ac" data-act="pdf" data-v="lijst">Download boodschappenlijst (PDF)</button>
    <button class="only-ac" data-act="pdf" data-v="alles" style="color:inherit;background:transparent;border-color:rgba(255,255,255,.35)">Download weekmenu (PDF)</button>
    <button class="ghost" data-act="copy" id="copy" style="color:inherit;border-color:rgba(255,255,255,.35)">Kopieer lijst</button>
@@ -459,11 +461,10 @@ details.calc[open] summary{margin-bottom:8px}
  <div class="row" style="margin-top:10px"><button class="ghost" data-act="swapdel" id="swapdel">Weglaten uit deze maaltijd</button></div>
 </div></dialog>
 
-<dialog id="pdlg"><div class="dlg">
- <h3>Naar je Picnic-mandje</h3>
- <ol class="progress" id="plist"></ol>
- <p class="demo">Demo-simulatie. Er gaat niets naar Picnic.</p>
- <div class="row"><button class="pri" data-act="close">Klaar</button></div>
+<dialog id="pdlg" aria-labelledby="ptitle"><div class="dlg">
+ <div class="row between"><h3 id="ptitle" tabindex="-1">Naar je winkelmand</h3><button class="ghost small" data-act="close">Sluiten</button></div>
+ <div id="pbody"></div>
+ <p class="demo">Demo. Er gaat nog niets naar een supermarkt; koppelingen volgen in de beta.</p>
 </div></dialog>
 
 <script src="js/products.js"></script>
