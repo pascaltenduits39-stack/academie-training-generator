@@ -143,4 +143,22 @@ console.log(`variatie 'vast': ${stats.vast} weken · na een swap ${Math.round(st
   VP.products.forEach(x => ok(!x.fl.includes('M') || x.fl.includes('Z'), 'M zonder Z bij ' + x.n));
   console.log('vlagtest klaar');
 }
+/* bewaarde maaltijden blijven staan als het aantal tussendoortjes of maaltijden verandert */
+{
+  let kept = 0, tot = 0;
+  for (let t = 0; t < 200; t++) {
+    const p = { kcal: 1500 + (t % 10) * 100, kg: 80, act: '1.4', struct: { o: true, l: true, d: true, s: t % 4 }, wensen: {}, fav: [], nooit: [], aanbevolen: [], variatie: 'normaal', restjes: false, mee: 0 };
+    const m = E.buildWeek(p, t), d = t % 7, di = m[d].findIndex(x => x.type === 'Diner'); m[d][di].locked = true;
+    const items = JSON.stringify(m[d][di].items);
+    p.struct.s = (t + 1 + (t % 3)) % 4; p.struct.o = t % 5 !== 0;
+    const m2 = E.buildWeek(p, t + 1, m), nd = m2[d].find(x => x.type === 'Diner');
+    tot++; if (nd.locked && JSON.stringify(nd.items) === items) kept++;
+  }
+  ok(kept === tot, `bewaard diner kwijt na structuurwijziging (${kept}/${tot})`);
+  /* vlaggen: rijst is niet bewerkt, bloemkool is glutenvrij */
+  ['Witte rijst rauw', 'Zilvervliesrijst rauw', 'Bloemkool rauw', 'Bloemkool gekookt'].forEach(n => {
+    const x = VP.products.find(y => y.n === n); ok(x && !x.fl.includes('B') && !x.fl.includes('G'), 'vlag fout bij ' + n);
+  });
+  console.log(`bewaarde maaltijd bij structuurwijziging: ${kept}/${tot}`);
+}
 process.exit(fail ? 1 : 0);

@@ -1,3 +1,3 @@
-Lettertypes in deze map: Bebas Neue (Dharma Type), Inter (Rasmus Andersson), Playfair Display (Claus Eggers Sørensen).
-Alle drie vallen onder de SIL Open Font License 1.1 (https://openfontlicense.org). Vrij te gebruiken, ook commercieel.
+Lettertypes in deze map: Bebas Neue (Dharma Type), Inter (Rasmus Andersson), Outfit (Rodrigo Fuenzalida), Playfair Display (Claus Eggers Sørensen).
+Alle vier vallen onder de SIL Open Font License 1.1 (https://openfontlicense.org). Vrij te gebruiken, ook commercieel.
 Bron: Google Fonts (latin subset, woff2).

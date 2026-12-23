@@ -1,5 +1,7 @@
 # Route naar een echte supermarktkoppeling
 
+> Bijgewerkt december 2026: voor de technische supermarktkoppeling (RetailerAdapter, affiliate, partner-API) geldt nu `docs/PJOTTER-BACKEND.md`. Dit document blijft als achtergrond.
+
 Doel: het weekmenu met één klik in het mandje van een online supermarkt, zodat de klant alleen nog een bezorgmoment kiest en afrekent.
 
 ## 1. Stand van zaken (december 2026)

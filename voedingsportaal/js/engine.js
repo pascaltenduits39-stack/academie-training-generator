@@ -552,13 +552,22 @@
     syncLeftovers(menu, prof);
   }
 
+  /* plek van een maaltijd: 'Lunch', of voor een tussendoortje 'Tussendoor na Lunch' */
+  function slotKeys(types) {
+    let last = 'start';
+    return types.map(t => { if (t !== 'Tussendoor') { last = t; return t; } return 'Tussendoor na ' + last; });
+  }
+
   function buildWeek(prof, salt = 0, prev = null) {
     const sh = structure(prof);
     const wk = { treats: 0, cnt: {} };
     const menu = DAYS.map((_, d) => {
       const used = new Set(); used.wk = wk;
+      /* bewaarde maaltijden zoeken we op soort (2e tussendoortje = 2e tussendoortje), niet op plek:
+         dan blijven ze staan als het aantal tussendoortjes of maaltijden verandert */
+      const nk = slotKeys(sh.map(x => x[0])), ok = prev && prev[d] ? slotKeys(prev[d].map(m => m.type)) : [];
       const day = sh.map(([type, share], i) => {
-        const old = prev && prev[d] && prev[d][i];
+        const j = ok.indexOf(nk[i]), old = j >= 0 ? prev[d][j] : null;
         if (old && old.locked && old.type === type) { old.items.forEach(it => P[it.id].c === 'p' && used.add(it.id)); return old; }
         return buildMeal(prof, type, share, d, i, salt, used);
       });

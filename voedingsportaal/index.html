@@ -7,9 +7,10 @@
 <meta name="claude:search" content="Demo van een voedingsportaal voor coaches en hun klanten. De klant vult caloriedoel en beweegniveau in, kiest favoriete producten en krijgt een weekmenu met recepten dat te swappen, vast te zetten en opnieuw te maken is, plus een boodschappenlijst per afdeling voor een online supermarktmandje. De coach beheert klanten, sjablonen en aanbevolen producten onder een eigen naam en kleur. Lijkt op een maaltijdplanner met boodschappenlijst.">
 <script>/* editie: ?editie=academie (zonder winkelmand) of de losse versie met winkelmand */
 (function(){var q=new URLSearchParams(location.search).get('editie');var d=document.documentElement;d.dataset.editie=q==='academie'||d.dataset.editie==='academie'?'academie':'winkelmand';})();</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap">
 <style>
+/* lettertypes staan in de app zelf (geen verzoek naar Google: beter voor privacy) */
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/inter.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:500 700;font-display:swap;src:url(fonts/outfit.woff2) format('woff2')}
 [data-editie=academie] .only-wm{display:none!important}html:not([data-editie=academie]) .only-ac{display:none!important}
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e1713);--ink:light-dark(#14201a,#e9f0ec);--mute:light-dark(#5b6b62,#9db0a5);

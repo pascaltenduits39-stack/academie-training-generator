@@ -21,6 +21,6 @@ html = re.sub(r'<meta name="claude:search" content="[^"]*">',
   'kiest favoriete producten en voedingswensen of allergieën, en krijgt een weekmenu met recepten en een boodschappenlijst per afdeling. '
   'Zoekt in ruim 2.500 producten uit het Nederlands Voedingsstoffenbestand. Beide download je als PDF. Lijkt op een maaltijdplanner met boodschappenlijst.">', html, count=1)
 (OUT / 'index.html').write_text(html, encoding='utf8')
-for d in ('js',):
-    shutil.copytree(SRC / d, OUT / d)
+for d in ('js', 'fonts'):
+    shutil.copytree(SRC / d, OUT / d, ignore=shutil.ignore_patterns('bebas*', 'playfair*'))
 print('Klaar:', OUT, '·', sum(f.stat().st_size for f in OUT.rglob('*') if f.is_file()) // 1024, 'KB')

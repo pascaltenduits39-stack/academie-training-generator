@@ -61,7 +61,13 @@
   const mealTxt = p => { const st = E.struct(p), n = ['o', 'l', 'd'].filter(k => st[k] !== false).length; return `${n} maaltijd${n === 1 ? '' : 'en'} + ${st.s} tussendoor`; };
   const clients = () => S.order.filter(id => id !== 'me' && S.profiles[id]).map(id => S.profiles[id]);
 
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* geen opslag beschikbaar */ } }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); }
+    catch (e) { /* opslag vol: oudste ongedaan-maak-stappen weg en nog één keer proberen */
+      try { Object.values(S.profiles).forEach(p => { p.undos = (p.undos || []).slice(-3); }); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e2) { /* geen opslag beschikbaar */ }
+    }
+  }
+  const menuOk = m => Array.isArray(m) && m.flat().every(x => x && x.items && x.items.every(i => P[i.id]));
   function load(d) {
     let src = d && d.v === 2 ? d : null;
     if (!src) try { src = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
@@ -73,7 +79,8 @@
         if (!p.struct) p.struct = E.struct(p); /* oude profielen hadden 3, 4 of 5 eetmomenten */
         if (!p.calc) p.calc = newProfile({}).calc;
         p.fav = p.fav.filter(id => P[id]); p.aanbevolen = p.aanbevolen.filter(id => P[id]);
-        if (p.menu && p.menu.flat().some(m => m.items.some(i => !P[i.id]))) p.menu = null;
+        if (p.menu && !menuOk(p.menu)) p.menu = null;
+        p.undos = (p.undos || []).filter(u => { try { return menuOk(JSON.parse(u)); } catch (e) { return false; } }); p.undo = p.undos.length > 0;
       });
       return;
     }
@@ -109,8 +116,8 @@
 
   /* ================= KLANT ================= */
   /* favorieten zijn optioneel: zonder favorieten kiest de engine de beste basisproducten */
-  /* het caloriedoel moet ingevuld en veilig zijn; een coach mag buiten de grenzen gaan */
-  const kcalOk = p => +p.kcal >= E.KCAL_MIN && +p.kcal <= E.KCAL_MAX || (p.viaCoach && +p.kcal >= 800);
+  /* het caloriedoel moet ingevuld en veilig zijn (ook via de coach: de engine rekent nooit onder KCAL_MIN) */
+  const kcalOk = p => +p.kcal >= E.KCAL_MIN && +p.kcal <= E.KCAL_MAX;
   function canGo(s) { return s <= 1 || kcalOk(prof()); }
   const nFav = p => p.fav.length + p.aanbevolen.length;
   /* "1.600", "1600 kcal", "1600kcal", "1,6k" → 1600; '' → 0 */
@@ -180,7 +187,7 @@
     const p = prof(), k = +p.kcal, el = $('kcalmsg');
     let t = '';
     if (!k) t = strict ? 'Vul eerst je caloriedoel in. Weet je het niet? Kies hierboven "Reken het voor me uit".' : '';
-    else if (k < E.KCAL_MIN && !(p.viaCoach && k >= 800)) t = `${fmt(k)} kcal is te weinig om gezond af te vallen. Kies minimaal ${fmt(E.KCAL_MIN)} kcal, of overleg met je coach of diëtist.`;
+    else if (k < E.KCAL_MIN) t = `${fmt(k)} kcal is te weinig om gezond af te vallen. Kies minimaal ${fmt(E.KCAL_MIN)} kcal, of overleg met je coach of diëtist.`;
     else if (k > E.KCAL_MAX) t = `${fmt(k)} kcal is meer dan we hier aanraden. Kies hoogstens ${fmt(E.KCAL_MAX)} kcal, of overleg met je coach.`;
     el.classList.toggle('err', !!t);
     el.innerHTML = t ? esc(t) : 'Weet je dit niet? <button class="linkbtn" data-act="opencalc">Laat het uitrekenen</button>.';
@@ -354,7 +361,7 @@
   }
   /* meerdere stappen terug (hoogstens 15) */
   function snapshotUndo() { const p = prof(); p.undos = (p.undos || []).concat(JSON.stringify(p.menu)).slice(-15); p.undo = true; }
-  function undo() { const p = prof(); if (!(p.undos || []).length) return; p.menu = JSON.parse(p.undos.pop()); p.undo = p.undos.length > 0; renderMenu(); save(); toast('Laatste wijziging is teruggezet.', false); }
+  function undo() { const p = prof(); if (!(p.undos || []).length) return; let m; try { m = JSON.parse(p.undos.pop()); } catch (e) { m = null; } if (!menuOk(m)) { p.undo = p.undos.length > 0; toast('Dit kan niet meer worden teruggezet.', false); return; } p.menu = m; p.undo = p.undos.length > 0; renderMenu(); save(); toast('Laatste wijziging is teruggezet.', false); }
   /* korte melding onderin, met "Ongedaan maken" */
   let toastT = 0;
   function toast(msg, withUndo = true) {
@@ -460,7 +467,7 @@
       .finally(() => setTimeout(() => { b.disabled = false; b.textContent = oud; }, 2200));
   }
   /* Winkelmand-flow (demo): kies supermarkt → producten koppelen aan verpakkingen → mandje vullen → afrekenen in de winkel-app.
-     Echte koppeling volgt via een partner (Picnic, of AH en Jumbo via een receptkoppeling); zie docs/supermarkt-koppeling.md. */
+     Echte koppeling volgt via een partner (Picnic, of AH en Jumbo via een receptkoppeling); zie docs/SUPERMARKT-ROUTE.md en docs/PJOTTER-BACKEND.md. */
   const STORES = [
     { id: 'picnic', naam: 'Picnic', sub: 'Gratis thuisbezorgd, kies daarna je bezorgmoment', app: 'de Picnic-app' },
     { id: 'ah', naam: 'Albert Heijn', sub: 'Bezorgen of ophalen bij een AH-punt', app: 'de AH-app' },
@@ -551,7 +558,7 @@
       <div class="grid2" style="margin-top:6px">
         <div>
           <label for="ce-naam" class="f">Naam</label><input id="ce-naam" value="${esc(c.naam)}" autocomplete="off">
-          <label for="ce-kcal" class="f">Caloriedoel</label><input id="ce-kcal" type="number" value="${c.kcal}" min="1000" max="5000" step="50">
+          <label for="ce-kcal" class="f">Caloriedoel</label><input id="ce-kcal" type="number" value="${c.kcal}" min="${E.KCAL_MIN}" max="${E.KCAL_MAX}" step="50">
           <label for="ce-kg" class="f">Streefgewicht (kg, voor het eiwitdoel)</label><input id="ce-kg" type="number" value="${c.kg}">
           <label for="ce-act" class="f">Beweegniveau</label>${sel('ce-act', Object.entries(E.ACT).map(([k, v]) => [k, `${v} (${k.replace('.', ',')} g/kg)`]), c.act)}
           <label class="f">Hoofdmaaltijden</label>
@@ -595,7 +602,7 @@
   function readEditor() {
     const c = S.profiles[S.coachSel]; if (!c) return;
     c.naam = $('ce-naam').value.slice(0, 60) || 'Klant';
-    c.kcal = +$('ce-kcal').value || c.kcal; c.kg = +$('ce-kg').value || c.kg;
+    c.kcal = E.clampKcal(+$('ce-kcal').value || c.kcal); c.kg = +$('ce-kg').value || c.kg;
     c.act = $('ce-act').value; c.variatie = $('ce-var').value;
     c.struct = { o: $('ce-o').checked, l: $('ce-l').checked, d: $('ce-d').checked || (!$('ce-o').checked && !$('ce-l').checked), s: +$('ce-s').value };
     c.restjes = $('ce-rest').checked; c.mee = Math.max(0, Math.min(6, +$('ce-mee').value || 0));
@@ -667,7 +674,7 @@
         if (/[XF]/.test(fl) && !fl.includes('V')) fl += 'V';
         if (fl.includes('P') && !fl.includes('N')) fl += 'N';
         if (fl.includes('M')) fl += 'Z';
-        const o = { id: 'eigen-' + Date.now().toString(36), n: n.slice(0, 50), c, r: roles, kc, p: pr, k, v, f: fi, pk: 500, a: 'Eigen producten', fl, dp: c === 'v' || c === 'x' || c === 't' ? 15 : 0, mx: c === 'p' ? 250 : 0, prep: 'koud', al: '', u: u || 0, un: u ? un : '' };
+        const o = { id: 'eigen-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n: n.slice(0, 50), c, r: roles, kc, p: pr, k, v, f: fi, pk: 500, a: 'Eigen producten', fl, dp: c === 'v' || c === 'x' || c === 't' ? 15 : 0, mx: c === 'p' ? 250 : 0, prep: 'koud', al: '', u: u || 0, un: u ? un : '' };
         /* per stuk: hoogstens 3 stuks per eetmoment (bij lichte stukjes, zoals een cracker, meer) */
         if (u) o.mx = u >= 30 ? u * 3 : u * 8;
         S.custom = (S.custom || []).concat(o); VP.addProduct(o);
@@ -699,7 +706,7 @@
       case 'lock': { const m = p.menu[S.ui.day][+b.dataset.m]; m.locked = !m.locked; renderMenu(); save(); break; }
       case 'regen-meal': snapshotUndo(); E.regenerateMeal(p.menu, S.ui.day, +b.dataset.m, p, ++p.salt * 7 + 1); renderMenu(); save(); break;
       case 'regen-day': snapshotUndo(); E.regenerateDay(p.menu, S.ui.day, p, ++p.salt * 7 + 3); renderMenu(); save(); break;
-      case 'regen-week': snapshotUndo(); p.salt++; p.menu = E.buildWeek(p, p.salt, p.menu); renderMenu(); save(); toast('Je hebt een nieuw weekmenu. Bewaarde maaltijden zijn gebleven.'); break;
+      case 'regen-week': snapshotUndo(); p.salt++; p.have = {}; p.menu = E.buildWeek(p, p.salt, p.menu); renderMenu(); save(); toast('Je hebt een nieuw weekmenu. Bewaarde maaltijden zijn gebleven.'); break;
       case 'fix': snapshotUndo(); E.fixDay(p.menu, S.ui.day, p); renderMenu(); save(); break;
       case 'undo': undo(); break;
       case 'swapdel': doRemove(); break;

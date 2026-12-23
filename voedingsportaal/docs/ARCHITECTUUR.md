@@ -1,5 +1,7 @@
 # Voedingsportaal: architectuur
 
+> Bijgewerkt december 2026: voor backend, datamodel, API en privacy geldt nu `docs/PJOTTER-BACKEND.md`. Dit document blijft als achtergrond.
+
 Status: werkende demo (december 2026). Dit document beschrijft hoe de demo in elkaar zit en hoe we hem omzetten naar een product dat coaches kunnen afnemen.
 
 ## 1. Productvisie in één zin
