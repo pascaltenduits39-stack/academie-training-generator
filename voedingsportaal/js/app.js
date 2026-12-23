@@ -127,10 +127,16 @@
     const p = prof();
     if (s >= 3 && p.menu && p.stale) { snapshotUndo(); p.menu = E.buildWeek(p, p.salt, p.menu); p.stale = false; S.flash = 'Je menu is aangepast aan je nieuwe keuzes. Bewaarde maaltijden zijn gebleven.'; }
     if (s >= 3 && !p.menu) { p.menu = E.buildWeek(p, p.salt); p.stale = false; p.undo = null; p.undos = []; S.ui.day = 0; }
+    const moved = S.ui.step !== s;
     S.ui.step = s;
     render();
+    /* terugknop van de browser of telefoon gaat een stap terug (#stap-2 enz.) */
+    try { if (location.hash !== '#stap-' + s) location.hash = 'stap-' + s; } catch (e) { /* in een frame mag dit soms niet */ }
     if (document.readyState === 'complete') scrollTo({ top: 0 });
+    if (moved) { const h = $('s' + s).querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
   }
+  const STEPNAME = ['', 'Jouw doel', 'Favorieten', 'Weekmenu', 'Boodschappen'];
+  addEventListener('hashchange', () => { const m = /^#stap-([1-4])$/.exec(location.hash); if (m && +m[1] !== S.ui.step && S.role !== 'coach') go(+m[1]); });
 
   /* stap 1 */
   function bindGoal() {
@@ -609,6 +615,7 @@
     [1, 2, 3, 4].forEach(i => $('s' + i).hidden = coach || i !== S.ui.step);
     if (coach) { renderCoach(); renderBar(); save(); return; }
     document.querySelectorAll('#steps button').forEach(b => { const i = +b.dataset.v; b.setAttribute('aria-current', i === S.ui.step ? 'step' : 'false'); b.disabled = !canGo(i); });
+    document.title = `${STEPNAME[S.ui.step]} · ${ACAD ? 'Jouw weekmenu' : 'Weekmenu naar winkelmand'}`;
     if (S.ui.step === 1) bindGoal();
     if (S.ui.step === 2) { $('q').value = S.ui.q; renderProds(); }
     if (S.ui.step >= 3 && !prof().menu) { const p = prof(); p.menu = E.buildWeek(p, p.salt); }
@@ -763,6 +770,13 @@
   /* ---------- start ---------- */
   const hot = window.claude && window.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => S);
-  const start = d => { load(d); render(); };
+  const start = d => {
+    load(d);
+    const p = prof();
+    /* oude profielen hadden standaard 1800 kcal ingevuld: die houden we */
+    if (S.role !== 'coach' && p.menu && S.ui.step >= 3 && !d) setTimeout(() => toast('Welkom terug. Je weekmenu staat nog klaar. Doel veranderd? Pas het aan bij stap 1.', false), 400);
+    if (!canGo(S.ui.step)) S.ui.step = 1;
+    render();
+  };
   if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
 })();

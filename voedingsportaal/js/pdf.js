@@ -43,6 +43,29 @@
     /* ruimte nodig? anders een vervolgpagina met dezelfde kop */
     function ruimte(nodig, kop) { if (y + nodig > ONDER) nieuwePagina(kop + ' (vervolg)'); }
 
+    /* ---------- weekoverzicht op één A4 (voor op de koelkast) ---------- */
+    if (wat !== 'lijst' && (data.dagen || []).length) {
+      nieuwePagina('Je week in één oogopslag', data.doel || '');
+      const dagen = data.dagen, beschikbaar = ONDER - y;
+      const regelsPer = dagen.map(d => d.maaltijden.map(m => { letter(9.5, false); return regels(m.titel, BREED - 36).slice(0, 2); }));
+      const nodig = regelsPer.map(ms => ms.reduce((a, r) => a + r.length, 0));
+      const totaal = nodig.reduce((a, n) => a + n, 0);
+      const lh = Math.min(5.2, (beschikbaar - dagen.length * 9) / Math.max(1, totaal));
+      dagen.forEach((d, i) => {
+        const h = 7 + nodig[i] * lh + 2;
+        if (i % 2 === 0) { kleur(TH.licht, 'vul'); doc.rect(M, y - 1, BREED, h, 'F'); }
+        letter(11, true); kleur(TH.acc); doc.text(veilig(d.naam), M + 3, y + 5);
+        let yy = y + 5;
+        d.maaltijden.forEach((m, j) => {
+          const type = (m.kop || '').split(' · ')[0];
+          letter(8, true); kleur(GRIJS); doc.text(veilig(type.charAt(0) + type.slice(1).toLowerCase()), M + 30, yy);
+          letter(9.5, false); kleur(INKT);
+          regelsPer[i][j].forEach(r => { doc.text(r, M + 52, yy); yy += lh; });
+        });
+        y += h + 2;
+      });
+    }
+
     /* ---------- weekmenu: één pagina per dag ---------- */
     if (wat !== 'lijst') {
       (data.dagen || []).forEach(dag => {
@@ -50,23 +73,23 @@
         dag.maaltijden.forEach(m => {
           letter(11.5, true);
           const t = regels(m.titel, BREED - 8);
-          letter(9.5, false);
+          letter(10.5, false);
           const items = m.items.map(i => regels('• ' + i, BREED - 12));
-          letter(8.5, false);
+          letter(9.5, false);
           const stappen = (m.stappen || []).map((s, i) => regels(`${i + 1}. ${s}`, BREED - 12));
           const nItems = items.reduce((a, r) => a + r.length, 0), nStap = stappen.reduce((a, r) => a + r.length, 0);
-          const blok = 6 + hoogte(t.length, 11.5) + hoogte(nItems, 9.5) + (nStap ? 4 + hoogte(nStap, 8.5) : 0) + 6;
+          const blok = 6 + hoogte(t.length, 11.5) + hoogte(nItems, 10.5) + (nStap ? 4 + hoogte(nStap, 9.5) : 0) + 6;
           ruimte(blok, dag.naam);
           kleur(TH.licht, 'vul'); doc.roundedRect(M, y, BREED, blok, 2.5, 2.5, 'F');
           let yy = y + 6;
           letter(8.5, true); kleur(TH.acc); doc.text(veilig(m.kop), M + 4, yy); yy += 5;
           letter(11.5, true); kleur(INKT); doc.text(t, M + 4, yy); yy += hoogte(t.length, 11.5);
-          letter(9.5, false);
-          items.forEach(r => { doc.text(r, M + 6, yy); yy += hoogte(r.length, 9.5); });
+          letter(10.5, false);
+          items.forEach(r => { doc.text(r, M + 6, yy); yy += hoogte(r.length, 10.5); });
           if (nStap) {
-            yy += 1.5; letter(8.5, true); kleur(GRIJS); doc.text('Bereiding', M + 6, yy); yy += 3.8;
-            letter(8.5, false);
-            stappen.forEach(r => { doc.text(r, M + 6, yy); yy += hoogte(r.length, 8.5); });
+            yy += 1.5; letter(9, true); kleur(GRIJS); doc.text('Bereiding', M + 6, yy); yy += 4.2;
+            letter(9.5, false);
+            stappen.forEach(r => { doc.text(r, M + 6, yy); yy += hoogte(r.length, 9.5); });
           }
           y += blok + 4;
         });
