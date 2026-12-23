@@ -39,14 +39,33 @@
     const m = +prof.meals || 4; // oude profielen: 3, 4 of 5 eetmomenten
     return { o: true, l: true, d: true, s: Math.max(0, Math.min(3, m - 3)) };
   }
+  /* Meer dan ±900 kcal per eetmoment lukt niet met normale porties (600 g aardappelen op één bord).
+     Dan voegen we tussendoortjes toe (hoogstens 3 in totaal); de app meldt dat. */
+  const MAX_PER_MOMENT = 900;
+  /* wat één eetmoment realistisch kan dragen: hoofdmaaltijd ±1.000 kcal, tussendoortje ±400 kcal */
+  const CAP = { main: 1000, snack: 400 };
+  /* de structuur die echt gebruikt wordt: wat de gebruiker koos, aangevuld als het doel anders niet haalbaar is
+     (eerst tussendoortjes, daarna lunch, dan ontbijt). added zegt wat er is toegevoegd, voor de melding in de app. */
+  function effStruct(prof) {
+    const st = struct(prof), kc = clampKcal(prof.kcal);
+    const e = { o: st.o !== false, l: st.l !== false, d: st.d !== false || (st.o === false && st.l === false), s: Math.max(0, Math.min(3, +st.s || 0)) };
+    const added = { s: 0, l: false, o: false };
+    const cap = () => (e.o + e.l + e.d) * CAP.main + e.s * CAP.snack;
+    const per = () => kc / (e.o + e.l + e.d + e.s);
+    while (e.s < 3 && (per() > MAX_PER_MOMENT || cap() < kc)) { e.s++; added.s++; }
+    if (!e.l && cap() < kc) { e.l = true; added.l = true; }
+    if (!e.o && cap() < kc) { e.o = true; added.o = true; }
+    return { ...e, added };
+  }
+  const extraSnacks = prof => effStruct(prof).added.s;
   function structure(prof) {
-    const st = struct(prof), s = Math.max(0, Math.min(3, +st.s || 0));
+    const e = effStruct(prof), s = e.s;
     const list = [];
-    if (st.o !== false) list.push('Ontbijt');
+    if (e.o) list.push('Ontbijt');
     if (s >= 2) list.push('Tussendoor');
-    if (st.l !== false) list.push('Lunch');
+    if (e.l) list.push('Lunch');
     if (s >= 1) list.push('Tussendoor');
-    if (st.d !== false || list.length === 0) list.push('Diner');
+    if (e.d || list.length === 0) list.push('Diner');
     if (s >= 3) list.push('Tussendoor');
     const sum = list.reduce((a, t) => a + BASE_SHARE[t], 0);
     return list.map(t => [t, BASE_SHARE[t] / sum]);
@@ -82,10 +101,12 @@
       const cut = Math.min(total * (TEMPO[o.tempo] || .2), 1000);
       goal = total - cut;
       if (goal < floor) { goal = floor; note = 'Afgerond naar de veilige ondergrens; overleg een lager doel altijd met je coach.'; }
+      /* verbruik ligt onder de veilige ondergrens: met minder eten val je dan niet veilig af */
+      if (goal >= total) { goal = floor; note = 'Je lichaam verbruikt minder dan de veilige ondergrens van ' + floor + ' kcal. Minder eten raden we dan niet aan: meer bewegen helpt wel. Overleg met je huisarts, diëtist of coach.'; }
     } else if (o.doel === 'aan') goal = total * 1.1;
     const bmi = kg / Math.pow(cm / 100, 2);
     return { bmr: Math.round(bmr), tdee: Math.round(total), kcal: Math.round(goal / 50) * 50, floor, note,
-      bmi: Math.round(bmi * 10) / 10, weekKg: o.doel === 'af' ? Math.round((total - goal) * 7 / 7700 * 100) / 100 : 0 };
+      bmi: Math.round(bmi * 10) / 10, weekKg: o.doel === 'af' ? Math.max(0, Math.round((total - goal) * 7 / 7700 * 100) / 100) : 0 };
   }
 
   /* ---------- huishoudmaat: wat is 1 normale portie van dit product? ----------
@@ -236,7 +257,7 @@
         if (v === t) best = Math.max(best, 100);
         else if (v.startsWith(t)) best = Math.max(best, 70);
         else if (t.length >= 4 && v.includes(t)) best = Math.max(best, 50);
-        else if (t.length >= 4 && v.length >= 4) {
+        else if (t.length >= 5 && v.length >= 4) {  // tikfouten pas vanaf 5 letters: "kaas" mag geen "kais" vinden
           const max = t.length >= 7 ? 2 : 1;
           const d = lev(t, v.slice(0, Math.max(v.length, t.length)), max);
           const dp = v.length > t.length ? lev(t, v.slice(0, t.length), max) : max + 1;
@@ -278,7 +299,8 @@
   const PROT_MAX_PCT = .35;
   function targets(prof) {
     const kc = clampKcal(prof.kcal);
-    const prWant = Math.round((+prof.kg || 80) * (+prof.act || 1.6));
+    /* zonder (streef)gewicht: 25% van de calorieën uit eiwit, in plaats van een aangenomen 80 kg */
+    const prWant = +prof.kg > 0 ? Math.round(+prof.kg * (+prof.act || 1.6)) : Math.round(kc * .25 / 4);
     const pr = Math.min(prWant, Math.round(kc * PROT_MAX_PCT / 4));
     const fat = Math.round(kc * .3 / 9);
     const carb = Math.max(0, Math.round((kc - pr * 4 - fat * 9) / 4));
@@ -357,6 +379,7 @@
   const minG = x => x.u ? x.u : 30;
   /* lekkernijen, bewerkte producten en dranken: nooit meer dan hun maximum (1 donut, 1 punt taart, 1 glas) */
   const hardCap = x => !!x.mx && (x.fl.includes('B') || x.un === 'glas' || x.un === 'glaasje' || (x.c === 'k' && x.r === 's'));
+  const DAIRY_RE = /kwark|yoghurt|skyr|kefir|melk|h[uü]ttenk|cottage|vla|drinkyoghurt/i;
   function maxG(x, mkc) {
     if (hardCap(x)) return x.u ? Math.max(x.u, x.mx) : Math.max(minG(x), x.mx);
     /* fruit vult soms een tussendoortje aan: hoogstens 2 stuks of 2 schaaltjes (gedroogd: 3 handjes) */
@@ -364,8 +387,10 @@
     if (x.u) return Math.max(x.u, x.c === 'k' ? Math.min(x.u * (x.u >= 30 ? 5 : 4), Math.max(x.mx || x.u * 4, mkc * .5 / (x.kc / 100))) : x.mx || x.u * 4);
     let cap = x.kc > 200 ? mkc * .55 / (x.kc / 100) : x.c === 'p' ? Math.max(x.mx || 300, mkc * .6 / (x.kc / 100)) : x.c === 'k' ? Math.min(600, Math.max(400, mkc * .5 / (x.kc / 100))) : 400;
     /* nooit meer dan 2½ normale portie (groente 3): geen 640 g kwark of 400 g maïs op één bord */
-    cap = Math.min(cap, portion(x).g * (x.c === 'g' ? 3 : x.c === 'p' ? 3 : 2.5) * Math.min(1.8, Math.max(1, mkc / 600)));  // grotere maaltijd, iets grotere grens
+    cap = Math.min(cap, portion(x).g * (x.c === 'g' ? 3 : x.c === 'p' ? 3 : 2.5) * Math.min(2.2, Math.max(1, mkc / 600)));  // grotere maaltijd, iets grotere grens
     if (x.mx) cap = Math.min(cap, x.mx * 1.6);
+    /* zuivel als eiwitbron: hoogstens een flinke kom (350 g), ook bij een hoog doel */
+    if (x.c === 'p' && DAIRY_RE.test(x.n)) cap = Math.min(cap, 350);
     return Math.max(minG(x), cap);
   }
   function round(x, g) {
@@ -447,6 +472,22 @@
         free.forEach(m => { m.fs = 1; }); run();
       }
     }
+    trim(day, t, free);
+  }
+  /* Calorieën gaan voor. Komt de dag (vooral bij een laag doel) te hoog uit doordat elke maaltijd
+     minimale porties groente, fruit en vet heeft, dan worden alle vrije porties samen kleiner gemaakt,
+     tot hoogstens de helft van een normale portie (stuks: minstens 1). */
+  function trim(day, t, free) {
+    const floorG = (x, i) => x.u ? x.u : Math.max(15, Math.round(portion(x).g * .5), x.c === 'g' && !i.r ? 60 : 0);
+    for (let pass = 0; pass < 4; pass++) {
+      const tot = totals(day.flatMap(m => m.items)).kc;
+      if (tot <= t.kc * 1.03) return;
+      const items = free.flatMap(m => m.items).filter(i => !i.fix);
+      const room = items.reduce((a, i) => { const x = P[i.id]; return a + Math.max(0, i.g - floorG(x, i)) * x.kc / 100; }, 0);
+      if (room < 5) return;
+      const k = Math.min(1, (tot - t.kc) / room);
+      items.forEach(i => { const x = P[i.id], fl = floorG(x, i); if (i.g > fl) i.g = Math.max(fl, round(x, i.g - (i.g - fl) * k)); });
+    }
   }
 
   /* ---------- maaltijden samenstellen ---------- */
@@ -507,7 +548,9 @@
         add('g', 'd', '', s + 2, two); if (two) add('g', 'd', '', s + 5, true);
         add('v', 'd', '', s + 3); add('x', 'd', '', s + 4); break;
       }
-      case 'snackP': add('p', 's', 'P', s); add('f', 's', '', s + 1); break;
+      case 'snackP': add('p', 's', 'P', s); add('f', 's', '', s + 1);
+        /* groot tussendoortje (hoog doel): een handje noten erbij in plaats van een emmer kwark */
+        if (clampKcal(prof.kcal) * share > 300) add('v', 's', '', s + 3); break;
       case 'snackV': add('f', 's', '', s + 1); add('v', 's', '', s + 3); break;
       case 'snackK': { const hasK = add('k', 's', 'K', s); if (!hasK || hasPref(prof, 'p', 's')) add('p', 's', 'P', s + 1); if (!m.items.length) add('f', 's', '', s + 1); break; }
       case 'rest': break; // gevuld door syncLeftovers
@@ -771,7 +814,7 @@
 
   VP.engine = {
     DAYS, SHARES, ACT, WENSEN, KCAL_MIN, KCAL_MAX, clampKcal, FIBER_GOAL, FIBER_MAX, fiberMax, PAL, TEMPO,
-    struct, structure, mealCount, tdee, search, matchScore, norm, portion, measure, hardCap, amountStep, setAmount, plural,
+    struct, structure, mealCount, extraSnacks, effStruct, MAX_PER_MOMENT, tdee, search, matchScore, norm, portion, measure, hardCap, amountStep, setAmount, plural,
     targets, allowed, score, totals, solve, balance, round,
     buildWeek, syncVast, regenerateMeal, removeItem, replaceEverywhere, mealRole, regenerateDay, swapItem, fixDay, syncLeftovers,
     dayStatus, shopping, recipe, coverage, autopick

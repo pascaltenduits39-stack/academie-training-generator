@@ -45,6 +45,8 @@ button:disabled{opacity:.5;cursor:default}
 button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 button.ghost{background:transparent}
 button.small{min-height:36px;padding:0 12px;font-size:14px}
+/* telefoon: alles minstens 44 px hoog (vingers), ook kleine knoppen en tekstlinks in lijsten */
+@media (pointer:coarse){button.small,.qty button,.iact>button,.switch button{min-height:44px}.pnever{min-height:36px}.shop a,.shop .linkbtn{display:inline-block;padding:10px 0}}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 input,select,textarea{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 textarea{padding:10px 12px;min-height:80px;resize:vertical}
@@ -304,7 +306,7 @@ details.calc[open] summary{margin-bottom:8px}
    </div>
    <p class="hint">Hoe meer je sport, hoe meer eiwit je menu krijgt. Eiwit (in vlees, vis, kwark, eieren en bonen) geeft een vol gevoel en helpt je spieren.</p>
    <label for="kg" class="f">Streefgewicht in kg <small class="hint">(mag leeg)</small></label>
-   <input id="kg" type="text" inputmode="decimal" autocomplete="off" placeholder="bijvoorbeeld 75">
+   <input id="kg" type="text" inputmode="decimal" autocomplete="off" placeholder="bijvoorbeeld 75" aria-describedby="kgmsg"><p class="hint" id="kgmsg" role="status"></p>
    <p class="hint" id="kgmsg">Hiermee rekenen we je eiwit nauwkeuriger uit.</p>
    <h3 style="margin-top:18px">Jouw dagdoelen</h3>
    <div class="macros" id="macros"></div>
