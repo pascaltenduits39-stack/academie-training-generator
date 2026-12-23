@@ -663,6 +663,14 @@
   const clip = t => { try { return navigator.clipboard.writeText(t); } catch (e) { return Promise.reject(e); } };
 
   /* ================= invoer ================= */
+  /* na een klik wordt vaak een lijst opnieuw getekend: zet de focus terug op dezelfde knop (toetsenbord en schermlezer) */
+  const FOCUS_KEYS = ['act', 'v', 'id', 'm', 'i', 'd'];
+  function refocus(b) {
+    if (!b || document.body.contains(b) || document.activeElement && document.activeElement !== document.body) return;
+    const sel = '[data-act]' + FOCUS_KEYS.filter(k => b.dataset[k] !== undefined).map(k => `[data-${k}="${CSS.escape(b.dataset[k])}"]`).join('');
+    const n = document.querySelector(sel); if (n && !n.disabled && n.offsetParent) n.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && e.detail === 0 || b && b.matches(':focus-visible')) setTimeout(() => refocus(b), 0); }, true);
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const p = prof(), a = b.dataset.act, v = b.dataset.v, id = b.dataset.id;
