@@ -17,6 +17,8 @@
     const W = 210, H = 297, M = 16, BREED = W - 2 * M, ONDER = H - 18;
     let y = 0, pagina = 0;
 
+    /* thema: 'academie' = zwart met goud (huisstijl Academie Overgewicht), anders groen */
+    const TH = data.thema === 'academie' ? { kop: [12, 12, 12], titel: [212, 175, 90], sub: [214, 208, 196], acc: [150, 116, 44], licht: [247, 244, 238] } : { kop: GROEN, titel: [255, 255, 255], sub: [234, 246, 238], acc: GROEN, licht: LICHT };
     const kleur = (c, soort) => soort === 'vul' ? doc.setFillColor(...c) : soort === 'lijn' ? doc.setDrawColor(...c) : doc.setTextColor(...c);
     const letter = (grootte, dik) => { doc.setFont('helvetica', dik ? 'bold' : 'normal'); doc.setFontSize(grootte); };
     const regels = (tekst, breedte) => doc.splitTextToSize(veilig(tekst), breedte);
@@ -31,10 +33,11 @@
       if (pagina) voet();
       if (pagina) doc.addPage();
       pagina++;
-      kleur(GROEN, 'vul'); doc.rect(0, 0, W, 30, 'F');
-      kleur([234, 246, 238]); letter(9, false); doc.text(veilig(data.merk || ''), M, 10);
-      letter(18, true); kleur([255, 255, 255]); doc.text(veilig(kop), M, 20);
-      if (sub) { letter(9.5, false); kleur([234, 246, 238]); doc.text(veilig(sub), M, 26); }
+      kleur(TH.kop, 'vul'); doc.rect(0, 0, W, 30, 'F');
+      if (data.thema === 'academie') { kleur(TH.titel, 'vul'); doc.rect(0, 30, W, 0.8, 'F'); }
+      kleur(TH.sub); letter(9, false); doc.text(veilig(data.merk || ''), M, 10);
+      letter(18, true); kleur(TH.titel); doc.text(veilig(kop), M, 20);
+      if (sub) { letter(9.5, false); kleur(TH.sub); doc.text(veilig(sub), M, 26); }
       y = 40;
     }
     /* ruimte nodig? anders een vervolgpagina met dezelfde kop */
@@ -54,9 +57,9 @@
           const nItems = items.reduce((a, r) => a + r.length, 0), nStap = stappen.reduce((a, r) => a + r.length, 0);
           const blok = 6 + hoogte(t.length, 11.5) + hoogte(nItems, 9.5) + (nStap ? 4 + hoogte(nStap, 8.5) : 0) + 6;
           ruimte(blok, dag.naam);
-          kleur(LICHT, 'vul'); doc.roundedRect(M, y, BREED, blok, 2.5, 2.5, 'F');
+          kleur(TH.licht, 'vul'); doc.roundedRect(M, y, BREED, blok, 2.5, 2.5, 'F');
           let yy = y + 6;
-          letter(8.5, true); kleur(GROEN); doc.text(veilig(m.kop), M + 4, yy); yy += 5;
+          letter(8.5, true); kleur(TH.acc); doc.text(veilig(m.kop), M + 4, yy); yy += 5;
           letter(11.5, true); kleur(INKT); doc.text(t, M + 4, yy); yy += hoogte(t.length, 11.5);
           letter(9.5, false);
           items.forEach(r => { doc.text(r, M + 6, yy); yy += hoogte(r.length, 9.5); });
@@ -84,7 +87,7 @@
     (data.lijst || []).forEach(g => {
       letter(10, true);
       plek(12);
-      kleur(GROEN); doc.text(veilig(g.afdeling), X[kol], yk[kol] + 4);
+      kleur(TH.acc); doc.text(veilig(g.afdeling), X[kol], yk[kol] + 4);
       kleur(LIJN, 'lijn'); doc.setLineWidth(0.3); doc.line(X[kol], yk[kol] + 5.5, X[kol] + KOL, yk[kol] + 5.5);
       yk[kol] += 9;
       g.items.forEach(it => {

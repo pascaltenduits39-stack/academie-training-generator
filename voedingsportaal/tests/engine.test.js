@@ -1,5 +1,6 @@
 /* Draai met: node tests/engine.test.js */
 require('../js/products.js');
+require('../js/nevo.js');
 const VP = require('../js/engine.js');
 const E = VP.engine, P = VP.P;
 let fail = 0, n = 0;
@@ -7,18 +8,20 @@ const ok = (c, msg) => { n++; if (!c) { fail++; console.log('FOUT:', msg); } };
 
 let rnd = 7; const r = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
 const pick = a => a[Math.floor(r() * a.length)];
-const stats = { days: 0, kcOk: 0, pOk: 0, fib: 0, fatOk: 0, fibHigh: 0 };
+const stats = { days: 0, kcOk: 0, pOk: 0, fib: 0, fatOk: 0, fibHigh: 0, vast: 0, vastDays: 0, vastKc: 0 };
 const N = +process.argv[2] || 1500;
 
 for (let t = 0; t < N; t++) {
   const wensen = {}; E.WENSEN.forEach(([k]) => wensen[k] = r() < .2);
   const prof = { kcal: 1300 + Math.round(r() * 1700 / 50) * 50, kg: 55 + Math.round(r() * 45), act: pick(['1.2', '1.4', '1.6', '2.1']),
-    struct: { o: r() > .1, l: r() > .1, d: r() > .05, s: Math.floor(r() * 4) }, wensen, fav: [], nooit: [], aanbevolen: [], variatie: pick(['laag', 'normaal', 'hoog']), restjes: r() < .4, mee: Math.floor(r() * 3) };
+    struct: { o: r() > .1, l: r() > .1, d: r() > .05, s: Math.floor(r() * 4) }, wensen, fav: [], nooit: [], aanbevolen: [], variatie: pick(['laag', 'normaal', 'hoog', 'vast']), restjes: r() < .4, mee: Math.floor(r() * 3) };
   if (r() < .3) prof.nooit = [pick(VP.products).id, pick(VP.products).id];
   prof.fav = E.autopick(prof);
   if (r() < .5) prof.fav = prof.fav.filter(() => r() < .6);
   /* een deel van de klanten kiest ook 'gewone' producten: patat, frikandel, pizza, hagelslag, chips */
-  if (r() < .3) prof.fav.push(...['friet', 'frik', 'pizza', 'hagel', 'chips', 'doner', 'wbrood', 'mayo'].filter(id => E.allowed(P[id], prof) && r() < .5));
+  /* 'Geen favorieten, maak direct een weekmenu' */
+  if (r() < .1) prof.fav = [];
+  if (r() < .3 && prof.fav.length) prof.fav.push(...['friet', 'frik', 'pizza', 'hagel', 'chips', 'doner', 'wbrood', 'mayo'].filter(id => E.allowed(P[id], prof) && r() < .5));
   const tg = E.targets(prof);
   if (tg.proteinPct > 40) continue; // onrealistisch profiel, UI waarschuwt hiervoor
   const menu = E.buildWeek(prof, t);
@@ -37,6 +40,10 @@ for (let t = 0; t < N; t++) {
     stats.days++; if (!s.kcOff) stats.kcOk++; if (!s.pLow) stats.pOk++; stats.fib += s.x.f;
     if (Math.abs(s.x.v - tg.fat) <= tg.fat * .2) stats.fatOk++; if (s.fibHigh) stats.fibHigh++;
   });
+  // variatie 'vast': elke dag dezelfde maaltijden (zelfde producten en porties), behalve diner en restjeslunch
+  const same = (a, b) => JSON.stringify(a.items.map(i => [i.id, i.g])) === JSON.stringify(b.items.map(i => [i.id, i.g]));
+  const vastOk = mn => mn.every((day, d) => day.every((m, i) => m.type === 'Diner' || m.style === 'rest' || mn[0][i].style === 'rest' || m.locked || mn[0][i].locked || same(m, mn[0][i])));
+  if (prof.variatie === 'vast') { stats.vast++; ok(vastOk(menu), 'vast: zelfde maaltijden behalve diner'); }
   // boodschappen: totaal grammen = som van het menu (+ mee-eters bij diner)
   const sum = menu.flat().reduce((a, m) => a + m.items.reduce((b, i) => b + i.g * (m.type === 'Diner' ? 1 + prof.mee : 1), 0), 0);
   const shop = E.shopping(menu, prof);
@@ -52,9 +59,47 @@ for (let t = 0; t < N; t++) {
   const m0 = again[3][again[3].length - 1], it0 = m0.items[0];
   const alt = VP.products.find(x => x.c === P[it0.id].c && x.id !== it0.id && E.allowed(x, prof));
   if (alt) { E.swapItem(again, 3, again[3].length - 1, 0, alt.id, 'k', prof); E.fixDay(again, 3, prof); ok(again[3][again[3].length - 1].items[0].id === alt.id, 'swap blijft na herstel'); }
+  // vast: een swap in een niet-diner geldt voor de hele week (behalve vastgezette maaltijden)
+  if (prof.variatie === 'vast') {
+    const mi = again[1].findIndex(m => m.type !== 'Diner' && m.style !== 'rest');
+    if (mi >= 0) {
+      const y = VP.products.find(x => x.c === P[again[1][mi].items[0].id].c && x.id !== again[1][mi].items[0].id && E.allowed(x, prof));
+      if (y) { E.swapItem(again, 1, mi, 0, y.id, 'k', prof); ok(again.every(day => day[mi].locked || day[mi].style === 'rest' || day[mi].items[0].id === y.id), 'vast: swap geldt voor elke dag'); }
+      ok(vastOk(again), 'vast na swap');
+      const after = again.map(day => E.dayStatus(day, prof));
+      after.forEach(s => { stats.vastDays++; if (!s.kcOff) stats.vastKc++; });
+    }
+  }
 }
 const pct = x => Math.round(x / stats.days * 100) + '%';
 console.log(`${n} controles, ${fail} fout`);
 console.log(`dagen binnen 5% van caloriedoel: ${pct(stats.kcOk)} · eiwit ≥ 90% van doel: ${pct(stats.pOk)} · gemiddeld ${Math.round(stats.fib / stats.days)} g vezels per dag`);
 console.log(`vet binnen 20% van doel: ${pct(stats.fatOk)} · dagen boven vezelgrens: ${pct(stats.fibHigh)}`);
+console.log(`variatie 'vast': ${stats.vast} weken · na een swap ${Math.round(stats.vastKc / (stats.vastDays || 1) * 100)}% van de dagen binnen 5% van het caloriedoel`);
+
+/* ---------- NEVO: alleen in het menu als favoriet, en menu's met NEVO-favorieten blijven kloppen ---------- */
+{
+  const nv = VP.products.filter(x => x.nv && x.r);
+  let nvOk = 0, nvDays = 0, nvUsed = 0, leak = 0;
+  for (let t = 0; t < 400; t++) {
+    const prof = { kcal: 1400 + (t % 20) * 75, kg: 60 + (t % 9) * 5, act: ['1.2', '1.4', '1.6', '2.1'][t % 4], struct: { o: true, l: true, d: true, s: t % 3 },
+      wensen: t % 5 === 0 ? { veg: true } : t % 7 === 0 ? { lf: true, gf: true } : {}, nooit: [], aanbevolen: [], variatie: ['normaal', 'laag', 'hoog', 'vast'][t % 4], restjes: t % 6 === 0, mee: 0 };
+    if (E.targets(prof).proteinPct > 40) continue;
+    const picks = []; for (let i = 0; i < 6; i++) picks.push(nv[(t * 37 + i * 101) % nv.length].id);
+    prof.fav = [...E.autopick(prof).slice(0, 8), ...picks].filter(id => E.allowed(P[id], prof));
+    const menu = E.buildWeek(prof, t);
+    menu.flat().forEach(m => m.items.forEach(i => {
+      ok(E.allowed(P[i.id], prof), 'NEVO: product past bij voedingswensen');
+      if (P[i.id].nv) { nvUsed++; if (!prof.fav.includes(i.id)) leak++; }
+      ok(i.g > 0 && isFinite(i.g), 'NEVO: portie > 0');
+    }));
+    menu.forEach(day => { const s = E.dayStatus(day, prof); nvDays++; if (!s.kcOff) nvOk++; });
+    /* zonder favorieten mag er geen NEVO-product in het menu komen */
+    const bare = E.buildWeek({ ...prof, fav: [] }, t);
+    bare.flat().forEach(m => m.items.forEach(i => { if (P[i.id].nv) leak++; }));
+  }
+  ok(leak === 0, 'NEVO alleen als favoriet');
+  console.log(`${n} controles na NEVO-test, ${fail} fout`);
+  console.log(`NEVO-favorieten: ${nvUsed} keer gebruikt, ${leak} ongewenst · dagen binnen 5% kcal: ${Math.round(nvOk / nvDays * 100)}%`);
+}
 process.exit(fail ? 1 : 0);

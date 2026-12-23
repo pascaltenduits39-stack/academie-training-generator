@@ -3,6 +3,7 @@
  */
 (function () {
   const VP = window.VP, E = VP.engine, P = VP.P, ALL = VP.products;
+  const MAXHITS = 60;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => Math.round(n).toLocaleString('nl-NL');
@@ -88,7 +89,7 @@
   /* ---------- merk ---------- */
   function applyBrand() {
     const k = /^#[0-9a-f]{6}$/i.test(S.brand.kleur) ? S.brand.kleur : '#ef5b3f';
-    document.documentElement.style.setProperty('--acc', k);
+    if (!ACAD) document.documentElement.style.setProperty('--acc', k);
     $('brandname').textContent = S.brand.naam || MERK;
   }
 
@@ -99,14 +100,17 @@
     $('profsel').innerHTML = S.order.filter(id => S.profiles[id]).map(id => `<option value="${esc(id)}" ${id === S.active ? 'selected' : ''}>${esc(S.profiles[id].naam)}</option>`).join('');
     $('profsel').hidden = $('proflabel').hidden = coach;
     $('steps').hidden = coach;
-    $('title').textContent = coach ? 'Coachomgeving' : ACAD ? 'Jouw weekmenu' : 'Weekmenu naar winkelmand';
+    if (ACAD && !coach) $('title').innerHTML = 'Jouw <span class="gold">weekmenu</span>';
+    else $('title').textContent = coach ? 'Coachomgeving' : 'Weekmenu naar winkelmand';
     $('lead').textContent = ACAD ? 'Van je caloriedoel naar een weekmenu en een boodschappenlijst, afgestemd op jouw doel en op wat jij lekker vindt. Beide download je als PDF.'
       : coach ? 'Zet per klant het doel, de eetmomenten en de producten klaar. Je klant maakt daarna zelf in 2 minuten een weekmenu en bestelt de boodschappen.'
       : (prof().viaCoach ? `Je plan van ${S.brand.naam}. Van je doel naar een weekmenu en een gevulde boodschappenmand, in ongeveer 2 minuten.` : 'Van je caloriedoel naar een weekmenu en een gevulde boodschappenmand, in ongeveer 2 minuten.');
   }
 
   /* ================= KLANT ================= */
-  function canGo(s) { return s <= 2 || (prof().fav.length + prof().aanbevolen.length) >= 3; }
+  /* favorieten zijn optioneel: zonder favorieten kiest de engine de beste basisproducten */
+  function canGo(s) { return true; }
+  const nFav = p => p.fav.length + p.aanbevolen.length;
   function go(s) {
     if (!canGo(s)) s = 2;
     const p = prof();
@@ -124,7 +128,9 @@
     const st = E.struct(p);
     $('mo').checked = st.o !== false; $('ml').checked = st.l !== false; $('md').checked = st.d !== false;
     $(['s0', 's1r', 's2r', 's3r'][+st.s || 0]).checked = true;
-    $('wensen').innerHTML = E.WENSEN.map(([k, n]) => `<label><input type="checkbox" id="w-${k}" ${p.wensen[k] ? 'checked' : ''} ${L.wensen ? 'disabled' : ''}> ${n}</label>`).join('');
+    const geen = !E.WENSEN.some(([k]) => p.wensen[k]);
+    $('wensen').innerHTML = `<label class="geen"><input type="checkbox" id="w-geen" ${geen ? 'checked' : ''} ${L.wensen ? 'disabled' : ''}> Geen voedingswensen of allergieën</label>` +
+      E.WENSEN.map(([k, n]) => `<label><input type="checkbox" id="w-${k}" ${p.wensen[k] ? 'checked' : ''} ${L.wensen ? 'disabled' : ''}> ${n}</label>`).join('');
     ['kcal', 'kg', 'a12', 'a14', 'a16', 'a21'].forEach(i => $(i).disabled = !!L.doel);
     ['mo', 'ml', 'md', 's0', 's1r', 's2r', 's3r'].forEach(i => $(i).disabled = !!L.meals);
     if (!p.kmode) p.kmode = ACAD || p.viaCoach || p.calc.sex ? 'weet' : 'calc';
@@ -203,18 +209,22 @@
     const on = p.fav.includes(x.id), never = p.nooit.includes(x.id), coach = p.aanbevolen.includes(x.id);
     const tags = [!x.fl.includes('B') ? '<span class="tag t1">Onbewerkt</span>' : '<span class="tag">Bewerkt</span>',
       x.p / x.kc * 100 >= 10 ? '<span class="tag t2">Veel eiwit</span>' : '', x.f >= 6 ? '<span class="tag t1">Veel vezels</span>' : '',
-      topSet.has(x.id) ? '<span class="tag t2">Topkeuze</span>' : '', coach ? '<span class="tag">Coach</span>' : ''].join('');
+      topSet.has(x.id) ? '<span class="tag t2">Topkeuze</span>' : '', coach ? '<span class="tag">Coach</span>' : '',
+      !x.r ? '<span class="tag">Alleen opzoeken, niet in menu</span>' : ''].join('');
+    if (!x.r) return `<div class="prod info"><div class="pmain"><b><span class="dot" style="background:${CATCOL[x.c]}"></span>${esc(x.n)}</b><small>${x.kc} kcal · ${x.p} g eiwit · ${x.k} g koolh. · ${x.v} g vet per 100 g</small>${tags}</div></div>`;
     return `<div class="prod${on ? ' on' : ''}${never ? ' never' : ''}"><button class="pmain" data-act="fav" data-id="${x.id}" aria-pressed="${on}"><span class="tick"></span><b><span class="dot" style="background:${CATCOL[x.c]}"></span>${esc(x.n)}</b><small>${x.kc} kcal · ${x.p} g eiwit · ${x.f} g vezels per 100 g</small>${tags}</button><button class="pnever" data-act="never" data-id="${x.id}" aria-pressed="${never}" aria-label="${esc(x.n)} nooit in mijn menu">Nooit</button></div>`;
   }
   function renderProds() {
     const p = prof(), q = S.ui.q.trim();
     let list = ALL.filter(x => !(p.wensen && E.WENSEN.some(([k, , f]) => p.wensen[k] && x.fl.includes(f))));
-    if (q) list = E.search(q, list);
+    let more = 0;
+    if (q) { list = E.search(q, list); more = Math.max(0, list.length - MAXHITS); list = list.slice(0, MAXHITS); }
     else if (S.ui.cat === 'coach') list = list.filter(x => p.aanbevolen.includes(x.id));
-    else list = list.filter(x => x.c === S.ui.cat).sort((a, b) => E.score(b) - E.score(a));
+    else list = list.filter(x => x.c === S.ui.cat && (!x.nv || p.fav.includes(x.id) || p.nooit.includes(x.id))).sort((a, b) => E.score(b) - E.score(a));
     const top = new Set(q || S.ui.cat === 'coach' ? [] : list.filter(x => !p.nooit.includes(x.id)).slice(0, 4).map(x => x.id));
-    $('prods').innerHTML = list.length ? list.map(x => prodCard(x, p, top)).join('')
-      : `<p class="hint">Niets gevonden${q ? ` voor "${esc(q)}"` : ''}. Probeer een ander woord, of <button class="linkbtn" data-act="openadd">voeg het product zelf toe</button>. Past het niet bij je voedingswensen, dan verbergen we het.</p>`;
+    $('dbhint').textContent = `Zoek in ${fmt(ALL.length)} producten: onze basislijst plus het Nederlands Voedingsstoffenbestand (NEVO), zoals patat, kroket of donut.`;
+    $('prods').innerHTML = (list.length ? list.map(x => prodCard(x, p, top)).join('') + (more ? `<p class="hint">Nog ${more} resultaten. Maak je zoekwoord specifieker, bijvoorbeeld "kwark mager".</p>` : '')
+      : `<p class="hint">Niets gevonden${q ? ` voor "${esc(q)}"` : ''}. Probeer een ander woord, of <button class="linkbtn" data-act="openadd">voeg het product zelf toe</button>. Past het niet bij je voedingswensen, dan verbergen we het.</p>`);
     const miss = E.coverage(p);
     $('cover').innerHTML = (p.fav.length || p.aanbevolen.length) && miss.length ? `<p class="hint">Nog niet gekozen: ${miss.join(', ')}. Dat vullen we aan met de beste suggesties.</p>` : '';
     renderCats(); renderBar();
@@ -224,8 +234,8 @@
     $('bar').hidden = !show; if (!show) return;
     const p = prof(), n = p.fav.length;
     const base = p.aanbevolen.length ? ` + ${p.aanbevolen.length} van je coach` : '';
-    $('bartext').textContent = canGo(3) ? `${n} favorieten${base}` : `Kies minimaal 3 producten (${n} gekozen)`;
-    $('barbtn').disabled = !canGo(3);
+    $('bartext').textContent = n || p.aanbevolen.length ? `${n} favorieten${base}` : 'Nog geen favorieten: we kiezen de basis voor je';
+    $('barbtn').textContent = n || p.aanbevolen.length ? 'Maak mijn weekmenu' : 'Maak direct een weekmenu';
     document.querySelectorAll('#steps button').forEach(b => b.disabled = !canGo(+b.dataset.v));
   }
 
@@ -250,6 +260,7 @@
   function renderMenu() {
     const p = prof(), t = E.targets(p), d = S.ui.day;
     $('variatie').value = p.variatie; $('mee').value = p.mee; $('restjes').checked = !!p.restjes;
+    $('directnote').innerHTML = nFav(p) < 3 ? `<div class="note" style="margin-bottom:14px"><b>${nFav(p) ? 'Gemaakt met je favorieten, aangevuld met onze basis' : 'Gemaakt met onze basisproducten'}</b><p>Dit menu past bij je doel en je voedingswensen. Kies je favoriete producten voor een menu met meer van wat jij lekker vindt.</p><button class="ghost" data-act="back2">Kies mijn favorieten</button></div>` : '';
     $('undo').disabled = !p.undo;
     $('vdag').setAttribute('aria-pressed', S.ui.view === 'dag'); $('vweek').setAttribute('aria-pressed', S.ui.view === 'week');
     $('dayview').hidden = S.ui.view !== 'dag'; $('weekview').hidden = S.ui.view !== 'week';
@@ -294,7 +305,7 @@
     const p = prof(), it = p.menu[S.ui.day][SW.mi].items[SW.ii], x = P[it.id], q = $('sq').value.trim(), mode = $('smk').checked ? 'k' : 'g';
     const kc = x.kc * it.g / 100;
     const base = ALL.filter(y => E.allowed(y, p) && y.id !== x.id);
-    const list = q ? E.search(q, base) : base.filter(y => y.c === x.c)
+    const list = q ? E.search(q, base.filter(y => y.r)).slice(0, MAXHITS) : base.filter(y => y.c === x.c && (!y.nv || p.fav.includes(y.id)))
       .sort((a, b) => ((p.fav.includes(b.id) || p.aanbevolen.includes(b.id)) - (p.fav.includes(a.id) || p.aanbevolen.includes(a.id))) || E.score(b) - E.score(a));
     $('alts').innerHTML = (q ? '' : '<p class="hint" style="margin:0">Zelfde soort product. Zoek om iets heel anders te kiezen.</p>') + (list.map(y => {
       const g = E.round(y, mode === 'k' ? kc / y.kc * 100 : it.g);
@@ -345,7 +356,8 @@
       lijstSub: `${L.length} producten voor 7 dagen${p.mee > 0 ? `, inclusief het diner voor ${p.mee} mee-eter${p.mee > 1 ? 's' : ''}` : ''}`,
       lijst: VP.AISLES.filter(a => by[a]).map(a => ({ afdeling: a, items: by[a].map(r => ({ tekst: `${r.packs}× ${r.x.n}`,
         sub: `verpakking ${r.x.pk >= 1000 ? (r.x.pk / 1000).toLocaleString('nl-NL') + ' kg' : r.x.pk + ' g'} · nodig ${fmt(r.g)} g` })) })),
-      voet: `${S.brand.naam || MERK} · gemaakt op ${datum} · gemiddelde voedingswaarden, geen medisch advies`
+      thema: ACAD ? 'academie' : '',
+      voet: `${S.brand.naam || MERK} · gemaakt op ${datum} · gemiddelde waarden, geen medisch advies · bron o.a. NEVO 2025 (RIVM)`
     };
   }
   function pdf(wat, b) {
@@ -512,6 +524,8 @@
       case 'role': S.role = v; if (v === 'coach' && S.active !== 'me') S.coachSel = S.active; render(); break;
       case 'go': go(+v); break;
       case 'tomenu': p.menu = null; go(3); break;
+      case 'direct': p.menu = null; p.direct = true; go(3); break;
+      case 'back2': go(2); break;
       case 'cat': S.ui.cat = v; S.ui.q = ''; $('q').value = ''; renderProds(); break;
       case 'fav': p.fav = p.fav.includes(id) ? p.fav.filter(x => x !== id) : [...p.fav, id]; p.nooit = p.nooit.filter(x => x !== id); p.menu = null; renderProds(); save(); break;
       case 'never': p.nooit = p.nooit.includes(id) ? p.nooit.filter(x => x !== id) : [...p.nooit, id]; p.fav = p.fav.filter(x => x !== id); p.menu = null; renderProds(); save(); break;
@@ -577,7 +591,12 @@
   document.querySelectorAll('#calcbox input[type=radio]').forEach(el => el.addEventListener('change', readCalc));
   /* eigen product */
   $('np-c').innerHTML = VP.CATS.map(([c, n]) => `<option value="${c}">${n}</option>`).join('');
-  $('wensen').addEventListener('change', readGoal);
+  $('wensen').addEventListener('change', e => {
+    const others = E.WENSEN.map(([k]) => $('w-' + k));
+    if (e.target.id === 'w-geen') { if (e.target.checked) others.forEach(el => { el.checked = false; }); else if (!others.some(el => el.checked)) e.target.checked = true; }
+    else $('w-geen').checked = !others.some(el => el.checked);
+    readGoal();
+  });
   $('profsel').addEventListener('change', e => { S.active = e.target.value; S.ui.day = 0; S.ui.cat = prof().aanbevolen.length ? 'coach' : 'p'; if (!canGo(S.ui.step)) S.ui.step = 1; render(); });
   $('q').addEventListener('input', e => { S.ui.q = e.target.value; renderProds(); });
   /* menu-instellingen */

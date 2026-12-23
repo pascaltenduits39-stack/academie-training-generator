@@ -8,8 +8,11 @@
 <script>/* editie: ?editie=academie (zonder winkelmand) of de losse versie met winkelmand */
 (function(){var q=new URLSearchParams(location.search).get('editie');var d=document.documentElement;d.dataset.editie=q==='academie'||d.dataset.editie==='academie'?'academie':'winkelmand';})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&display=swap">
 <style>
+@font-face{font-family:'Bebas Neue';src:url(fonts/bebas-neue.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Playfair Display';font-style:italic;src:url(fonts/playfair-italic.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Inter;font-weight:400 700;src:url(fonts/inter.woff2) format('woff2');font-display:swap}
 [data-editie=academie] .only-wm{display:none!important}html:not([data-editie=academie]) .only-ac{display:none!important}
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e1713);--ink:light-dark(#14201a,#e9f0ec);--mute:light-dark(#5b6b62,#9db0a5);
@@ -78,6 +81,11 @@ label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
 .prod{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 .prod.on{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
 .prod.never{opacity:.55}
+.prod.info .pmain{cursor:default}
+.chips label.geen{font-weight:600}
+.note.direct{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.note.direct p{flex:1 1 280px;margin:0}
+.note.direct b{flex:1 0 100%}
 .prod.never b{text-decoration:line-through}
 .pmain{display:block;width:100%;text-align:left;height:auto;padding:12px 14px 12px 44px;border:0;background:none;font-weight:400;line-height:1.35}
 .pmain b{display:block;font-weight:600}
@@ -180,6 +188,34 @@ footer{color:var(--mute);font-size:13px}
 .calcout .big small{display:block;color:var(--mute);font-size:12px}
 .calcout .big strong{font-size:20px}
 details.calc[open] summary{margin-bottom:8px}
+
+/* ===== Academie Overgewicht: zwart en goud, zoals de cursuskaarten in Skool ===== */
+:root[data-editie=academie]{color-scheme:dark;
+--bg:#0b0b0b;--ink:#f1ede4;--mute:#a59f93;--deep:#0b0b0b;--deepink:#f1ede4;--card:#171614;--line:#2e2b25;
+--acc:#c9a24b;--accink:#141210;--gold:#d4af5a;--gold2:#9c7a33;--ok:#86c89e;--warn:#e9a861}
+[data-editie=academie] body{background:var(--bg)}
+[data-editie=academie] h1,[data-editie=academie] h2{font-family:'Bebas Neue',Oswald,'Arial Narrow',Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:.95}
+[data-editie=academie] h1{font-size:clamp(46px,8vw,84px);color:#e9e5dc}
+[data-editie=academie] h2{font-size:clamp(32px,4.6vw,46px)}
+[data-editie=academie] h3{font-family:'Bebas Neue',Oswald,sans-serif;font-weight:400;font-size:24px;letter-spacing:.02em;text-transform:uppercase}
+[data-editie=academie] .gold{background:linear-gradient(180deg,#e6c77d,#b8903f 70%,#9c7a33);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-editie=academie] .eyebrow{font-family:'Bebas Neue',sans-serif;color:var(--gold);letter-spacing:.18em;font-size:15px;margin:0 0 6px}
+[data-editie=academie] header.top{background:radial-gradient(120% 140% at 0% 0%,rgba(201,162,75,.20),transparent 55%),radial-gradient(circle at 92% 30%,transparent 0 120px,rgba(255,255,255,.05) 121px 122px,transparent 123px 190px,rgba(255,255,255,.04) 191px 192px,transparent 193px),#0b0b0b;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,var(--gold) 20%,var(--gold2) 80%,transparent) 1}
+[data-editie=academie] header.top p.lead{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:clamp(17px,2vw,21px);color:#d9d2c3;opacity:1}
+[data-editie=academie] .brand{font-family:'Bebas Neue',sans-serif;letter-spacing:.14em;font-size:17px;font-weight:400;color:var(--gold)}
+[data-editie=academie] .brand i{background:linear-gradient(135deg,#e6c77d,#9c7a33);border-radius:50%}
+[data-editie=academie] nav.steps button{background:transparent;border-color:#3a352c;color:#d8d2c4}
+[data-editie=academie] nav.steps button[aria-current=step]{background:linear-gradient(180deg,#d9b866,#a8843a);border-color:#c9a24b;color:#141210}
+[data-editie=academie] button.pri{background:linear-gradient(180deg,#d9b866,#a8843a);border-color:#b8923f;color:#141210}
+[data-editie=academie] button,[data-editie=academie] input,[data-editie=academie] select{border-color:var(--line)}
+[data-editie=academie] .panel{background:var(--card);border:1px solid var(--line)}
+[data-editie=academie] .band:nth-of-type(even){background:transparent}
+[data-editie=academie] .note{border-left-color:var(--gold);background:#141310}
+[data-editie=academie] .days button[aria-selected=true]{background:transparent;color:var(--gold);border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+[data-editie=academie] .tabs button[aria-selected=true]{background:linear-gradient(180deg,#d9b866,#a8843a);color:#141210;border-color:#b8923f}
+[data-editie=academie] .seg b{font-family:Inter,system-ui,sans-serif;font-weight:700}
+[data-editie=academie] .macros strong{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:30px;letter-spacing:.02em;color:var(--gold)}
+[data-editie=academie] footer.band{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -196,6 +232,7 @@ details.calc[open] summary{margin-bottom:8px}
     </div>
    </div>
   </div>
+  <p class="eyebrow only-ac">Supermarkt &amp; weekmenu's</p>
   <h1 id="title">Weekmenu naar winkelmand</h1>
   <p class="lead" id="lead">Van je caloriedoel naar een weekmenu en een gevulde boodschappenmand, in ongeveer 2 minuten.</p>
   <nav class="steps" id="steps" aria-label="Stappen">
@@ -274,9 +311,9 @@ details.calc[open] summary{margin-bottom:8px}
     <label><input type="radio" name="act" id="a16" value="1.6"><b>Sport regelmatig</b>1,6 g per kg</label>
     <label><input type="radio" name="act" id="a21" value="2.1"><b>Krachtsport</b>2,0–2,2 g per kg</label>
    </div>
-   <label class="f">Voedingswensen</label>
+   <label class="f">Voedingswensen en allergieën</label>
    <div class="row chips" id="wensen"></div>
-   <p class="hint">Producten die niet passen worden helemaal verborgen.</p>
+   <p class="hint">Producten die niet passen worden helemaal verborgen. Bij een allergie: controleer altijd ook het etiket.</p>
    <p class="lockhint" id="lock-wensen" hidden>Ingesteld door je coach</p>
   </div>
  </div>
@@ -301,6 +338,8 @@ details.calc[open] summary{margin-bottom:8px}
   <input id="q" type="search" placeholder="Zoek, bijvoorbeeld kwark, zalm of havermout" style="flex:1 1 260px" autocomplete="off" aria-label="Zoek product">
   <button data-act="autopick" class="ghost">Kies een basis voor mij</button>
  </div>
+ <p class="hint" id="dbhint" style="margin-top:8px"></p>
+ <div class="note direct" style="margin-top:12px"><b>Geen zin om te kiezen?</b><p>Sla deze stap over. We maken direct een weekmenu met de beste basisproducten die passen bij je doel en je voedingswensen.</p><button class="ghost" data-act="direct">Geen favorieten, maak direct een weekmenu</button></div>
  <div class="tabs" role="tablist" id="cats" style="margin-top:14px"></div>
  <div id="cover"></div>
  <div class="prods" id="prods"></div>
@@ -320,10 +359,11 @@ details.calc[open] summary{margin-bottom:8px}
   </div>
   <div class="row f"><button data-act="addprod">Toevoegen</button><span class="hint" id="np-msg" aria-live="polite"></span></div>
  </details>
- <p class="demo" style="margin-top:14px">Voedingswaarden zijn afgeronde gemiddelden per 100 g. Merkproducten met exacte waarden en prijzen volgen in een latere versie.</p>
+ <p class="demo" style="margin-top:14px">Voedingswaarden zijn gemiddelden per 100 g, uit onze basislijst en het Nederlands Voedingsstoffenbestand (NEVO, RIVM). Producten uit NEVO komen alleen in je menu als je ze zelf kiest.</p>
 </div></section>
 
 <section id="s3" class="band" hidden><div class="wrap">
+ <div id="directnote"></div>
  <div class="row between">
   <h2>Je weekmenu</h2>
   <div class="row">
@@ -333,8 +373,8 @@ details.calc[open] summary{margin-bottom:8px}
   </div>
  </div>
  <div class="row panel" style="margin-top:14px;gap:16px">
-  <div style="flex:1 1 170px"><label for="variatie">Variatie</label>
-   <select id="variatie"><option value="laag">Weinig, makkelijk voorkoken</option><option value="normaal">Normaal</option><option value="hoog">Veel afwisseling</option></select></div>
+  <div style="flex:2 1 300px"><label for="variatie">Variatie</label>
+   <select id="variatie"><option value="laag">Weinig, makkelijk voorkoken</option><option value="normaal">Normaal</option><option value="hoog">Veel afwisseling</option><option value="vast">Elke dag hetzelfde, behalve het avondeten</option></select></div>
   <div style="flex:1 1 170px"><label for="mee">Mee-eters bij het diner</label>
    <input id="mee" type="number" min="0" max="6" inputmode="numeric"></div>
   <div class="chips" style="flex:1 1 220px"><label><input type="checkbox" id="restjes"> Diner van gisteren als lunch</label></div>
@@ -402,7 +442,7 @@ details.calc[open] summary{margin-bottom:8px}
  <span id="bartext"></span><button class="pri" data-act="tomenu" id="barbtn">Maak mijn weekmenu</button>
 </div></div>
 
-<footer class="band"><div class="wrap">Prototype. Gemiddelde voedingswaarden, geen medisch advies. Alle gegevens blijven in deze browser.</div></footer>
+<footer class="band"><div class="wrap">Prototype. Gemiddelde voedingswaarden, geen medisch advies. Alle gegevens blijven in deze browser.<br><small>Voedingswaarden mede op basis van: Nederlands Voedingsstoffenbestand, NEVO-online versie 2025/9.0, RIVM. Licentie: CC BY 4.0.</small></div></footer>
 
 <dialog id="swap"><div class="dlg">
  <div class="row between"><h3 id="swaptitle">Swap</h3><button class="ghost small" data-act="close">Sluiten</button></div>
@@ -423,6 +463,7 @@ details.calc[open] summary{margin-bottom:8px}
 </div></dialog>
 
 <script src="js/products.js"></script>
+<script src="js/nevo.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/app.js"></script>
 </body>

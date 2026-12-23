@@ -5,7 +5,7 @@
  *
  * Profiel (klant):
  *  { kcal, kg (streefgewicht), act, struct:{o,l,d:bool, s:0–3}, wensen:{veg,lf,gf,nf,nopork,nofish}, fav:[], nooit:[],
- *    aanbevolen:[] (van de coach), variatie:'laag'|'normaal'|'hoog', restjes:bool, mee:number }
+ *    aanbevolen:[] (van de coach), variatie:'laag'|'normaal'|'hoog'|'vast' (vast = elke dag hetzelfde, behalve het diner), restjes:bool, mee:number }
  *
  * Menu: 7 dagen × maaltijden. Maaltijd:
  *  { type, style:'bowl'|'brood'|'warm'|'diner'|'snack'|'rest', share, locked, items:[{id,g,r}] }
@@ -127,8 +127,9 @@
     return total / terms.length;
   }
   function search(q, list) {
-    return (list || ALL).map(x => [x, matchScore(x, q)]).filter(([, s]) => s > 0)
-      .sort((a, b) => b[1] - a[1] || score(b[0]) - score(a[0])).map(([x]) => x);
+    /* bij een gelijke match gaat de samengestelde basislijst voor op NEVO */
+    return (list || ALL).map(x => { const s = matchScore(x, q); return [x, s > 0 ? s - (x.nv ? 4 : 0) : 0]; }).filter(([, s]) => s > 0)
+      .sort((a, b) => b[1] - a[1] || (a[0].nv || 0) - (b[0].nv || 0) || score(b[0]) - score(a[0])).map(([x]) => x);
   }
 
   /* ---------- doelen en filters ---------- */
@@ -151,7 +152,8 @@
     return base - (x.fl.includes('B') ? 4 : 0);
   }
   const preferred = (x, prof) => (prof.fav || []).includes(x.id) || (prof.aanbevolen || []).includes(x.id);
-  const pool = (prof, c, role) => ALL.filter(x => x.c === c && x.r.includes(role) && allowed(x, prof));
+  /* NEVO-producten (nv) alleen als de gebruiker ze zelf kiest; de basis komt uit de samengestelde lijst */
+  const pool = (prof, c, role) => ALL.filter(x => x.c === c && x.r.includes(role) && allowed(x, prof) && (!x.nv || preferred(x, prof)));
 
   function choose(prof, c, role, seed, used) {
     const all = pool(prof, c, role);
@@ -220,7 +222,8 @@
   /* verdeel wat een maaltijd niet haalt over de andere (niet vastgezette) maaltijden van die dag */
   function balance(day, prof) {
     const t = targets(prof);
-    const free = day.filter(m => !m.locked);
+    /* m.copy: bij variatie 'vast' een kopie van de vaste maaltijd; die porties blijven gelijk, de rest vult aan */
+    const free = day.filter(m => !m.locked && !m.copy);
     if (!free.length) return;
     const freeShare = free.reduce((a, m) => a + m.share, 0);
     const run = () => {
@@ -325,6 +328,27 @@
     });
   }
 
+  /* variatie 'vast': alle maaltijden behalve het diner (en een restjeslunch) zijn elke dag gelijk aan die van de voorbeelddag */
+  const vast = prof => prof.variatie === 'vast';
+  const keepsOwn = m => m.type === 'Diner' || m.style === 'rest';
+  const copyMeal = m => ({ ...m, items: m.items.map(it => ({ ...it })), locked: false, copy: true, from: undefined });
+  function syncVast(menu, src, prof) {
+    if (!vast(prof)) { menu.flat().forEach(m => { delete m.copy; }); return; }
+    const base = menu[src];
+    /* de gedeelde maaltijden liggen vanaf nu vast, ook op de voorbeelddag: alleen diner en restjeslunch vullen per dag aan */
+    base.forEach(m => { if (!m.locked && !keepsOwn(m)) m.copy = true; else delete m.copy; });
+    menu.forEach((day, d) => {
+      if (d === src) return;
+      day.forEach((m, i) => {
+        const b = base[i];
+        if (!b || m.locked || keepsOwn(m) || keepsOwn(b) || b.type !== m.type) { delete m.copy; return; }
+        day[i] = copyMeal(b);
+      });
+      balance(day, prof);
+    });
+    syncLeftovers(menu, prof);
+  }
+
   function buildWeek(prof, salt = 0, prev = null) {
     const sh = structure(prof);
     const menu = DAYS.map((_, d) => {
@@ -334,10 +358,10 @@
         if (old && old.locked && old.type === type) { old.items.forEach(it => P[it.id].c === 'p' && used.add(it.id)); return old; }
         return buildMeal(prof, type, share, d, i, salt, used);
       });
-      balance(day, prof);
+      if (!vast(prof) || d === 0) balance(day, prof);
       return day;
     });
-    syncLeftovers(menu, prof);
+    if (vast(prof)) syncVast(menu, 0, prof); else { menu.flat().forEach(m => { delete m.copy; }); syncLeftovers(menu, prof); }
     return menu;
   }
 
@@ -348,7 +372,7 @@
     if (m.style === 'rest') m = buildMeal({ ...prof, restjes: false }, old.type, old.share, d, mi, salt, used);
     day[mi] = m;
     balance(day, prof);
-    syncLeftovers(menu, prof);
+    if (vast(prof) && !keepsOwn(m)) syncVast(menu, d, prof); else syncLeftovers(menu, prof);
   }
 
   function regenerateDay(menu, d, prof, salt) {
@@ -362,7 +386,7 @@
     it.id = newId;
     if ((it.r === 'P' && y.c !== 'p') || (it.r === 'K' && y.c !== 'k')) it.r = '';
     if (menu[d][mi].style === 'rest') menu[d][mi].style = 'warm';
-    syncLeftovers(menu, prof);
+    if (vast(prof) && !keepsOwn(menu[d][mi])) { delete menu[d][mi].copy; syncVast(menu, d, prof); } else syncLeftovers(menu, prof);
   }
 
   /* porties van één dag opnieuw op het doel zetten (na swappen) */
@@ -372,8 +396,9 @@
       if (!m.items.some(x => x.r === 'P')) { const c = m.items.find(x => !x.r && P[x.id].c === 'p'); if (c) c.r = 'P'; }
       if (!m.items.some(x => x.r === 'K')) { const c = m.items.find(x => !x.r && P[x.id].c === 'k'); if (c) c.r = 'K'; }
     });
+    menu[d].forEach(m => { delete m.copy; });
     balance(menu[d], prof);
-    syncLeftovers(menu, prof);
+    if (vast(prof)) syncVast(menu, d, prof); else syncLeftovers(menu, prof);
   }
 
   function dayStatus(day, prof) {
@@ -472,7 +497,7 @@
     return miss;
   }
   function autopick(prof) {
-    const top = (c, n) => ALL.filter(x => x.c === c && allowed(x, prof) && !x.fl.includes('B')).sort((a, b) => score(b) - score(a)).slice(0, n).map(x => x.id);
+    const top = (c, n) => ALL.filter(x => x.c === c && !x.nv && allowed(x, prof) && !x.fl.includes('B')).sort((a, b) => score(b) - score(a)).slice(0, n).map(x => x.id);
     const w = prof.wensen || {};
     const basics = [w.lf ? 'lvk' : 'kwark', w.gf ? 'gfhav' : 'hav', w.gf ? 'gfbr' : 'vbrood', 'ei', 'rijst', 'aard', 'olie', 'tom', 'brocc', 'ban'];
     const add = [...top('p', 6), ...top('k', 3), ...top('v', 3), ...top('g', 5), ...top('f', 3), ...basics];
@@ -483,7 +508,7 @@
     DAYS, SHARES, ACT, WENSEN, FIBER_GOAL, FIBER_MAX, fiberMax, PAL, TEMPO,
     struct, structure, mealCount, tdee, search, matchScore, norm,
     targets, allowed, score, totals, solve, balance, round,
-    buildWeek, regenerateMeal, regenerateDay, swapItem, fixDay, syncLeftovers,
+    buildWeek, syncVast, regenerateMeal, regenerateDay, swapItem, fixDay, syncLeftovers,
     dayStatus, shopping, recipe, coverage, autopick
   };
   if (typeof module !== 'undefined') module.exports = VP;
