@@ -7,7 +7,10 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => Math.round(n).toLocaleString('nl-NL');
   const CATCOL = { p: 'var(--p)', k: 'var(--k)', v: 'var(--v)', g: 'var(--g)', f: 'var(--f)', x: 'var(--x)', t: 'var(--t)' };
-  const KEY = 'vp2';
+  /* Academie-editie: zonder winkelmand en coachmodus, met PDF-downloads. Eigen opslag, zodat beide versies elkaar niet raken. */
+  const ACAD = document.documentElement.dataset.editie === 'academie';
+  const MERK = ACAD ? 'Academie Overgewicht' : 'Mijn coachpraktijk';
+  const KEY = ACAD ? 'vp2-academie' : 'vp2';
   const PL = { ei: ['ei', 'eieren'], snee: ['snee', 'sneetjes'], wrap: ['wrap', 'wraps'], pita: ['pita', "pita's"], cracker: ['cracker', 'crackers'], 'knäcke': ['knäcke', 'knäckes'], wafel: ['wafel', 'wafels'], stuk: ['stuk', 'stuks'] };
 
   /* ---------- sjablonen voor coaches ---------- */
@@ -44,7 +47,9 @@
     applyTemplate(b, 'kracht');
     const c = newProfile({ id: 'c-yasmin', naam: 'Yasmin (voorbeeld)', kcal: 1700, kg: 65, viaCoach: true, wensen: { nopork: true }, mee: 2, locks: { doel: true, meals: true, wensen: true } });
     applyTemplate(c, 'prep'); c.act = '1.6';
-    return { v: 2, role: 'klant', custom: [], brand: { naam: 'Mijn coachpraktijk', kleur: '#ef5b3f' },
+    if (ACAD) return { v: 2, role: 'klant', custom: [], brand: { naam: MERK, kleur: '#ef5b3f' }, profiles: { me }, order: ['me'], active: 'me', coachSel: null,
+      ui: { step: 1, cat: 'p', q: '', day: 0, view: 'dag', cq: '' } };
+    return { v: 2, role: 'klant', custom: [], brand: { naam: MERK, kleur: '#ef5b3f' },
       profiles: { me, [a.id]: a, [b.id]: b, [c.id]: c }, order: ['me', a.id, b.id, c.id], active: 'me', coachSel: a.id,
       ui: { step: 1, cat: 'p', q: '', day: 0, view: 'dag', cq: '' } };
   }
@@ -60,6 +65,7 @@
     if (!src) try { src = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
     if (src && src.v === 2 && src.profiles && src.profiles.me) {
       S = Object.assign(freshState(), src);
+      if (ACAD) { S.role = 'klant'; S.active = 'me'; S.brand = { naam: MERK, kleur: '#ef5b3f' }; }
       (S.custom || []).forEach(o => VP.addProduct(o));
       Object.values(S.profiles).forEach(p => {
         if (!p.struct) p.struct = E.struct(p); /* oude profielen hadden 3, 4 of 5 eetmomenten */
@@ -83,7 +89,7 @@
   function applyBrand() {
     const k = /^#[0-9a-f]{6}$/i.test(S.brand.kleur) ? S.brand.kleur : '#ef5b3f';
     document.documentElement.style.setProperty('--acc', k);
-    $('brandname').textContent = S.brand.naam || 'Mijn coachpraktijk';
+    $('brandname').textContent = S.brand.naam || MERK;
   }
 
   /* ---------- header ---------- */
@@ -93,8 +99,9 @@
     $('profsel').innerHTML = S.order.filter(id => S.profiles[id]).map(id => `<option value="${esc(id)}" ${id === S.active ? 'selected' : ''}>${esc(S.profiles[id].naam)}</option>`).join('');
     $('profsel').hidden = $('proflabel').hidden = coach;
     $('steps').hidden = coach;
-    $('title').textContent = coach ? 'Coachomgeving' : 'Weekmenu naar winkelmand';
-    $('lead').textContent = coach ? 'Zet per klant het doel, de eetmomenten en de producten klaar. Je klant maakt daarna zelf in 2 minuten een weekmenu en bestelt de boodschappen.'
+    $('title').textContent = coach ? 'Coachomgeving' : ACAD ? 'Jouw weekmenu' : 'Weekmenu naar winkelmand';
+    $('lead').textContent = ACAD ? 'Van je caloriedoel naar een weekmenu en een boodschappenlijst, afgestemd op jouw doel en op wat jij lekker vindt. Beide download je als PDF.'
+      : coach ? 'Zet per klant het doel, de eetmomenten en de producten klaar. Je klant maakt daarna zelf in 2 minuten een weekmenu en bestelt de boodschappen.'
       : (prof().viaCoach ? `Je plan van ${S.brand.naam}. Van je doel naar een weekmenu en een gevulde boodschappenmand, in ongeveer 2 minuten.` : 'Van je caloriedoel naar een weekmenu en een gevulde boodschappenmand, in ongeveer 2 minuten.');
   }
 
@@ -120,8 +127,11 @@
     $('wensen').innerHTML = E.WENSEN.map(([k, n]) => `<label><input type="checkbox" id="w-${k}" ${p.wensen[k] ? 'checked' : ''} ${L.wensen ? 'disabled' : ''}> ${n}</label>`).join('');
     ['kcal', 'kg', 'a12', 'a14', 'a16', 'a21'].forEach(i => $(i).disabled = !!L.doel);
     ['mo', 'ml', 'md', 's0', 's1r', 's2r', 's3r'].forEach(i => $(i).disabled = !!L.meals);
-    $('calcbox').hidden = !!L.doel;
-    if (!p.viaCoach && !p.calc.sex && !S.ui.calcSeen) { $('calcbox').open = true; S.ui.calcSeen = true; }
+    if (!p.kmode) p.kmode = ACAD || p.viaCoach || p.calc.sex ? 'weet' : 'calc';
+    $(p.kmode === 'calc' ? 'km-calc' : 'km-weet').checked = true;
+    $('kcalkeuze').hidden = !!L.doel;
+    showCalc();
+    if (ACAD) $('mealhint').textContent = 'Twijfel je wat bij je past? Stel je vraag in de community.';
     bindCalc();
     $('lock-doel').hidden = !L.doel; $('lock-meals').hidden = !L.meals; $('lock-wensen').hidden = !L.wensen;
     $('coachnote').innerHTML = p.viaCoach ? `<div class="note"><b>Van je coach (${esc(S.brand.naam)})</b>${p.notitie ? `<p>${esc(p.notitie)}</p>` : '<p>Je coach heeft je plan klaargezet. Kies hierna je favorieten.</p>'}</div>` : '';
@@ -137,6 +147,12 @@
     E.WENSEN.forEach(([k]) => { const el = $('w-' + k); if (el) p.wensen[k] = el.checked; });
     p.fav = p.fav.filter(id => E.allowed(P[id], p));
     p.menu = null; renderMacros(); save();
+  }
+  /* keuze bovenaan stap 1: doel al bekend, of eerst berekenen */
+  function showCalc() {
+    const p = prof(), L = p.viaCoach ? p.locks : {};
+    $('calcbox').hidden = !!L.doel || p.kmode !== 'calc';
+    if (p.kmode === 'calc') $('calcbox').open = true;
   }
   /* TDEE-calculator: vult het caloriedoel, dat daarna het menu en de boodschappenlijst stuurt */
   function bindCalc() {
@@ -298,17 +314,54 @@
     const p = prof(), L = E.shopping(p.menu, p), by = {};
     L.forEach(r => (by[r.x.a] = by[r.x.a] || []).push(r));
     const n = L.filter(r => !p.have[r.id]).length;
-    $('bsum').textContent = `${n} producten gaan mee in de mand${L.length - n ? `, ${L.length - n} heb je al in huis` : ''}.` +
-      (p.mee > 0 ? ` Inclusief het diner voor ${p.mee} mee-eter${p.mee > 1 ? 's' : ''}.` : '') + ' Afronden en een bezorgmoment kiezen doe je in de Picnic-app.';
+    $('bsum').textContent = `${n} producten ${ACAD ? 'op je lijst' : 'gaan mee in de mand'}${L.length - n ? `, ${L.length - n} heb je al in huis` : ''}.` +
+      (p.mee > 0 ? ` Inclusief het diner voor ${p.mee} mee-eter${p.mee > 1 ? 's' : ''}.` : '') + (ACAD ? '' : ' Afronden en een bezorgmoment kiezen doe je in de Picnic-app.');
     $('shop').innerHTML = VP.AISLES.filter(a => by[a]).map(a => `<div class="panel"><h3>${esc(a)}</h3>${by[a].map(r => {
       const h = !!p.have[r.id], pk = r.x.pk >= 1000 ? (r.x.pk / 1000).toLocaleString('nl-NL') + ' kg' : r.x.pk + ' g';
       const s = encodeURIComponent(r.x.n.replace(/\s*\(.*\)/, ''));
-      return `<div class="li${h ? ' have' : ''}"><input type="checkbox" id="h-${r.id}" data-act="have" data-id="${r.id}" ${h ? 'checked' : ''}><label for="h-${r.id}" style="margin:0;font-weight:400"><b style="font-weight:600">${r.packs}× ${esc(r.x.n)}</b><small>verpakking ${pk} · nodig ${fmt(r.g)} g</small></label><span><a href="https://www.ah.nl/zoeken?query=${s}">AH</a> · <a href="https://www.jumbo.com/zoeken/?searchTerms=${s}">Jumbo</a></span></div>`;
+      return `<div class="li${h ? ' have' : ''}"><input type="checkbox" id="h-${r.id}" data-act="have" data-id="${r.id}" ${h ? 'checked' : ''}><label for="h-${r.id}" style="margin:0;font-weight:400"><b style="font-weight:600">${r.packs}× ${esc(r.x.n)}</b><small>verpakking ${pk} · nodig ${fmt(r.g)} g</small></label>${ACAD ? '<span></span>' : `<span><a href="https://www.ah.nl/zoeken?query=${s}">AH</a> · <a href="https://www.jumbo.com/zoeken/?searchTerms=${s}">Jumbo</a></span>`}</div>`;
     }).join('')}</div>`).join('');
   }
   function listText() {
     const p = prof();
     return `Boodschappen weekmenu (${S.brand.naam})\n` + E.shopping(p.menu, p).filter(r => !p.have[r.id]).map(r => `${r.packs}x ${r.x.n}`).join('\n');
+  }
+  /* PDF: weekmenu (met boodschappenlijst achteraan) of alleen de lijst. jsPDF laden we pas bij de eerste klik. */
+  const laad = src => new Promise((ok, nee) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = nee; document.head.appendChild(el); });
+  let pdfKlaar = null;
+  function pdfData(p) {
+    const t = E.targets(p), L = E.shopping(p.menu, p).filter(r => !p.have[r.id]), by = {};
+    L.forEach(r => (by[r.x.a] = by[r.x.a] || []).push(r));
+    const datum = new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+    return {
+      merk: S.brand.naam || MERK,
+      doel: `Doel ${fmt(t.kc)} kcal en ${t.pr} g eiwit per dag`,
+      dagen: p.menu.map((day, d) => {
+        const s = E.dayStatus(day, p);
+        return { naam: E.DAYS[d], sub: `Deze dag: ${fmt(s.x.kc)} kcal · ${fmt(s.x.p)} g eiwit · ${fmt(s.x.f)} g vezels`,
+          maaltijden: day.map(m => { const mt = E.totals(m.items), rc = E.recipe(m, p.menu);
+            return { kop: `${m.type.toUpperCase()} · ${fmt(mt.kc)} kcal · ${fmt(mt.p)} g eiwit`, titel: rc.title, items: m.items.map(it => `${P[it.id].n}: ${amount(it)}`), stappen: rc.steps }; }) };
+      }),
+      lijstSub: `${L.length} producten voor 7 dagen${p.mee > 0 ? `, inclusief het diner voor ${p.mee} mee-eter${p.mee > 1 ? 's' : ''}` : ''}`,
+      lijst: VP.AISLES.filter(a => by[a]).map(a => ({ afdeling: a, items: by[a].map(r => ({ tekst: `${r.packs}× ${r.x.n}`,
+        sub: `verpakking ${r.x.pk >= 1000 ? (r.x.pk / 1000).toLocaleString('nl-NL') + ' kg' : r.x.pk + ' g'} · nodig ${fmt(r.g)} g` })) })),
+      voet: `${S.brand.naam || MERK} · gemaakt op ${datum} · gemiddelde voedingswaarden, geen medisch advies`
+    };
+  }
+  function pdf(wat, b) {
+    const p = prof(); if (!p.menu) return;
+    const oud = b.textContent; b.disabled = true; b.textContent = 'PDF maken...';
+    pdfKlaar = pdfKlaar || laad('js/vendor/jspdf.umd.min.js').then(() => laad('js/pdf.js'));
+    const naam = wat === 'lijst' ? 'boodschappenlijst.pdf' : 'weekmenu.pdf';
+    /* binnen claude.ai mag een pagina zelf niets downloaden: daar loopt het via de downloads-capability */
+    const dl = window.claude && window.claude.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+    pdfKlaar.then(() => dl).then(d => {
+      const doc = VP.pdf.maak(window.jspdf.jsPDF, pdfData(p), wat);
+      if (!d) { doc.save(naam); return; }
+      return d.save({ filename: naam, data: doc.output('blob') });
+    }).then(() => { b.textContent = 'Gedownload'; })
+      .catch(e => { if (!e || !e.code) pdfKlaar = null; b.textContent = e && e.code === 'declined' ? 'Niet opgeslagen' : 'Downloaden lukt niet, probeer opnieuw'; })
+      .finally(() => setTimeout(() => { b.disabled = false; b.textContent = oud; }, 2200));
   }
   function picnic() {
     const p = prof(), n = E.shopping(p.menu, p).filter(r => !p.have[r.id]).length;
@@ -463,7 +516,7 @@
       case 'fav': p.fav = p.fav.includes(id) ? p.fav.filter(x => x !== id) : [...p.fav, id]; p.nooit = p.nooit.filter(x => x !== id); p.menu = null; renderProds(); save(); break;
       case 'never': p.nooit = p.nooit.includes(id) ? p.nooit.filter(x => x !== id) : [...p.nooit, id]; p.fav = p.fav.filter(x => x !== id); p.menu = null; renderProds(); save(); break;
       case 'autopick': p.fav = E.autopick(p); p.menu = null; renderProds(); save(); break;
-      case 'opencalc': $('calcbox').open = true; $('calcbox').scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
+      case 'opencalc': p.kmode = 'calc'; $('km-calc').checked = true; showCalc(); save(); $('calcbox').open = true; $('calcbox').scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
       case 'usecalc': { const r = E.tdee(p.calc); if (!r) break; p.kcal = r.kcal; $('kcal').value = r.kcal; p.menu = null; renderMacros(); save();
         $('kcal').closest('.panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('kcal').focus({ preventScroll: true }); break; }
       case 'usegoalkg': p.kg = +b.dataset.v; $('kg').value = p.kg; p.menu = null; renderMacros(); renderCalc(); save(); break;
@@ -496,6 +549,7 @@
       case 'undo': if (p.undo) { p.menu = JSON.parse(p.undo); p.undo = null; renderMenu(); save(); } break;
       case 'have': p.have[id] = b.checked; save(); renderShop(); break;
       case 'picnic': picnic(); break;
+      case 'pdf': pdf(v, b); break;
       case 'copy': clip(listText()).then(() => { b.textContent = 'Gekopieerd'; }, () => { b.textContent = 'Kopiëren lukt hier niet'; }).finally(() => setTimeout(() => b.textContent = 'Kopieer lijst', 2000)); break;
       case 'close': b.closest('dialog').close(); break;
       /* coach */
@@ -515,6 +569,7 @@
 
   /* velden stap 1 */
   ['kcal', 'kg'].forEach(i => $(i).addEventListener('input', readGoal));
+  $('kcalkeuze').addEventListener('change', e => { const p = prof(); p.kmode = e.target.value; showCalc(); save(); if (p.kmode === 'weet') $('kcal').focus(); });
   document.querySelectorAll('#s1 input[name=act], #s1 input[name=snacks], #mainmeals input').forEach(el => el.addEventListener('change', readGoal));
   /* TDEE-calculator */
   ['c-age', 'c-cm', 'c-kg'].forEach(i => $(i).addEventListener('input', readCalc));

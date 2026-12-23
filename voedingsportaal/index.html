@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Weekmenu naar winkelmand</title>
 <meta name="claude:search" content="Demo van een voedingsportaal voor coaches en hun klanten. De klant vult caloriedoel en beweegniveau in, kiest favoriete producten en krijgt een weekmenu met recepten dat te swappen, vast te zetten en opnieuw te maken is, plus een boodschappenlijst per afdeling voor een online supermarktmandje. De coach beheert klanten, sjablonen en aanbevolen producten onder een eigen naam en kleur. Lijkt op een maaltijdplanner met boodschappenlijst.">
+<script>/* editie: ?editie=academie (zonder winkelmand) of de losse versie met winkelmand */
+(function(){var q=new URLSearchParams(location.search).get('editie');var d=document.documentElement;d.dataset.editie=q==='academie'||d.dataset.editie==='academie'?'academie':'winkelmand';})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap">
 <style>
+[data-editie=academie] .only-wm{display:none!important}html:not([data-editie=academie]) .only-ac{display:none!important}
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e1713);--ink:light-dark(#14201a,#e9f0ec);--mute:light-dark(#5b6b62,#9db0a5);
 --deep:#134e3a;--deepink:#eaf6ee;--card:light-dark(#f3f7f4,#16241d);--line:light-dark(#dbe5de,#263a30);
@@ -184,7 +187,7 @@ details.calc[open] summary{margin-bottom:8px}
  <div class="wrap">
   <div class="topbar">
    <span class="brand"><i></i><span id="brandname">Mijn coachpraktijk</span></span>
-   <div class="row">
+   <div class="row only-wm">
     <label for="profsel" class="demo" style="color:inherit;opacity:.8;margin:0" id="proflabel">Demo, bekijk als</label>
     <select id="profsel"></select>
     <div class="switch" role="group" aria-label="Omgeving">
@@ -210,8 +213,12 @@ details.calc[open] summary{margin-bottom:8px}
  <h2>Wat is je doel deze week?</h2>
  <p class="hint">Je kunt dit elke keer aanpassen als je doel verandert.</p>
  <div id="coachnote"></div>
+ <div class="seg" id="kcalkeuze" role="radiogroup" aria-label="Je caloriedoel" style="margin-top:16px">
+  <label><input type="radio" name="kmode" id="km-weet" value="weet"><b>Ik weet mijn calorieën al</b><span class="only-ac">Je hebt je doel in de Academie berekend? Vul het in en bouw direct je plan.</span><span class="only-wm">Vul je doel in en bouw direct je plan.</span></label>
+  <label><input type="radio" name="kmode" id="km-calc" value="calc"><b>Bereken mijn calorieën</b>Met de TDEE-calculator, in ongeveer 1 minuut.</label>
+ </div>
  <details class="panel calc" style="margin-top:16px" id="calcbox">
-  <summary>Weet je je caloriedoel niet? Bereken het hier (TDEE-calculator)</summary>
+  <summary>TDEE-calculator: bereken je caloriedoel</summary>
   <p class="hint">We berekenen eerst wat je lichaam in rust verbruikt (Mifflin-St Jeor) en vermenigvuldigen dat met je dagelijkse activiteit. Dat is je TDEE: wat je op een gemiddelde dag verbrandt. Voor afvallen eet je daar iets onder.</p>
   <div class="grid2">
    <div>
@@ -278,7 +285,7 @@ details.calc[open] summary{margin-bottom:8px}
   <div class="macros" id="macros"></div>
   <p class="hint" id="macronote"></p>
  </div>
- <details class="panel" style="margin-top:20px" id="codebox">
+ <details class="panel only-wm" style="margin-top:20px" id="codebox">
   <summary>Heb je een code van je coach?</summary>
   <p class="hint">Plak hier de koppelcode. Je krijgt dan het plan dat je coach voor je heeft klaargezet.</p>
   <div class="row"><input id="code" style="flex:1 1 240px" autocomplete="off" aria-label="Koppelcode"><button data-act="import">Koppelen</button></div>
@@ -320,6 +327,7 @@ details.calc[open] summary{margin-bottom:8px}
  <div class="row between">
   <h2>Je weekmenu</h2>
   <div class="row">
+   <button data-act="pdf" data-v="alles">Download weekmenu (PDF)</button>
    <button class="ghost" data-act="undo" id="undo" disabled>Ongedaan maken</button>
    <button data-act="regen-week">Nieuw weekmenu</button>
   </div>
@@ -342,7 +350,7 @@ details.calc[open] summary{margin-bottom:8px}
   <div class="row" style="margin-top:14px"><button class="ghost" data-act="regen-day">Deze dag opnieuw maken</button></div>
  </div>
  <div id="weekview" class="week" hidden style="margin-top:14px"></div>
- <div class="row" style="margin-top:20px"><button class="pri" data-act="go" data-v="4">Verder: boodschappen</button></div>
+ <div class="row" style="margin-top:20px"><button class="pri" data-act="go" data-v="4">Verder: boodschappenlijst</button></div>
 </div></section>
 
 <section id="s4" class="band" hidden><div class="wrap">
@@ -350,14 +358,16 @@ details.calc[open] summary{margin-bottom:8px}
   <div>
    <h2>Je boodschappen voor 7 dagen</h2>
    <p id="bsum"></p>
-   <p class="demo" style="color:inherit;opacity:.75">Demo: het mandje vullen is nog gesimuleerd. In de beta koppelen we je eigen Picnic-account.</p>
+   <p class="demo only-wm" style="color:inherit;opacity:.75">Demo: het mandje vullen is nog gesimuleerd. In de beta koppelen we je eigen Picnic-account.</p>
   </div>
   <div class="row">
-   <button class="pri" data-act="picnic">Zet alles in mijn Picnic-mandje</button>
+   <button class="pri only-wm" data-act="picnic">Zet alles in mijn Picnic-mandje</button>
+   <button class="pri only-ac" data-act="pdf" data-v="lijst">Download boodschappenlijst (PDF)</button>
+   <button class="only-ac" data-act="pdf" data-v="alles" style="color:inherit;background:transparent;border-color:rgba(255,255,255,.35)">Download weekmenu (PDF)</button>
    <button class="ghost" data-act="copy" id="copy" style="color:inherit;border-color:rgba(255,255,255,.35)">Kopieer lijst</button>
   </div>
  </div>
- <p class="hint">Gesorteerd op de looproute door de winkel. Vink aan wat je al in huis hebt, dat gaat niet mee in de mand.</p>
+ <p class="hint"><span class="only-wm">Gesorteerd op de looproute door de winkel. Vink aan wat je al in huis hebt, dat gaat niet mee in de mand.</span><span class="only-ac">Gesorteerd op de looproute door de winkel. Vink aan wat je al in huis hebt, dan valt het van je lijst en uit de PDF.</span></p>
  <div class="shop" id="shop"></div>
 </div></section>
 
