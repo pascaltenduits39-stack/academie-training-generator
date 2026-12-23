@@ -100,8 +100,7 @@
     $('profsel').innerHTML = S.order.filter(id => S.profiles[id]).map(id => `<option value="${esc(id)}" ${id === S.active ? 'selected' : ''}>${esc(S.profiles[id].naam)}</option>`).join('');
     $('profsel').hidden = $('proflabel').hidden = coach;
     $('steps').hidden = coach;
-    if (ACAD && !coach) $('title').innerHTML = 'Jouw <span class="gold">weekmenu</span>';
-    else $('title').textContent = coach ? 'Coachomgeving' : 'Weekmenu naar winkelmand';
+    $('title').textContent = coach ? 'Coachomgeving' : ACAD ? 'Jouw weekmenu' : 'Weekmenu naar winkelmand';
     $('lead').textContent = ACAD ? 'Van je caloriedoel naar een weekmenu en een boodschappenlijst, afgestemd op jouw doel en op wat jij lekker vindt. Beide download je als PDF.'
       : coach ? 'Zet per klant het doel, de eetmomenten en de producten klaar. Je klant maakt daarna zelf in 2 minuten een weekmenu en bestelt de boodschappen.'
       : (prof().viaCoach ? `Je plan van ${S.brand.naam}. Van je doel naar een weekmenu en een gevulde boodschappenmand, in ongeveer 2 minuten.` : 'Van je caloriedoel naar een weekmenu en een gevulde boodschappenmand, in ongeveer 2 minuten.');
@@ -356,7 +355,6 @@
       lijstSub: `${L.length} producten voor 7 dagen${p.mee > 0 ? `, inclusief het diner voor ${p.mee} mee-eter${p.mee > 1 ? 's' : ''}` : ''}`,
       lijst: VP.AISLES.filter(a => by[a]).map(a => ({ afdeling: a, items: by[a].map(r => ({ tekst: `${r.packs}× ${r.x.n}`,
         sub: `verpakking ${r.x.pk >= 1000 ? (r.x.pk / 1000).toLocaleString('nl-NL') + ' kg' : r.x.pk + ' g'} · nodig ${fmt(r.g)} g` })) })),
-      thema: ACAD ? 'academie' : '',
       voet: `${S.brand.naam || MERK} · gemaakt op ${datum} · gemiddelde waarden, geen medisch advies · bron o.a. NEVO 2025 (RIVM)`
     };
   }

@@ -8,11 +8,8 @@
 <script>/* editie: ?editie=academie (zonder winkelmand) of de losse versie met winkelmand */
 (function(){var q=new URLSearchParams(location.search).get('editie');var d=document.documentElement;d.dataset.editie=q==='academie'||d.dataset.editie==='academie'?'academie':'winkelmand';})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-@font-face{font-family:'Bebas Neue';src:url(fonts/bebas-neue.woff2) format('woff2');font-display:swap}
-@font-face{font-family:'Playfair Display';font-style:italic;src:url(fonts/playfair-italic.woff2) format('woff2');font-display:swap}
-@font-face{font-family:Inter;font-weight:400 700;src:url(fonts/inter.woff2) format('woff2');font-display:swap}
 [data-editie=academie] .only-wm{display:none!important}html:not([data-editie=academie]) .only-ac{display:none!important}
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e1713);--ink:light-dark(#14201a,#e9f0ec);--mute:light-dark(#5b6b62,#9db0a5);
@@ -189,33 +186,6 @@ footer{color:var(--mute);font-size:13px}
 .calcout .big strong{font-size:20px}
 details.calc[open] summary{margin-bottom:8px}
 
-/* ===== Academie Overgewicht: zwart en goud, zoals de cursuskaarten in Skool ===== */
-:root[data-editie=academie]{color-scheme:dark;
---bg:#0b0b0b;--ink:#f1ede4;--mute:#a59f93;--deep:#0b0b0b;--deepink:#f1ede4;--card:#171614;--line:#2e2b25;
---acc:#c9a24b;--accink:#141210;--gold:#d4af5a;--gold2:#9c7a33;--ok:#86c89e;--warn:#e9a861}
-[data-editie=academie] body{background:var(--bg)}
-[data-editie=academie] h1,[data-editie=academie] h2{font-family:'Bebas Neue',Oswald,'Arial Narrow',Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:.95}
-[data-editie=academie] h1{font-size:clamp(46px,8vw,84px);color:#e9e5dc}
-[data-editie=academie] h2{font-size:clamp(32px,4.6vw,46px)}
-[data-editie=academie] h3{font-family:'Bebas Neue',Oswald,sans-serif;font-weight:400;font-size:24px;letter-spacing:.02em;text-transform:uppercase}
-[data-editie=academie] .gold{background:linear-gradient(180deg,#e6c77d,#b8903f 70%,#9c7a33);-webkit-background-clip:text;background-clip:text;color:transparent}
-[data-editie=academie] .eyebrow{font-family:'Bebas Neue',sans-serif;color:var(--gold);letter-spacing:.18em;font-size:15px;margin:0 0 6px}
-[data-editie=academie] header.top{background:radial-gradient(120% 140% at 0% 0%,rgba(201,162,75,.20),transparent 55%),radial-gradient(circle at 92% 30%,transparent 0 120px,rgba(255,255,255,.05) 121px 122px,transparent 123px 190px,rgba(255,255,255,.04) 191px 192px,transparent 193px),#0b0b0b;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,var(--gold) 20%,var(--gold2) 80%,transparent) 1}
-[data-editie=academie] header.top p.lead{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:clamp(17px,2vw,21px);color:#d9d2c3;opacity:1}
-[data-editie=academie] .brand{font-family:'Bebas Neue',sans-serif;letter-spacing:.14em;font-size:17px;font-weight:400;color:var(--gold)}
-[data-editie=academie] .brand i{background:linear-gradient(135deg,#e6c77d,#9c7a33);border-radius:50%}
-[data-editie=academie] nav.steps button{background:transparent;border-color:#3a352c;color:#d8d2c4}
-[data-editie=academie] nav.steps button[aria-current=step]{background:linear-gradient(180deg,#d9b866,#a8843a);border-color:#c9a24b;color:#141210}
-[data-editie=academie] button.pri{background:linear-gradient(180deg,#d9b866,#a8843a);border-color:#b8923f;color:#141210}
-[data-editie=academie] button,[data-editie=academie] input,[data-editie=academie] select{border-color:var(--line)}
-[data-editie=academie] .panel{background:var(--card);border:1px solid var(--line)}
-[data-editie=academie] .band:nth-of-type(even){background:transparent}
-[data-editie=academie] .note{border-left-color:var(--gold);background:#141310}
-[data-editie=academie] .days button[aria-selected=true]{background:transparent;color:var(--gold);border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
-[data-editie=academie] .tabs button[aria-selected=true]{background:linear-gradient(180deg,#d9b866,#a8843a);color:#141210;border-color:#b8923f}
-[data-editie=academie] .seg b{font-family:Inter,system-ui,sans-serif;font-weight:700}
-[data-editie=academie] .macros strong{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:30px;letter-spacing:.02em;color:var(--gold)}
-[data-editie=academie] footer.band{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -232,7 +202,6 @@ details.calc[open] summary{margin-bottom:8px}
     </div>
    </div>
   </div>
-  <p class="eyebrow only-ac">Supermarkt &amp; weekmenu's</p>
   <h1 id="title">Weekmenu naar winkelmand</h1>
   <p class="lead" id="lead">Van je caloriedoel naar een weekmenu en een gevulde boodschappenmand, in ongeveer 2 minuten.</p>
   <nav class="steps" id="steps" aria-label="Stappen">
