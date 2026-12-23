@@ -53,7 +53,7 @@
     ['sard', 'Sardines in olijfolie', 'p', 'bl', 200, 24, 0, 11, 0, 0, 120, 'Houdbaar', 'VF', '', 120, 0, 'blik'],
 
     // ---------- Eieren en zuivel ----------
-    ['ei', 'Eieren', 'p', 'bld', 135, 12.5, 0.5, 9.5, 0, 60, 600, 'Zuivel en eieren', '', 'ei', 240, 0, 'pan:5'],
+    ['ei', 'Eieren', 'p', 'bld', 135, 12.5, 0.5, 9.5, 0, 60, 600, 'Zuivel en eieren', '', 'ei', 180, 0, 'pan:5'],
     ['eiwit', 'Vloeibaar eiwit', 'p', 'b', 48, 11, 0.5, 0.2, 0, 0, 500, 'Zuivel en eieren', 'B', '', 250, 0, 'pan:4'],
     ['kwark', 'Magere kwark', 'p', 'os', 55, 9, 4, 0.2, 0, 0, 500, 'Zuivel en eieren', 'M', '', 400, 0, 'rauw'],
     ['skyr', 'Skyr naturel', 'p', 'os', 63, 11, 4, 0.2, 0, 0, 450, 'Zuivel en eieren', 'M', '', 400, 0, 'rauw'],
@@ -365,16 +365,39 @@
     id: r[0], n: r[1], c: r[2], r: r[3], kc: r[4], p: r[5], k: r[6], v: r[7], f: r[8],
     u: r[9], pk: r[10], a: r[11], fl: r[12], un: r[13], mx: r[14], dp: r[15], prep: r[16], al: r[17] || ALIAS[r[0]] || ''
   }));
+  /* allergenen die in de basislijst niet met de hand staan: afgeleid uit naam en zoekwoorden.
+     Liever een keer te vaak gemarkeerd dan te weinig. Z melkeiwit, E ei, P pinda, Y soja, K schaal- en schelpdieren */
+  const ALG = [
+    ['Z', /melk|kaas|kwark|yoghurt|skyr|kefir|karne|room|boter(?!ham)|\bvla\b|pudding|vanille-ijs|chocolade(?!.*85)|whey|wei-eiwit|mozzarella|feta|brie|parmezaan|tzatziki|h[uü]ttenk|cottage|mayonaise|fritessaus|knoflooksaus|pannenkoek|lasagne|pizza|macaroni met|cruesli|granola|eiwitshake/i, /soja|haver|amandel|kokos|plantaardig|pindakaas|erwteneiwit/i],
+    ['E', /\bei\b|eieren|eiwit vloeibaar|vloeibaar eiwit|omelet|mayonaise|fritessaus|knoflooksaus|slasaus|pannenkoek|lasagne|\bmie\b|bami|kipnugget|kipschnitzel|vissticks|lekkerbek|gehaktbal|falafel|vegaburger|quorn|gnocchi|granola/i],
+    ['P', /pinda|sat[eé]saus|notenmix|studentenhaver/i],
+    ['N', /sat[eé]saus|notenmix/i],
+    ['Y', /soja|tofu|tempeh|edamame|ketjap|vega kip|vegetarisch gehakt|vegaburger|vleesvervang|sojasaus|nasi|bami|miso/i],
+    ['K', /garnaal|garnalen|krab|kreeft|mossel|oester|scampi|inktvis|calamari|kroepoek/i],
+    ['G', /sojasaus|ketjap|erwtensoep|tomatensoep|groentesoep|vissticks|lekkerbek|kibbeling|kipschnitzel|kipnugget|pizza|lasagne|macaroni|falafel|seitan|gnocchi/i]
+  ];
+  function deriveFlags(p) {
+    /* ook bij een eigen product: wat de naam verraadt (bijv. "pindareep") telt mee, naast wat de gebruiker aanvinkt */
+    const t = p.n + ' ' + (p.al || '');
+    let fl = p.fl || '';
+    for (const [c, re, not] of ALG) if (!fl.includes(c) && re.test(t) && !(not && not.test(t))) fl += c;
+    if (fl.includes('M') && !fl.includes('Z')) fl += 'Z';  // alles met lactose bevat ook melkeiwit
+    p.fl = fl;
+    return p;
+  }
+  products.forEach(deriveFlags);
   const byId = {};
   products.forEach(p => { byId[p.id] = p; });
 
   root.VP = root.VP || {};
   root.VP.products = products;
+  root.VP.deriveFlags = deriveFlags;
   root.VP.P = byId;
   /* eigen product van de gebruiker toevoegen (zelfde vorm als hierboven) */
   root.VP.addProduct = function (o) {
     if (!o || !o.id || byId[o.id]) return byId[o && o.id];
     const p = Object.assign({ r: '', u: 0, pk: 500, a: 'Eigen producten', fl: '', un: '', mx: 0, dp: 0, prep: 'koud', al: '' }, o);
+    deriveFlags(p);
     if (!root.VP.AISLES.includes(p.a)) root.VP.AISLES.push(p.a);
     products.push(p); byId[p.id] = p; return p;
   };

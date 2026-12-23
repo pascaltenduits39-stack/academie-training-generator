@@ -130,4 +130,17 @@ console.log(`variatie 'vast': ${stats.vast} weken · na een swap ${Math.round(st
   }
   console.log(`hoeveelheid zelf instellen: ${adj} keer · vast gebleven ${kept} · dag binnen 8% van doel: ${Math.round(near / days * 100)}%`);
 }
+
+/* ---------- bekende allergie- en wensvlaggen (regressie) ---------- */
+{
+  const must = [[/^Slavink/, 'X'], [/^Knakworst(?!.*runder)/, 'X'], [/^Magere rookworst/, 'X'], [/^Gelatine$/, 'X'], [/^Sat[eé]saus/, 'N'], [/^Sat[eé]saus/, 'P'],
+    [/^Sojasaus/, 'G'], [/^Sojasaus/, 'Y'], [/^Schuddebuikjes/, 'G'], [/^Lactosevrije kwark/, 'Z'], [/^Garnalen/, 'K'], [/^Garnalen/, 'F'],
+    [/^Eieren$/, 'E'], [/^Kippenei/, 'E'], [/^Mayonaise/, 'E'], [/^Pindakaas/, 'P'], [/^Tofu/, 'Y'], [/^Erwtensoep/, 'G'], [/^Kipfilet$/, 'V']];
+  const never = [[/^Kalfsfricandeau/, 'X'], [/^Waterijs/, 'M'], [/^Knackebrod glutenvrij/, 'F'], [/^Varkensoester/, 'K'], [/^Sojadrink/, 'Z']];
+  for (const [re, f] of must) { const l = VP.products.filter(x => re.test(x.n)); ok(l.length > 0, 'vlagtest: product bestaat ' + re); l.forEach(x => ok(x.fl.includes(f), `vlag ${f} ontbreekt bij ${x.n}`)); }
+  for (const [re, f] of never) VP.products.filter(x => re.test(x.n)).forEach(x => ok(!x.fl.includes(f), `vlag ${f} onterecht bij ${x.n}`));
+  /* lactose (M) zonder melkeiwit (Z) mag niet bestaan */
+  VP.products.forEach(x => ok(!x.fl.includes('M') || x.fl.includes('Z'), 'M zonder Z bij ' + x.n));
+  console.log('vlagtest klaar');
+}
 process.exit(fail ? 1 : 0);

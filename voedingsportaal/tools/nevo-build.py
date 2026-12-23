@@ -65,20 +65,30 @@ SYN = [(r'^frites|fritessticks', 'patat friet patatje frietjes'), (r'tarwebrood|
 
 # ---------- vlaggen ----------
 NUT = r'noot|noten|pinda|amandel|cashew|hazelno|walno|pecan|pistach|macadamia|paranoot|marsepein|spijs|nougat|praline|baklava'
-PORK = r'varken|spek|\bham\b|ham-|bacon|karbonade|fricandeau|procureur|saucijs|slavink|rookworst|braadworst|schouderham|hamlap|filetlap|half-om-half|h-o|salami|cervelaat|boterhamworst|leverworst|pate|paté|frikandel|bamibal|nasischijf|loempia|berenklauw|viandel|worsten|speklap|metworst|chorizo|grillworst|knakworst|zult'
-GLUTEN = r'tarwe|(?<!zonne)bloem\b|pasta|macaroni|spaghetti|lasagne|couscous|bulgur|rogge|gerst|spelt|paneermeel|zemelen|noedel|\bmie\b|bami|pannenkoek|poffertje|wafel|bladerdeeg|brooddeeg|pasteibakje|cornflakes|krispies|frosties|all-bran|muesli|granola|cruesli|brinta|ontbijtproduct|haver|bakmix|zelfrijzend|beschuit|cracker|knackebrod|croissant|broodje|biscuit|koek|cake|taart|vlaai|soes|gebak|kroket|bitterbal|gepaneerd|paneer|sojasaus|ketjap|seitan|bier|vermicelli|gebonden|jus|roux|bechamel|pizza|wrap|tortilla|pita|bapao|stokbrood|panini|ciabatta|bagel|stroopwafel|speculaas|ontbijtkoek|mout|semolina|griesmeel|kipnugget|nugget|schnitzel|cordon|kaassouffle|saucijzen|worstenbrood|loempia|bamibal|nasischijf|gehaktbal|frikandel|viandel|berenklauw|kipkorn'
+PORK = r'gelatine|vink sla|knakworst|worst knak|bloedworst|worst bloed|rookworst|worst rook|smac|gehakt h|h-o-h|varken|spek|\bham\b|ham-|bacon|karbonade|fricandeau|procureur|saucijs|slavink|rookworst|braadworst|schouderham|hamlap|filetlap|half-om-half|h-o|salami|cervelaat|boterhamworst|leverworst|pate|paté|frikandel|bamibal|nasischijf|loempia|berenklauw|viandel|worsten|speklap|metworst|chorizo|grillworst|knakworst|zult'
+GLUTEN = r'schuddebuik|saus soja|sojasaus|ketjap|soepballetje|balletjes soep|erwtensoep|soep erwten|tomatensoep|soep tomaten|groentesoep|soep groente|tarwe|(?<!zonne)bloem\b|pasta|macaroni|spaghetti|lasagne|couscous|bulgur|rogge|gerst|spelt|paneermeel|zemelen|noedel|\bmie\b|bami|pannenkoek|poffertje|wafel|bladerdeeg|brooddeeg|pasteibakje|cornflakes|krispies|frosties|all-bran|muesli|granola|cruesli|brinta|ontbijtproduct|haver|bakmix|zelfrijzend|beschuit|cracker|knackebrod|croissant|broodje|biscuit|koek|cake|taart|vlaai|soes|gebak|kroket|bitterbal|gepaneerd|paneer|sojasaus|ketjap|seitan|bier|vermicelli|gebonden|jus|roux|bechamel|pizza|wrap|tortilla|pita|bapao|stokbrood|panini|ciabatta|bagel|stroopwafel|speculaas|ontbijtkoek|mout|semolina|griesmeel|kipnugget|nugget|schnitzel|cordon|kaassouffle|saucijzen|worstenbrood|loempia|bamibal|nasischijf|gehaktbal|frikandel|viandel|berenklauw|kipkorn'
 NOGLUTEN = r'glutenvrij|studentenhaver|wafel rijst|rijstwafel|maiswafel|wafel mais|meel mais|maismeel|meel boekweit|boekweit|bloem rijst|rijstebloem|meel cassave|meel soja'
-MILK = r'melk|(?<!pinda)kaas|kwark|yoghurt|room|boter(?!ham)|\\bvla|pudding|\\bijs\\b|ijs-|roomijs|creme|cr[eè]me|karne|kefir|\\bwei\\b|weipoeder|lactose|skyr|mozzarella|ricotta|mascarpone|feta|brie|camembert|parmezaan|chocolade|bonbon|toffee|borstplaat|candybar|kroket|bitterbal|ragout|bechamel|hollandaise|bearnaise|kaassouffle|cake|taart|gebak|soes|tompouce|croissant|pannenkoek|poffertje|milkshake|cappuccino|latte|ranch|caesar|knoflooksaus|yakult|vifit'
-NOMILK = r'lactosevrij|soja-|soja |plantaardig|z melk|zonder melk|chocolade puur|puur|kokos|amandel|haver|rijst-|drink|cacaoboter|pindakaas'
-FISH = r'vis|zalm|tonijn|makreel|haring|kabeljauw|koolvis|schol\\b|forel|sardien|ansjovis|\\bschar\\b|garnaal|garnalen|krab|kreeft|mossel|oester|inktvis|surimi|kibbeling|lekkerbek|paling|pangasius|tilapia|heek|wijting|bokking|sprot|scampi|kroepoek|schaal|schelp|calamari|zeevruchten'
-MEATWORD = r'vlees|\\bkip|kippen|rund|varken|kalkoen|\\blam\\b|lams|gehakt|worst|ham\b|spek|bacon|shoarma|kebab|gyros|frikandel|vleeskroket|kroket vlees|bitterbal|salami|pate|paté|lever|bouillon|jus|gelatine|marshmallow|spekkie|winegum|fruitgom|bapao vlees|berenklauw|viandel|nasischijf|bamibal|loempia|saucijs|kipnugget|kipkorn'
+MILK = r'melk|(?<!pinda)kaas|kwark|yoghurt|room|boter(?!ham)|\bvla\b|pudding|(?<!water)(?<!sorbet)\bijs\b|ijs-|roomijs|creme|cr[eè]me|karne|kefir|\bwei\b|weipoeder|lactose|skyr|mozzarella|ricotta|mascarpone|feta|brie|camembert|parmezaan|chocolade|bonbon|toffee|borstplaat|candybar|kroket|bitterbal|ragout|bechamel|hollandaise|bearnaise|kaassouffle|cake|taart|gebak|soes|tompouce|croissant|pannenkoek|poffertje|milkshake|cappuccino|latte|ranch|caesar|knoflooksaus|yakult|vifit'
+NOMILK = r'waterijs|ijs water|sorbet|festini|lactosevrij|soja-|soja |plantaardig|z melk|zonder melk|chocolade puur|puur|kokos|amandel|haver|rijst-|drink|cacaoboter|pindakaas'
+FISH = r'vis|zalm|tonijn|makreel|haring|kabeljauw|koolvis|schol\b|forel|sardien|ansjovis|\bschar\b|garnaal|garnalen|krab|kreeft|mossel|oester|inktvis|surimi|kibbeling|lekkerbek|paling|pangasius|tilapia|heek|wijting|bokking|sprot|scampi|kroepoek|schaal|schelp|calamari|zeevruchten'
+MEATWORD = r'vlees|\bkip|kippen|rund|varken|kalkoen|\blam\b|lams|gehakt|worst|ham\b|spek|bacon|shoarma|kebab|gyros|frikandel|vleeskroket|kroket vlees|bitterbal|salami|pate|paté|lever|bouillon|jus|gelatine|marshmallow|spekkie|winegum|fruitgom|bapao vlees|berenklauw|viandel|nasischijf|bamibal|loempia|saucijs|kipnugget|kipkorn'
+
+EGG = r'\bei\b|eieren|\beitje|eidooier|eiwit vloeibaar|vloeibaar eiwit|kippenei|omelet|roerei|spiegelei|eiersalade|mayonaise|fritessaus|remoulade|tartaarsaus|hollandaise|bearnaise|pannenkoek|poffertje|wafel|cake|biscuit|koek|taart|vlaai|gebak|soes|tompouce|bladerdeeg|croissant|brioche|meringue|schuim|advocaat|eiernoedel|\bmie\b|bami|lasagne|tiramisu|quiche|kroket|bitterbal|gehaktbal|paneer|gepaneerd|kipnugget|nugget|loempia|bapao|zabaglione|custard|vla'
+PEANUT = r'pinda|pindakaas|sat[eé]|satesaus|pindasaus|studentenhaver|borrelnoot|nootjesmix|gado|cacahuète'
+SOY = r'\bsoja|soja-|sojasaus|ketjap|tofu|tempeh|edamame|miso|vleesvervanger|vegetarisch|vegaburger|sojabonen|tahoe|taugé soja'
+SHELL = r'garnaal|garnalen|krab|kreeft|langoustine|mossel|oester|scampi|schaal|schelp|inktvis|calamari|octopus|zeevruchten|surimi|kokkel|sint-jakob|coquille|kroepoek'
+NOMILKPROT = r'sojadrink|soja-|soja |haverdrink|amandeldrink|rijstdrink|kokosdrink|kokosmelk|plantaardig|vegan|cacaoboter|pindakaas|chocolade puur|puur'
+VEGNAME = r'vegetarisch|vegan|plantaardig|vleesvervanger|\bvega\b|z vlees|zonder vlees'
 
 def own_flags(r, name, grp):
-    n = name.lower(); fl = set()
-    veg = has(n, r'vegetarisch|vegan|plantaardig|vleesvervanger|\\bvega\\b|z vlees')
-    if grp in ('Vlees en gevogelte', 'Vleeswaren') or (has(n, MEATWORD) and not veg): fl.add('V')
-    if grp == 'Vis, schaal- en schelpdieren' or (grp not in ('Vlees en gevogelte', 'Vleeswaren') and has(n, FISH) and not veg): fl |= {'V', 'F'}
+    # NEVO-namen staan vaak omgekeerd ("Worst knak-", "Vink sla"): we kijken naar de ruwe naam, de leesbare naam én woorden aan elkaar
+    nn = nice(name)
+    n = (name + ' | ' + nn + ' | ' + nn.replace(' ', '').replace('-', '')).lower(); fl = set()
+    veg = has(n, VEGNAME)
+    if grp in ('Vlees en gevogelte', 'Vleeswaren') or (has(n, MEATWORD + r'|gelatine|vink\b|knakworst|worst') and not veg): fl.add('V')
+    if grp == 'Vis, schaal- en schelpdieren' or (grp not in ('Vlees en gevogelte', 'Vleeswaren', 'Brood', 'Gebak en koek') and has(n, FISH) and not veg): fl |= {'V', 'F'}
     if ('V' in fl and has(n, PORK)) or (grp in ('Vlees en gevogelte', 'Vleeswaren') and has(n, PORK)): fl.add('X')
+    if 'X' in fl and has(n, r'runder|rundvlees|\bkip|kippen|kalkoen|kalfs|lams|paarden') and not has(n, r'varken|spek|\bham\b|bacon|\bhoh\b|h-o-h|half-om-half|gelatine'): fl.discard('X')
     if grp in ('Vleeswaren',) and not has(n, r'kip|kalkoen|rund|rosbief|rookvlees|pastrami|filet american|tartaar|vegetarisch'): fl.add('X')
     if grp in ('Melk en melkproducten', 'Kaas') or has(n, MILK):
         if not has(n, NOMILK) or grp in ('Kaas',): fl.add('M')
@@ -89,7 +99,12 @@ def own_flags(r, name, grp):
         if grp == 'Hartige snacks en zoutjes' and not has(n, r'^chips|chips |popcorn|kroepoek|pinda|noot|noten|tortilla|mais|nibb|wokkel|cassave'): fl.add('G')
         if grp == 'Vleesvervangers en zuivelvervangers' and has(n, r'burger|schnitzel|stuk|gehakt|worst|nugget|balletje|seitan|kipstuk|vegetarisch'): fl.add('G')
         if grp in ('Soepen',) and not has(n, r'heldere m soepgroente$|heldere m vlees \(rund/kip\)$'): fl.add('G')
-    if has(n, NUT) and not has(n, r'kokosnoot|nootmuskaat'): fl.add('N')
+    if has(n, NUT + r'|sat[eé]saus|satesaus|pindasaus') and not has(n, r'kokosnoot|nootmuskaat'): fl.add('N')
+    if has(n, PEANUT): fl |= {'P', 'N'}
+    if grp in ('Eieren',) or has(n, EGG): fl.add('E')
+    if has(n, SOY) and not (has(n, r'vegetarisch|vleesvervanger') and has(n, r'mycoprote|quorn|seitan|lupine') and not has(n, r'soja')): fl.add('Y')
+    if has(n, SHELL) and not has(n, r'varken|kalfs|runder|lams|kip'): fl |= {'K', 'V', 'F'}
+    if 'M' in fl or grp in ('Melk en melkproducten', 'Kaas') or (has(n, MILK + r'|lactosevrij|wei-eiwit|whey|case[iï]ne') and not has(n, NOMILKPROT)): fl.add('Z')
     if grp == 'Noten en zaden' and not has(n, r'pit|zaad|zaden|sesam|lijnzaad|chia|kokos|maanzaad|hennep|tahin'): fl.add('N')
     return fl
 
@@ -324,7 +339,7 @@ for r in rows:
     if 'X' in fl: fl.add('V')
     syn = ' '.join(s for pat, s in SYN if has(raw_name + ' ', pat))
     al = ' '.join(dict.fromkeys((raw_name.replace('-', ' ') + ' ' + r['Synoniem'] + ' ' + syn).split()))
-    fl_s = ''.join(ch for ch in 'MGVFXNB' if ch in fl)
+    fl_s = ''.join(ch for ch in 'MGVFXNBZEPYK' if ch in fl)
     rd = lambda x: round(x, 1) if x < 10 else round(x)
     out.append(['n' + code, name, al, c, rr, kc, rd(p), rd(k), rd(v), rd(f), u, pk, a, fl_s, un, mx, dp, prep])
     stats[grp] = stats.get(grp, 0) + 1

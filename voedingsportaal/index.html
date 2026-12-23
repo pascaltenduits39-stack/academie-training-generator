@@ -14,7 +14,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e1713);--ink:light-dark(#14201a,#e9f0ec);--mute:light-dark(#5b6b62,#9db0a5);
 --deep:#134e3a;--deepink:#eaf6ee;--card:light-dark(#f3f7f4,#16241d);--line:light-dark(#dbe5de,#263a30);
---acc:#ef5b3f;--accink:#fff;--ok:light-dark(#1d7a4f,#5fd39a);--warn:light-dark(#b5501b,#ffa36e);
+--acc:#d0452b;--accink:#fff;--ok:light-dark(#1d7a4f,#5fd39a);--warn:light-dark(#b5501b,#ffa36e);
 --p:#d1495b;--k:#e0a526;--v:#4f86c6;--g:#3f9a5a;--f:#9b5fc0;--x:#8a7b6a;--t:#b5651d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -80,6 +80,12 @@ label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
 .prod.never{opacity:.55}
 .prod.info .pmain{cursor:default}
 .prod .por{display:block;color:var(--ink);font-size:13px;margin:2px 0 1px}.prod .por strong{font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;max-width:min(560px,calc(100% - 24px));background:#17322a;color:#fff;padding:12px 14px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:15px}
+.toast button{background:#fff;color:#17322a;border:0;flex:none}
+.safety{margin:12px 0 0;font-size:14px}.safety summary{cursor:pointer;color:var(--ink);font-weight:600}.safety p{margin:8px 0 0}
+.more summary{cursor:pointer;font-weight:700;font-size:16px}.more summary small{font-weight:400;color:var(--muted);margin-left:6px}
+#kcalmsg.err{color:#b3261e;font-weight:600}
+.chips .chiphead{flex-basis:100%;font-size:13px;font-weight:700;color:var(--mute);margin:6px 0 -2px}
 .chips label.geen{font-weight:600}
 .note.direct{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
 .note.direct p{flex:1 1 280px;margin:0}
@@ -102,6 +108,7 @@ label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
 .days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .days button{flex:none;flex-direction:column;gap:3px;min-width:70px;height:auto;padding:8px 10px}
 .days button small{font-weight:500;font-size:12px}
+@media (max-width:560px){.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;overflow:visible}.days button{min-width:0;padding:7px 2px;font-size:14px}.days button small{font-size:10.5px;letter-spacing:-.2px}}
 .days button[aria-selected=true]{background:var(--deep);color:var(--deepink);border-color:var(--deep)}
 .days button .flag{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .days button .flag.w{background:var(--warn)}
@@ -121,6 +128,10 @@ label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
 .item small{color:var(--mute);font-size:13px;display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .iact{display:flex;gap:6px;align-items:center}.qty{display:inline-flex;gap:2px}.qty button{min-width:34px;padding-left:0;padding-right:0;font-size:16px;line-height:1}
+@media (max-width:480px){.item{grid-template-columns:1fr}.iact{justify-content:flex-start}.item b{overflow-wrap:anywhere}}
+.qty button,.iact>button{min-height:40px}
+.mmore summary{cursor:pointer;color:var(--mute);font-size:14px;margin:6px 0}
+.npal{border:0;padding:0;margin:12px 0 0}.npal legend{padding:0}
 .item small.fixed{color:var(--ok);font-weight:600}.linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;min-height:0}
 .mact{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .mact button[aria-pressed=true]{background:var(--deep);color:var(--deepink);border-color:var(--deep)}
@@ -221,15 +232,17 @@ details.calc[open] summary{margin-bottom:8px}
 <!-- ================= KLANT ================= -->
 <section id="s1" class="band"><div class="wrap">
  <h2>Wat is je doel deze week?</h2>
- <p class="hint">Je kunt dit elke keer aanpassen als je doel verandert.</p>
+ <p class="hint">Vul je caloriedoel in en zet een vinkje bij wat je niet eet. Meer hoef je niet te doen.</p>
+ <details class="safety" id="safety"><summary>Lees dit eerst als je zwanger bent, jonger dan 18 bent of medicijnen gebruikt</summary>
+  <p>Deze tool maakt een weekmenu voor gezonde volwassenen. Gebruik hem alleen samen met je huisarts of diëtist als je zwanger bent of borstvoeding geeft, jonger bent dan 18, een eetstoornis hebt of hebt gehad, medicijnen voor diabetes gebruikt, een maagoperatie hebt gehad of een nierziekte hebt.</p></details>
  <div id="coachnote"></div>
  <div class="seg" id="kcalkeuze" role="radiogroup" aria-label="Je caloriedoel" style="margin-top:16px">
   <label><input type="radio" name="kmode" id="km-weet" value="weet"><b>Ik weet mijn calorieën al</b><span class="only-ac">Je hebt je doel in de Academie berekend? Vul het in en bouw direct je plan.</span><span class="only-wm">Vul je doel in en bouw direct je plan.</span></label>
-  <label><input type="radio" name="kmode" id="km-calc" value="calc"><b>Bereken mijn calorieën</b>Met de TDEE-calculator, in ongeveer 1 minuut.</label>
+  <label><input type="radio" name="kmode" id="km-calc" value="calc"><b>Reken het voor me uit</b>Vul 4 dingen in, het duurt ongeveer 1 minuut.</label>
  </div>
  <details class="panel calc" style="margin-top:16px" id="calcbox">
-  <summary>TDEE-calculator: bereken je caloriedoel</summary>
-  <p class="hint">We berekenen eerst wat je lichaam in rust verbruikt (Mifflin-St Jeor) en vermenigvuldigen dat met je dagelijkse activiteit. Dat is je TDEE: wat je op een gemiddelde dag verbrandt. Voor afvallen eet je daar iets onder.</p>
+  <summary>Reken je caloriedoel uit</summary>
+  <p class="hint">We rekenen uit hoeveel energie je lichaam op een gewone dag gebruikt. Wil je afvallen, dan eet je daar iets minder dan.</p>
   <div class="grid2">
    <div>
     <label class="f">Geslacht</label>
@@ -253,14 +266,18 @@ details.calc[open] summary{margin-bottom:8px}
  </details>
  <div class="grid2" style="margin-top:16px">
   <div class="panel">
-   <label for="kcal">Caloriedoel per dag</label>
-   <input id="kcal" type="number" inputmode="numeric" min="1000" max="5000" step="50">
-   <p class="hint">Weet je dit niet? <button class="linkbtn" data-act="opencalc">Bereken het met de calculator</button>.</p>
-   <label for="kg" class="f">Streefgewicht (kg)</label>
-   <input id="kg" type="number" inputmode="decimal" min="35" max="250">
-   <p class="hint">Je eiwitdoel rekenen we uit op je streefgewicht. Zo blijft het haalbaar, ook als je nog een flink stuk wilt afvallen.</p>
+   <label for="kcal">Hoeveel calorieën (kcal) per dag?</label>
+   <input id="kcal" type="text" inputmode="numeric" autocomplete="off" placeholder="bijvoorbeeld 1800" aria-describedby="kcalmsg">
+   <p class="hint" id="kcalmsg" aria-live="polite">Weet je dit niet? <button class="linkbtn" data-act="opencalc">Laat het uitrekenen</button>.</p>
    <p class="lockhint" id="lock-doel" hidden>Ingesteld door je coach</p>
-   <label class="f">Welke hoofdmaaltijden eet je?</label>
+   <label class="f">Voedingswensen en allergieën</label>
+   <div class="row chips" id="wensen"></div>
+   <p class="hint">Wat je aanvinkt, komt nooit in je menu. Heb je een allergie? Lees dan ook altijd het etiket.</p>
+   <p class="lockhint" id="lock-wensen" hidden>Ingesteld door je coach</p>
+  </div>
+  <details class="panel more" id="morebox">
+   <summary>Meer instellingen <small>(niet nodig, maar kan)</small></summary>
+   <label class="f">Welke maaltijden eet je?</label>
    <div class="row chips" id="mainmeals">
     <label><input type="checkbox" id="mo"> Ontbijt</label>
     <label><input type="checkbox" id="ml"> Lunch</label>
@@ -273,27 +290,23 @@ details.calc[open] summary{margin-bottom:8px}
     <label><input type="radio" name="snacks" id="s2r" value="2"><b>2</b>ochtend + middag</label>
     <label><input type="radio" name="snacks" id="s3r" value="3"><b>3</b>ook 's avonds</label>
    </div>
-   <p class="hint" id="mealhint">Weet je niet wat bij je past? Overleg dit met je coach indien nodig.</p>
+   <p class="hint" id="mealhint">Twijfel je? Laat het zo staan, of overleg met je coach.</p>
    <p class="lockhint" id="lock-meals" hidden>Ingesteld door je coach</p>
-  </div>
-  <div class="panel">
-   <label>Hoeveel sport je? <small class="hint">(bepaalt je eiwitdoel)</small></label>
+   <label class="f">Hoeveel sport je?</label>
    <div class="seg">
-    <label><input type="radio" name="act" id="a12" value="1.2"><b>Niet sportief</b>1,2 g eiwit per kg</label>
-    <label><input type="radio" name="act" id="a14" value="1.4"><b>Licht actief</b>1,4 g per kg</label>
-    <label><input type="radio" name="act" id="a16" value="1.6"><b>Sport regelmatig</b>1,6 g per kg</label>
-    <label><input type="radio" name="act" id="a21" value="2.1"><b>Krachtsport</b>2,0–2,2 g per kg</label>
+    <label><input type="radio" name="act" id="a12" value="1.2"><b>Bijna niet</b></label>
+    <label><input type="radio" name="act" id="a14" value="1.4"><b>1–2 keer per week</b></label>
+    <label><input type="radio" name="act" id="a16" value="1.6"><b>3 keer of vaker</b></label>
+    <label><input type="radio" name="act" id="a21" value="2.1"><b>Krachttraining</b></label>
    </div>
-   <label class="f">Voedingswensen en allergieën</label>
-   <div class="row chips" id="wensen"></div>
-   <p class="hint">Producten die niet passen worden helemaal verborgen. Bij een allergie: controleer altijd ook het etiket.</p>
-   <p class="lockhint" id="lock-wensen" hidden>Ingesteld door je coach</p>
-  </div>
- </div>
- <div class="panel" style="margin-top:20px">
-  <h3>Jouw dagdoelen</h3>
-  <div class="macros" id="macros"></div>
-  <p class="hint" id="macronote"></p>
+   <p class="hint">Hoe meer je sport, hoe meer eiwit je menu krijgt. Eiwit (in vlees, vis, kwark, eieren en bonen) geeft een vol gevoel en helpt je spieren.</p>
+   <label for="kg" class="f">Streefgewicht in kg <small class="hint">(mag leeg)</small></label>
+   <input id="kg" type="text" inputmode="decimal" autocomplete="off" placeholder="bijvoorbeeld 75">
+   <p class="hint" id="kgmsg">Hiermee rekenen we je eiwit nauwkeuriger uit.</p>
+   <h3 style="margin-top:18px">Jouw dagdoelen</h3>
+   <div class="macros" id="macros"></div>
+   <p class="hint" id="macronote"></p>
+  </details>
  </div>
  <details class="panel only-wm" style="margin-top:20px" id="codebox">
   <summary>Heb je een code van je coach?</summary>
@@ -301,7 +314,7 @@ details.calc[open] summary{margin-bottom:8px}
   <div class="row"><input id="code" style="flex:1 1 240px" autocomplete="off" aria-label="Koppelcode"><button data-act="import">Koppelen</button></div>
   <p class="hint" id="codemsg"></p>
  </details>
- <div class="row" style="margin-top:20px"><button class="pri" data-act="go" data-v="2">Verder: kies je favorieten</button></div>
+ <div class="row nextrow" style="margin-top:20px"><button class="pri" data-act="go" data-v="2" id="next1">Verder</button><span class="hint" id="next1msg" aria-live="polite"></span></div>
 </div></section>
 
 <section id="s2" class="band" hidden><div class="wrap">
@@ -335,6 +348,13 @@ details.calc[open] summary{margin-bottom:8px}
    <div><label for="np-u" class="f">1 stuk weegt (g)</label><input id="np-u" type="number" inputmode="decimal" min="0" max="1000" placeholder="bijv. 45"></div>
    <div style="grid-column:span 2"><label for="np-un" class="f">Naam van 1 stuk (mag leeg)</label><input id="np-un" maxlength="16" autocomplete="off" placeholder="bijv. reep, broodje, bakje"></div>
   </div>
+  <fieldset class="npal"><legend class="f">Wat zit erin? <small class="hint">(vink aan, dan houden je voedingswensen er rekening mee)</small></legend>
+   <div class="row chips" id="np-al">
+    <label><input type="checkbox" value="V"> Vlees of vis</label><label><input type="checkbox" value="X"> Varkensvlees</label><label><input type="checkbox" value="F"> Vis</label>
+    <label><input type="checkbox" value="M"> Melk of lactose</label><label><input type="checkbox" value="G"> Gluten (tarwe, rogge, spelt)</label>
+    <label><input type="checkbox" value="N"> Noten</label><label><input type="checkbox" value="P"> Pinda</label><label><input type="checkbox" value="E"> Ei</label>
+    <label><input type="checkbox" value="Y"> Soja</label><label><input type="checkbox" value="K"> Schaal- of schelpdieren</label>
+   </div></fieldset>
   <div class="row f"><button data-act="addprod">Toevoegen</button><span class="hint" id="np-msg" aria-live="polite"></span></div>
  </details>
  <p class="demo" style="margin-top:14px">Voedingswaarden zijn gemiddelden per 100 g, uit onze basislijst en het Nederlands Voedingsstoffenbestand (NEVO, RIVM). Producten uit NEVO komen alleen in je menu als je ze zelf kiest.</p>
@@ -343,21 +363,25 @@ details.calc[open] summary{margin-bottom:8px}
 <section id="s3" class="band" hidden><div class="wrap">
  <div id="directnote"></div>
  <p class="sr" id="qtymsg" aria-live="polite"></p>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
  <div class="row between">
   <h2>Je weekmenu</h2>
   <div class="row">
-   <button data-act="pdf" data-v="alles">Download weekmenu (PDF)</button>
    <button class="ghost" data-act="undo" id="undo" disabled>Ongedaan maken</button>
-   <button data-act="regen-week">Nieuw weekmenu</button>
   </div>
  </div>
- <div class="row panel" style="margin-top:14px;gap:16px">
-  <div style="flex:2 1 300px"><label for="variatie">Variatie</label>
-   <select id="variatie"><option value="laag">Weinig, makkelijk voorkoken</option><option value="normaal">Normaal</option><option value="hoog">Veel afwisseling</option><option value="vast">Elke dag hetzelfde, behalve het avondeten</option></select></div>
-  <div style="flex:1 1 170px"><label for="mee">Mee-eters bij het diner</label>
-   <input id="mee" type="number" min="0" max="6" inputmode="numeric"></div>
-  <div class="chips" style="flex:1 1 220px"><label><input type="checkbox" id="restjes"> Diner van gisteren als lunch</label></div>
- </div>
+ <p class="hint">Tik op een dag. Iets niet lekker? Tik op <b>Ruil</b>. Met − en + maak je een portie kleiner of groter; de rest van de dag past zich aan.</p>
+ <details class="panel more" style="margin-top:14px" id="menuset">
+  <summary>Menu aanpassen <small>(afwisseling, mee-eters, restjes)</small></summary>
+  <div class="row" style="gap:16px;margin-top:10px">
+  <div style="flex:2 1 300px"><label for="variatie">Hoeveel afwisseling?</label>
+   <select id="variatie"><option value="laag">Weinig: makkelijk, minder boodschappen</option><option value="normaal">Gemiddeld</option><option value="hoog">Veel: elke dag iets anders</option><option value="vast">Elke dag hetzelfde, behalve het avondeten</option></select></div>
+  <div style="flex:1 1 170px"><label for="mee">Eten er mensen mee bij het avondeten?</label>
+   <input id="mee" type="number" min="0" max="6" inputmode="numeric" aria-describedby="meehint"><p class="hint" id="meehint">Aantal extra personen. Alleen je boodschappenlijst wordt groter, je eigen porties niet.</p></div>
+  <div class="chips" style="flex:1 1 220px"><label><input type="checkbox" id="restjes"> Restje van het avondeten als lunch de dag erna</label></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="ghost" data-act="regen-week">Maak een heel nieuw weekmenu</button></div>
+ </details>
  <div class="row between" style="margin-top:16px">
   <div class="days" role="tablist" id="days" style="flex:1 1 320px"></div>
   <div class="row"><button class="small" data-act="view" data-v="dag" id="vdag">Dag</button><button class="small" data-act="view" data-v="week" id="vweek">Week</button></div>
@@ -369,7 +393,7 @@ details.calc[open] summary{margin-bottom:8px}
   <div class="row" style="margin-top:14px"><button class="ghost" data-act="regen-day">Deze dag opnieuw maken</button></div>
  </div>
  <div id="weekview" class="week" hidden style="margin-top:14px"></div>
- <div class="row" style="margin-top:20px"><button class="pri" data-act="go" data-v="4">Verder: boodschappenlijst</button></div>
+ <div class="row" style="margin-top:20px"><button class="pri" data-act="go" data-v="4">Verder: boodschappenlijst</button><button data-act="pdf" data-v="alles">Download weekmenu (PDF)</button></div>
 </div></section>
 
 <section id="s4" class="band" hidden><div class="wrap">
@@ -421,17 +445,18 @@ details.calc[open] summary{margin-bottom:8px}
  <span id="bartext"></span><button class="pri" data-act="tomenu" id="barbtn">Maak mijn weekmenu</button>
 </div></div>
 
-<footer class="band"><div class="wrap">Prototype. Gemiddelde voedingswaarden, geen medisch advies. Alle gegevens blijven in deze browser.<br><small>Voedingswaarden mede op basis van: Nederlands Voedingsstoffenbestand, NEVO-online versie 2025/9.0, RIVM. Licentie: CC BY 4.0.</small></div></footer>
+<footer class="band"><div class="wrap">Gemiddelde voedingswaarden, geen medisch advies. Wat je invult, blijft alleen op dit apparaat; er gaat niets naar een server.<br><small>Voedingswaarden mede op basis van: Nederlands Voedingsstoffenbestand, NEVO-online versie 2025/9.0, RIVM, Bilthoven. Eigen berekeningen (porties, menu) zijn van ons en niet van het RIVM.</small></div></footer>
 
 <dialog id="swap"><div class="dlg">
- <div class="row between"><h3 id="swaptitle">Swap</h3><button class="ghost small" data-act="close">Sluiten</button></div>
+ <div class="row between"><h3 id="swaptitle" tabindex="-1">Ander product</h3><button class="ghost small" data-act="close">Sluiten</button></div>
  <input id="sq" type="search" placeholder="Zoek een vervanger" autocomplete="off" aria-label="Zoek een vervanger">
  <div class="row chips" id="swapmode">
   <label><input type="radio" name="sm" id="smk" value="k" checked> Zelfde calorieën</label>
   <label><input type="radio" name="sm" id="smg" value="g"> Zelfde grammen</label>
-  <label><input type="checkbox" id="swapnever"> Dit product nooit meer</label>
+  <label><input type="checkbox" id="swapnever"> Dit product nooit meer (hele week)</label>
  </div>
  <div class="list" id="alts"></div>
+ <div class="row" style="margin-top:10px"><button class="ghost" data-act="swapdel" id="swapdel">Weglaten uit deze maaltijd</button></div>
 </div></dialog>
 
 <dialog id="pdlg"><div class="dlg">

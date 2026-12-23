@@ -28,7 +28,7 @@
   ];
 
   function newProfile(o) {
-    return Object.assign({ id: 'k' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), naam: 'Nieuwe klant', kcal: 1800, kg: 75, act: '1.6', struct: { o: true, l: true, d: true, s: 1 },
+    return Object.assign({ id: 'k' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), naam: 'Nieuwe klant', kcal: 0, kg: 0, act: '1.4', struct: { o: true, l: true, d: true, s: 1 },
       calc: { sex: '', age: '', cm: '', kg: '', pal: '1.375', doel: 'af', tempo: 'normaal' },
       wensen: {}, fav: [], nooit: [], aanbevolen: [], variatie: 'normaal', restjes: false, mee: 0,
       locks: { doel: false, meals: false, wensen: false }, viaCoach: false, notitie: '', menu: null, have: {}, undo: null, salt: 0 }, o);
@@ -109,12 +109,24 @@
 
   /* ================= KLANT ================= */
   /* favorieten zijn optioneel: zonder favorieten kiest de engine de beste basisproducten */
-  function canGo(s) { return true; }
+  /* het caloriedoel moet ingevuld en veilig zijn; een coach mag buiten de grenzen gaan */
+  const kcalOk = p => +p.kcal >= E.KCAL_MIN && +p.kcal <= E.KCAL_MAX || (p.viaCoach && +p.kcal >= 800);
+  function canGo(s) { return s <= 1 || kcalOk(prof()); }
   const nFav = p => p.fav.length + p.aanbevolen.length;
+  /* "1.600", "1600 kcal", "1600kcal", "1,6k" → 1600; '' → 0 */
+  function parseKcal(v) {
+    let t = String(v || '').toLowerCase().replace(/kcal|calorie[eë]n|cal|\s/g, '');
+    if (/^\d{1,2}[.,]\d{3}$/.test(t)) t = t.replace(/[.,]/, '');  // duizendtal-punt
+    if (/^\d+([.,]\d+)?k$/.test(t)) return Math.round(parseFloat(t.replace(',', '.')) * 1000);
+    const n = parseFloat(t.replace(',', '.'));
+    return Number.isFinite(n) ? Math.round(n) : 0;
+  }
+  const parseKg = v => { const n = parseFloat(String(v || '').replace(/kg|\s/gi, '').replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 10) / 10 : 0; };
   function go(s) {
-    if (!canGo(s)) s = 2;
+    if (!canGo(s)) { S.ui.step = 1; render(); showKcalMsg(true); $('kcal').focus(); return; }
     const p = prof();
-    if (s >= 3 && !p.menu) { p.menu = E.buildWeek(p, p.salt); p.undo = null; S.ui.day = 0; }
+    if (s >= 3 && p.menu && p.stale) { snapshotUndo(); p.menu = E.buildWeek(p, p.salt, p.menu); p.stale = false; S.flash = 'Je menu is aangepast aan je nieuwe keuzes. Bewaarde maaltijden zijn gebleven.'; }
+    if (s >= 3 && !p.menu) { p.menu = E.buildWeek(p, p.salt); p.stale = false; p.undo = null; p.undos = []; S.ui.day = 0; }
     S.ui.step = s;
     render();
     if (document.readyState === 'complete') scrollTo({ top: 0 });
@@ -123,14 +135,14 @@
   /* stap 1 */
   function bindGoal() {
     const p = prof(), L = p.viaCoach ? p.locks : {};
-    $('kcal').value = p.kcal; $('kg').value = p.kg;
+    $('kcal').value = p.kcal ? p.kcal : ''; $('kg').value = p.kg ? String(p.kg).replace('.', ',') : '';
     const a = { '1.2': 'a12', '1.4': 'a14', '1.6': 'a16', '2.1': 'a21' }[p.act]; if (a) $(a).checked = true;
     const st = E.struct(p);
     $('mo').checked = st.o !== false; $('ml').checked = st.l !== false; $('md').checked = st.d !== false;
     $(['s0', 's1r', 's2r', 's3r'][+st.s || 0]).checked = true;
     const geen = !E.WENSEN.some(([k]) => p.wensen[k]);
     $('wensen').innerHTML = `<label class="geen"><input type="checkbox" id="w-geen" ${geen ? 'checked' : ''} ${L.wensen ? 'disabled' : ''}> Geen voedingswensen of allergieën</label>` +
-      E.WENSEN.map(([k, n]) => `<label><input type="checkbox" id="w-${k}" ${p.wensen[k] ? 'checked' : ''} ${L.wensen ? 'disabled' : ''}> ${n}</label>`).join('');
+      ['w', 'a'].map(g => `<span class="chiphead">${g === 'w' ? 'Wensen' : 'Allergie voor'}</span>` + E.WENSEN.filter(w => w[3] === g).map(([k, n]) => `<label><input type="checkbox" id="w-${k}" ${p.wensen[k] ? 'checked' : ''} ${L.wensen ? 'disabled' : ''}> ${n}</label>`).join('')).join('');
     ['kcal', 'kg', 'a12', 'a14', 'a16', 'a21'].forEach(i => $(i).disabled = !!L.doel);
     ['mo', 'ml', 'md', 's0', 's1r', 's2r', 's3r'].forEach(i => $(i).disabled = !!L.meals);
     if (!p.kmode) p.kmode = ACAD || p.viaCoach || p.calc.sex ? 'weet' : 'calc';
@@ -146,13 +158,28 @@
   }
   function readGoal() {
     const p = prof();
-    p.kcal = +$('kcal').value || 0; p.kg = +$('kg').value || 0;
+    p.kcal = parseKcal($('kcal').value); p.kg = parseKg($('kg').value);
+    if (p.kg && (p.kg < 35 || p.kg > 250)) p.kg = 0;
+    showKcalMsg(false);
     p.act = (document.querySelector('input[name=act]:checked') || {}).value || p.act;
     p.struct = { o: $('mo').checked, l: $('ml').checked, d: $('md').checked, s: +((document.querySelector('input[name=snacks]:checked') || {}).value || 0) };
     if (!p.struct.o && !p.struct.l && !p.struct.d) { p.struct.d = true; $('md').checked = true; }
     E.WENSEN.forEach(([k]) => { const el = $('w-' + k); if (el) p.wensen[k] = el.checked; });
     p.fav = p.fav.filter(id => E.allowed(P[id], p));
-    p.menu = null; renderMacros(); save();
+    markStale(p); renderMacros(); save();
+  }
+  /* doel of keuzes veranderd: het menu wordt bij stap 3 opnieuw opgebouwd (vastgezette maaltijden blijven) */
+  function markStale(p) { if (p.menu) p.stale = true; }
+  function showKcalMsg(strict) {
+    const p = prof(), k = +p.kcal, el = $('kcalmsg');
+    let t = '';
+    if (!k) t = strict ? 'Vul eerst je caloriedoel in. Weet je het niet? Kies hierboven "Reken het voor me uit".' : '';
+    else if (k < E.KCAL_MIN && !(p.viaCoach && k >= 800)) t = `${fmt(k)} kcal is te weinig om gezond af te vallen. Kies minimaal ${fmt(E.KCAL_MIN)} kcal, of overleg met je coach of diëtist.`;
+    else if (k > E.KCAL_MAX) t = `${fmt(k)} kcal is meer dan we hier aanraden. Kies hoogstens ${fmt(E.KCAL_MAX)} kcal, of overleg met je coach.`;
+    el.classList.toggle('err', !!t);
+    el.innerHTML = t ? esc(t) : 'Weet je dit niet? <button class="linkbtn" data-act="opencalc">Laat het uitrekenen</button>.';
+    $('kcal').setAttribute('aria-invalid', t ? 'true' : 'false');
+    $('next1msg').textContent = !kcalOk(p) && strict ? 'Vul eerst je caloriedoel in.' : '';
   }
   /* keuze bovenaan stap 1: doel al bekend, of eerst berekenen */
   function showCalc() {
@@ -176,23 +203,30 @@
     Object.assign(c, { sex: v('sex') || '', age: $('c-age').value, cm: $('c-cm').value, kg: $('c-kg').value, pal: $('c-pal').value, doel: v('cdoel') || 'af', tempo: v('tempo') || 'normaal' });
     save(); renderCalc();
   }
+  /* streefgewicht voor de eiwitberekening: bij BMI 35+ eerst 10% lichter (haalbaar), daarboven BMI 25; nooit zwaarder dan nu */
+  function goalKgFor(c) {
+    const kg = +String(c.kg).replace(',', '.'), h = +c.cm / 100; if (!(kg > 30 && h > 1.2)) return 0;
+    const bmi = kg / (h * h);
+    if (bmi < 25) return Math.round(kg);
+    return bmi >= 35 ? Math.round(kg * .9) : Math.max(Math.round(25 * h * h), Math.round(kg * .85));
+  }
   function renderCalc() {
     const c = prof().calc, r = c.sex ? E.tdee(c) : null;
     $('tempobox').hidden = c.doel !== 'af';
     if (!r) { $('calcout').innerHTML = `<p class="hint">Vul ${c.sex ? '' : 'geslacht, '}leeftijd, lengte en gewicht in, dan zie je direct je caloriedoel.</p>`; return; }
-    const h = +c.cm / 100, goalKg = Math.round(25 * h * h);
-    const doelTxt = c.doel === 'af' ? `Afvallen: ongeveer ${r.weekKg.toLocaleString('nl-NL')} kg per week` : c.doel === 'aan' ? 'Aankomen: ongeveer 10% boven je verbruik' : 'Gewicht houden';
-    $('calcout').innerHTML = `<div class="big"><div><small>Rust (BMR)</small><strong>${fmt(r.bmr)}</strong></div><div><small>Verbruik (TDEE)</small><strong>${fmt(r.tdee)}</strong></div><div><small>Jouw doel</small><strong>${fmt(r.kcal)}</strong></div></div>
-      <p class="hint">${doelTxt}. ${r.note ? r.note + ' ' : ''}BMI nu ${r.bmi.toLocaleString('nl-NL')}.${r.bmi > 27 && c.doel === 'af' ? ` Een streefgewicht rond ${goalKg} kg (BMI 25) is een goed vertrekpunt.` : ''}</p>
-      <div class="row f"><button class="pri" data-act="usecalc">Gebruik ${fmt(r.kcal)} kcal als mijn doel</button>${r.bmi > 27 && c.doel === 'af' && +prof().kg !== goalKg ? `<button class="ghost" data-act="usegoalkg" data-v="${goalKg}">Streefgewicht ${goalKg} kg</button>` : ''}</div>
-      <p class="hint">Dit is een schatting. Weeg 2–3 weken en stel bij: val je niet af, haal er 100–150 kcal af. Bij medicatie, zwangerschap of een eetstoornis: altijd eerst overleggen met je coach of huisarts.</p>`;
+    const goalKg = goalKgFor(c);
+    const doelTxt = r.blocked ? '' : c.doel === 'af' ? `Zo val je ongeveer ${r.weekKg.toLocaleString('nl-NL')} kg per week af.` : c.doel === 'aan' ? 'Zo kom je rustig aan.' : 'Zo blijf je op gewicht.';
+    $('calcout').innerHTML = `<div class="big"><div><small>Je lichaam gebruikt per dag</small><strong>${fmt(r.tdee)} kcal</strong></div><div><small>Jouw doel</small><strong>${fmt(r.kcal)} kcal</strong></div></div>
+      <p class="hint">${doelTxt} ${r.note ? esc(r.note) : ''}</p>
+      ${c.doel === 'af' && !r.blocked && goalKg && goalKg < +String(c.kg).replace(',', '.') ? `<p class="hint">Een goed eerste streefgewicht is ${goalKg} kg. Dat vullen we voor je in.</p>` : ''}
+      <div class="row f"><button class="pri" data-act="usecalc">Gebruik ${fmt(r.kcal)} kcal</button></div>
+      <p class="hint">Dit is een schatting. Weeg je na 2 tot 3 weken. Val je niet af? Haal er dan 100 tot 150 kcal af.</p>`;
   }
   function renderMacros() {
     const t = E.targets(prof());
     $('macros').innerHTML = [['Calorieën', fmt(t.kc) + ' kcal'], ['Eiwit', t.pr + ' g'], ['Koolhydraten', t.carb + ' g'], ['Vet', t.fat + ' g'], ['Vezels', 'min. ' + t.fib + ' g']]
       .map(([a, b]) => `<div><small>${a}</small><strong>${b}</strong></div>`).join('');
-    $('macronote').textContent = `Eiwit is ${t.proteinPct}% van je calorieën. Vet staat op 30%, koolhydraten vullen de rest aan.` +
-      (t.proteinPct > 40 ? ' Dat is erg hoog: reken met je streefgewicht of een lager beweegniveau.' : '') +
+    $('macronote').textContent = (t.prCapped ? `Eiwit is begrensd op ${t.pr} g: meer past niet goed binnen je calorieën. ` : '') +
       (E.mealCount(prof()) <= 2 && t.kc > 1800 ? ` Met ${E.mealCount(prof())} eetmoment${E.mealCount(prof()) > 1 ? 'en' : ''} worden de porties erg groot; overweeg een tussendoortje.` : '');
   }
 
@@ -221,6 +255,7 @@
   }
   function renderProds() {
     const p = prof(), q = S.ui.q.trim();
+    const dn = document.querySelector('#s2 .direct'); if (dn) dn.hidden = nFav(p) >= 3;
     let list = ALL.filter(x => !(p.wensen && E.WENSEN.some(([k, , f]) => p.wensen[k] && x.fl.includes(f))));
     let more = 0;
     if (q) { list = E.search(q, list); more = Math.max(0, list.length - MAXHITS); list = list.slice(0, MAXHITS); }
@@ -266,14 +301,17 @@
     const p = prof(), t = E.targets(p), d = S.ui.day;
     $('variatie').value = p.variatie; $('mee').value = p.mee; $('restjes').checked = !!p.restjes;
     $('directnote').innerHTML = nFav(p) < 3 ? `<div class="note" style="margin-bottom:14px"><b>${nFav(p) ? 'Gemaakt met je favorieten, aangevuld met onze basis' : 'Gemaakt met onze basisproducten'}</b><p>Dit menu past bij je doel en je voedingswensen. Kies je favoriete producten voor een menu met meer van wat jij lekker vindt.</p><button class="ghost" data-act="back2">Kies mijn favorieten</button></div>` : '';
-    $('undo').disabled = !p.undo;
+    $('undo').disabled = !(p.undos && p.undos.length);
+    if (S.flash) { const f = S.flash; S.flash = ''; setTimeout(() => toast(f), 50); }
     $('vdag').setAttribute('aria-pressed', S.ui.view === 'dag'); $('vweek').setAttribute('aria-pressed', S.ui.view === 'week');
     $('dayview').hidden = S.ui.view !== 'dag'; $('weekview').hidden = S.ui.view !== 'week';
     renderDays();
     if (S.ui.view === 'week') return renderWeek();
     const s = E.dayStatus(p.menu[d], p), x = s.x;
-    $('meters').innerHTML = meterRow(E.DAYS[d] + ': kcal', x.kc, t.kc, 'kcal', true) + meterRow('Eiwit', x.p, t.pr, 'g', false) +
-      meterRow('Koolhydraten', x.k, t.carb, 'g', false) + meterRow('Vet', x.v, t.fat, 'g', true) + meterRow('Vezels', x.f, t.fib, 'g', false, true);
+    const open = $('meters').querySelector('details[open]') ? ' open' : '';
+    $('meters').innerHTML = meterRow('Calorieën ' + E.DAYS[d].toLowerCase(), x.kc, t.kc, 'kcal', true) + meterRow('Eiwit', x.p, t.pr, 'g', false) +
+      `<details class="mmore"${open}><summary>Meer cijfers (koolhydraten, vet, vezels)</summary>` +
+      meterRow('Koolhydraten', x.k, t.carb, 'g', false) + meterRow('Vet', x.v, t.fat, 'g', true) + meterRow('Vezels', x.f, t.fib, 'g', false, true) + '</details>';
     const w = [];
     if (s.kcOff) w.push(`Je zit ${fmt(Math.abs(s.dk))} kcal ${s.dk > 0 ? 'boven' : 'onder'} je doel.`);
     if (s.pLow) w.push(`Je haalt ${fmt(t.pr - x.p)} g eiwit te weinig.`);
@@ -284,9 +322,9 @@
       return `<article class="meal${m.locked ? ' locked' : ''}"><small class="type">${m.type} · ${fmt(mt.kc)} kcal · ${fmt(mt.p)} g eiwit</small><h3>${esc(rc.title)}</h3>
       ${m.items.map((it, ii) => { const y = P[it.id], dis = m.locked ? 'disabled' : '', at = `data-m="${mi}" data-i="${ii}"`;
         return `<div class="item"><div><b><span class="dot" style="background:${CATCOL[y.c]}"></span>${esc(y.n)}</b><small>${amount(it)} · ${fmt(y.kc * it.g / 100)} kcal · ${fmt(y.p * it.g / 100)} g eiwit</small>${it.fix ? `<small class="fixed">Door jou ingesteld · <button class="linkbtn" data-act="qtyreset" ${at} ${dis}>terugzetten</button></small>` : ''}</div>
-        <div class="iact"><span class="qty" role="group" aria-label="Hoeveelheid ${esc(y.n)}"><button class="small" data-act="qty" ${at} data-v="-1" aria-label="Minder ${esc(y.n)}" ${dis || (it.g <= E.amountStep(y, it.g) ? 'disabled' : '')}>−</button><button class="small" data-act="qty" ${at} data-v="1" aria-label="Meer ${esc(y.n)}" ${dis}>+</button></span><button class="small" data-act="swap" ${at} ${dis}>Swap</button></div></div>`; }).join('')}
+        <div class="iact"><span class="qty" role="group" aria-label="Hoeveelheid ${esc(y.n)}"><button class="small" data-act="qty" ${at} data-v="-1" aria-label="Minder ${esc(y.n)}" ${dis || (it.g <= E.amountStep(y, it.g) ? 'disabled' : '')}>−</button><button class="small" data-act="qty" ${at} data-v="1" aria-label="Meer ${esc(y.n)}" ${dis}>+</button></span><button class="small" data-act="swap" ${at} ${dis}>Ruil</button></div></div>`; }).join('')}
       ${rc.steps.length ? `<details><summary>Bereiding</summary><ol>${rc.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>` : ''}
-      <div class="mact"><button class="small" data-act="lock" data-m="${mi}" aria-pressed="${!!m.locked}">${m.locked ? 'Vastgezet' : 'Vastzetten'}</button><button class="small ghost" data-act="regen-meal" data-m="${mi}" ${m.locked ? 'disabled' : ''}>Andere maaltijd</button></div></article>`;
+      <div class="mact"><button class="small" data-act="lock" data-m="${mi}" aria-pressed="${!!m.locked}">${m.locked ? 'Bewaard ✓' : 'Bewaren'}</button><button class="small ghost" data-act="regen-meal" data-m="${mi}" ${m.locked ? 'disabled' : ''}>Andere maaltijd</button></div></article>`;
     }).join('');
   }
   function renderWeek() {
@@ -297,24 +335,38 @@
       <ul>${day.map(m => `<li><small>${m.type}${m.locked ? ' · vastgezet' : ''}</small>${esc(E.recipe(m, p.menu).title)}</li>`).join('')}</ul></article>`;
     }).join('');
   }
-  function snapshotUndo() { const p = prof(); p.undo = JSON.stringify(p.menu); }
+  /* meerdere stappen terug (hoogstens 15) */
+  function snapshotUndo() { const p = prof(); p.undos = (p.undos || []).concat(JSON.stringify(p.menu)).slice(-15); p.undo = true; }
+  function undo() { const p = prof(); if (!(p.undos || []).length) return; p.menu = JSON.parse(p.undos.pop()); p.undo = p.undos.length > 0; renderMenu(); save(); toast('Laatste wijziging is teruggezet.', false); }
+  /* korte melding onderin, met "Ongedaan maken" */
+  let toastT = 0;
+  function toast(msg, withUndo = true) {
+    const el = $('toast'); if (!el) return;
+    el.innerHTML = `<span>${esc(msg)}</span>${withUndo && prof().undos && prof().undos.length ? '<button class="small" data-act="undo">Ongedaan maken</button>' : ''}`;
+    el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 6000);
+  }
 
   /* swap */
   let SW = null;
   function openSwap(mi, ii) {
     SW = { mi, ii };
     const it = prof().menu[S.ui.day][mi].items[ii];
-    $('swaptitle').textContent = 'Vervang ' + P[it.id].n;
+    const m = prof().menu[S.ui.day][mi];
+    $('swaptitle').textContent = 'Wat wil je in plaats van ' + P[it.id].n.toLowerCase() + '?';
     $('sq').value = ''; $('swapnever').checked = false;
-    renderAlts(); $('swap').showModal(); $('sq').focus();
+    $('swapdel').hidden = m.items.length < 2;
+    renderAlts(); $('swap').showModal();
+    if (matchMedia('(pointer:fine)').matches) $('sq').focus(); else $('swap').querySelector('h3').focus();
   }
   function renderAlts() {
     const p = prof(), it = p.menu[S.ui.day][SW.mi].items[SW.ii], x = P[it.id], q = $('sq').value.trim(), mode = $('smk').checked ? 'k' : 'g';
     const kc = x.kc * it.g / 100;
+    const role = E.mealRole(p.menu[S.ui.day][SW.mi]);
     const base = ALL.filter(y => E.allowed(y, p) && y.id !== x.id);
-    const list = q ? E.search(q, base.filter(y => y.r)).slice(0, MAXHITS) : base.filter(y => y.c === x.c && (!y.nv || p.fav.includes(y.id)))
+    const fits = y => y.c === x.c && (y.r.includes(role) || x.c === 'g' || x.c === 'x');
+    const list = q ? E.search(q, base.filter(y => y.r)).slice(0, MAXHITS) : base.filter(y => fits(y) && (!y.nv || p.fav.includes(y.id)))
       .sort((a, b) => ((p.fav.includes(b.id) || p.aanbevolen.includes(b.id)) - (p.fav.includes(a.id) || p.aanbevolen.includes(a.id))) || E.score(b) - E.score(a));
-    $('alts').innerHTML = (q ? '' : '<p class="hint" style="margin:0">Zelfde soort product. Zoek om iets heel anders te kiezen.</p>') + (list.map(y => {
+    $('alts').innerHTML = (q ? '' : '<p class="hint" style="margin:0">Producten die bij deze maaltijd passen. Zoek hierboven als je iets anders wilt.</p>') + (list.map(y => {
       const g = E.round(y, mode === 'k' ? kc / y.kc * 100 : it.g);
       return `<button class="alt" data-act="alt" data-id="${y.id}"><span><b>${esc(y.n)}</b><small>${fmt(g)} g · ${fmt(y.kc * g / 100)} kcal · ${fmt(y.p * g / 100)} g eiwit${p.fav.includes(y.id) ? ' · favoriet' : ''}${p.aanbevolen.includes(y.id) ? ' · coach' : ''}</small></span><span>Kies</span></button>`;
     }).join('') || '<p class="hint">Niets gevonden.</p>');
@@ -322,9 +374,19 @@
   function doSwap(id) {
     const p = prof(), it = p.menu[S.ui.day][SW.mi].items[SW.ii];
     snapshotUndo();
-    if ($('swapnever').checked && !p.nooit.includes(it.id)) { p.nooit.push(it.id); p.fav = p.fav.filter(f => f !== it.id); }
+    const oldId = it.id, never = $('swapnever').checked;
+    if (never && !p.nooit.includes(oldId)) { p.nooit.push(oldId); p.fav = p.fav.filter(f => f !== oldId); }
     E.swapItem(p.menu, S.ui.day, SW.mi, SW.ii, id, $('smk').checked ? 'k' : 'g', p);
+    const more = never ? E.replaceEverywhere(p.menu, oldId, id, p) : 0;
     $('swap').close(); save(); renderMenu();
+    toast(`${P[oldId].n} is vervangen door ${P[id].n.toLowerCase()}${more ? ` (ook op ${more} andere plek${more > 1 ? 'ken' : ''} in je week)` : ''}.`);
+  }
+  function doRemove() {
+    const p = prof(), it = p.menu[S.ui.day][SW.mi].items[SW.ii], n = P[it.id].n;
+    snapshotUndo();
+    if (!E.removeItem(p.menu, S.ui.day, SW.mi, SW.ii, p)) return;
+    $('swap').close(); save(); renderMenu();
+    toast(`${n} is weggelaten. De rest van je dag is aangevuld.`);
   }
 
   /* stap 4 */
@@ -529,32 +591,48 @@
     switch (a) {
       case 'role': S.role = v; if (v === 'coach' && S.active !== 'me') S.coachSel = S.active; render(); break;
       case 'go': go(+v); break;
-      case 'tomenu': p.menu = null; go(3); break;
-      case 'direct': p.menu = null; p.direct = true; go(3); break;
+      case 'tomenu': go(3); break;
+      case 'direct': markStale(p); p.direct = true; go(3); break;
       case 'back2': go(2); break;
       case 'cat': S.ui.cat = v; S.ui.q = ''; $('q').value = ''; renderProds(); break;
-      case 'fav': p.fav = p.fav.includes(id) ? p.fav.filter(x => x !== id) : [...p.fav, id]; p.nooit = p.nooit.filter(x => x !== id); p.menu = null; renderProds(); save(); break;
-      case 'never': p.nooit = p.nooit.includes(id) ? p.nooit.filter(x => x !== id) : [...p.nooit, id]; p.fav = p.fav.filter(x => x !== id); p.menu = null; renderProds(); save(); break;
-      case 'autopick': p.fav = E.autopick(p); p.menu = null; renderProds(); save(); break;
+      case 'fav': p.fav = p.fav.includes(id) ? p.fav.filter(x => x !== id) : [...p.fav, id]; p.nooit = p.nooit.filter(x => x !== id); markStale(p); renderProds(); save(); break;
+      case 'never': p.nooit = p.nooit.includes(id) ? p.nooit.filter(x => x !== id) : [...p.nooit, id]; p.fav = p.fav.filter(x => x !== id); markStale(p); renderProds(); save(); break;
+      case 'autopick': p.fav = E.autopick(p); markStale(p); renderProds(); save(); break;
       case 'opencalc': p.kmode = 'calc'; $('km-calc').checked = true; showCalc(); save(); $('calcbox').open = true; $('calcbox').scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
-      case 'usecalc': { const r = E.tdee(p.calc); if (!r) break; p.kcal = r.kcal; $('kcal').value = r.kcal; p.menu = null; renderMacros(); save();
+      case 'usecalc': { const r = E.tdee(p.calc); if (!r) break; p.kcal = r.kcal; $('kcal').value = r.kcal;
+        if (!p.kg) { const g = goalKgFor(p.calc); if (g) { p.kg = g; $('kg').value = String(g).replace('.', ','); } }
+        markStale(p); renderMacros(); showKcalMsg(false); save();
         $('kcal').closest('.panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('kcal').focus({ preventScroll: true }); break; }
-      case 'usegoalkg': p.kg = +b.dataset.v; $('kg').value = p.kg; p.menu = null; renderMacros(); renderCalc(); save(); break;
+      case 'usegoalkg': p.kg = +b.dataset.v; $('kg').value = p.kg; markStale(p); renderMacros(); renderCalc(); save(); break;
       case 'openadd': $('addbox').open = true; $('np-n').value = S.ui.q; $('addbox').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('np-n').focus({ preventScroll: true }); break;
+      case 'npkj': $('np-kc').value = Math.round(+$('np-kc').value / 4.184); $('np-msg').textContent = 'Omgezet naar kcal. Klik nu op Toevoegen.'; break;
       case 'addprod': {
         const num = i => Math.max(0, +String($(i).value).replace(',', '.') || 0);
         const n = $('np-n').value.trim(), c = $('np-c').value, kc = num('np-kc'), pr = num('np-p'), k = num('np-k'), v = num('np-v'), fi = num('np-f');
         if (!n || !kc) { $('np-msg').textContent = 'Vul minimaal een naam en de kcal per 100 g in.'; break; }
         if (pr + k + v > 100) { $('np-msg').textContent = 'Eiwit, koolhydraten en vet samen kunnen niet meer dan 100 g zijn.'; break; }
+        /* kcal en macro's moeten ongeveer kloppen (4-4-9, vezels 2). Veel te hoog? Dan is vaak kJ ingevuld. */
+        const calc = pr * 4 + k * 4 + v * 9 + fi * 2;
+        if (calc > 0 && !b.dataset.force) {
+          const ratio = kc / calc;
+          if (ratio > 3.4 && ratio < 5) { $('np-msg').innerHTML = `Je vulde ${fmt(kc)} in. Dat lijkt kJ (kilojoule). In kcal is dat ongeveer ${fmt(kc / 4.184)}. <button class="linkbtn" data-act="npkj">Zet om naar ${fmt(kc / 4.184)} kcal</button>`; break; }
+          if (ratio < .75 || ratio > 1.35) { $('np-msg').innerHTML = `De kcal (${fmt(kc)}) passen niet goed bij eiwit, koolhydraten en vet (samen ongeveer ${fmt(calc)} kcal). Kijk het etiket nog eens na. <button class="linkbtn" data-act="addprod" data-force="1">Toch toevoegen</button>`; break; }
+        }
         const u = Math.round(num('np-u')), un = $('np-un').value.trim().toLowerCase().replace(/[^a-zà-ÿ' -]/g, '').slice(0, 16) || 'stuk';
         if (u && (u < 2 || u > 1000)) { $('np-msg').textContent = 'Vul bij "1 stuk weegt" een gewicht tussen 2 en 1000 g in, of laat het leeg.'; break; }
         const roles = { p: 'bld', k: 'bld', v: 'bd', g: 'ld', f: 'os', x: 'd', t: 'b' }[c];
-        const o = { id: 'eigen-' + Date.now().toString(36), n: n.slice(0, 50), c, r: roles, kc, p: pr, k, v, f: fi, pk: 500, a: 'Eigen producten', fl: 'B', dp: c === 'v' || c === 'x' || c === 't' ? 15 : 0, mx: c === 'p' ? 250 : 0, prep: 'koud', al: '', u: u || 0, un: u ? un : '' };
+        let fl = 'B' + [...document.querySelectorAll('#np-al input:checked')].map(x => x.value).join('');
+        if (/[XF]/.test(fl) && !fl.includes('V')) fl += 'V';
+        if (fl.includes('P') && !fl.includes('N')) fl += 'N';
+        if (fl.includes('M')) fl += 'Z';
+        const o = { id: 'eigen-' + Date.now().toString(36), n: n.slice(0, 50), c, r: roles, kc, p: pr, k, v, f: fi, pk: 500, a: 'Eigen producten', fl, dp: c === 'v' || c === 'x' || c === 't' ? 15 : 0, mx: c === 'p' ? 250 : 0, prep: 'koud', al: '', u: u || 0, un: u ? un : '' };
         /* per stuk: hoogstens 3 stuks per eetmoment (bij lichte stukjes, zoals een cracker, meer) */
         if (u) o.mx = u >= 30 ? u * 3 : u * 8;
         S.custom = (S.custom || []).concat(o); VP.addProduct(o);
-        p.fav.push(o.id); p.menu = null;
+        p.fav.push(o.id); markStale(p);
         ['np-n', 'np-kc', 'np-p', 'np-k', 'np-v', 'np-f', 'np-u', 'np-un'].forEach(i => $(i).value = '');
+        document.querySelectorAll('#np-al input').forEach(x => { x.checked = false; });
+        if (!E.allowed(VP.P[o.id], p)) { p.fav = p.fav.filter(f => f !== o.id); $('np-msg').textContent = `${o.n} is opgeslagen, maar past niet bij je voedingswensen. Daarom komt het niet in je menu.`; renderProds(); save(); break; }
         $('np-msg').textContent = `${o.n} staat nu in je favorieten.`; S.ui.q = o.n; $('q').value = o.n; renderProds(); save(); break;
       }
       case 'import':
@@ -571,6 +649,7 @@
         const now = p.menu[S.ui.day][mi].items[ii];
         renderMenu(); save();
         $('qtymsg').textContent = `${y.n}: ${amount(now)}. De andere porties van ${E.DAYS[S.ui.day].toLowerCase()} zijn aangepast.`;
+        toast(`${y.n}: ${amount(now)}. De rest van je dag is aangepast.`);
         const nb = document.querySelector(`[data-act="qty"][data-m="${mi}"][data-i="${ii}"][data-v="${v}"]`); if (nb && !nb.disabled) nb.focus();
         break; }
       case 'qtyreset': { snapshotUndo(); delete p.menu[S.ui.day][+b.dataset.m].items[+b.dataset.i].fix; E.fixDay(p.menu, S.ui.day, p); renderMenu(); save(); break; }
@@ -578,9 +657,10 @@
       case 'lock': { const m = p.menu[S.ui.day][+b.dataset.m]; m.locked = !m.locked; renderMenu(); save(); break; }
       case 'regen-meal': snapshotUndo(); E.regenerateMeal(p.menu, S.ui.day, +b.dataset.m, p, ++p.salt * 7 + 1); renderMenu(); save(); break;
       case 'regen-day': snapshotUndo(); E.regenerateDay(p.menu, S.ui.day, p, ++p.salt * 7 + 3); renderMenu(); save(); break;
-      case 'regen-week': snapshotUndo(); p.salt++; p.menu = E.buildWeek(p, p.salt, p.menu); renderMenu(); save(); break;
+      case 'regen-week': snapshotUndo(); p.salt++; p.menu = E.buildWeek(p, p.salt, p.menu); renderMenu(); save(); toast('Je hebt een nieuw weekmenu. Bewaarde maaltijden zijn gebleven.'); break;
       case 'fix': snapshotUndo(); E.fixDay(p.menu, S.ui.day, p); renderMenu(); save(); break;
-      case 'undo': if (p.undo) { p.menu = JSON.parse(p.undo); p.undo = null; renderMenu(); save(); } break;
+      case 'undo': undo(); break;
+      case 'swapdel': doRemove(); break;
       case 'have': p.have[id] = b.checked; save(); renderShop(); break;
       case 'picnic': picnic(); break;
       case 'pdf': pdf(v, b); break;

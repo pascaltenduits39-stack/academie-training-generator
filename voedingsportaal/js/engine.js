@@ -23,8 +23,11 @@
     5: [['Ontbijt', .22], ['Tussendoor', .09], ['Lunch', .27], ['Tussendoor', .09], ['Diner', .33]]
   };
   const ACT = { '1.2': 'Niet sportief', '1.4': 'Licht actief', '1.6': 'Sport regelmatig', '2.1': 'Krachtsport' };
-  const WENSEN = [['veg', 'Vegetarisch', 'V'], ['lf', 'Lactosevrij', 'M'], ['gf', 'Glutenvrij', 'G'],
-    ['nf', 'Notenvrij', 'N'], ['nopork', 'Geen varkensvlees', 'X'], ['nofish', 'Geen vis', 'F']];
+  /* [sleutel, tekst, vlag, groep]; groep w = wens, a = allergie. 'Geen vis' sluit ook schaal- en schelpdieren uit (die hebben ook F). */
+  const WENSEN = [['veg', 'Vegetarisch', 'V', 'w'], ['nopork', 'Geen varkensvlees', 'X', 'w'], ['nofish', 'Geen vis', 'F', 'w'],
+    ['lf', 'Lactosevrij', 'M', 'w'], ['gf', 'Glutenvrij', 'G', 'w'],
+    ['mp', 'Melk (ook geen lactosevrije zuivel)', 'Z', 'a'], ['nf', 'Noten', 'N', 'a'], ['pf', 'Pinda', 'P', 'a'], ['ef', 'Ei', 'E', 'a'],
+    ['sf', 'Soja', 'Y', 'a'], ['kf', 'Schaal- en schelpdieren', 'K', 'a']];
   const FIBER_GOAL = 30; // Gezondheidsraad: 30–40 g per dag voor volwassenen
   const FIBER_MAX = 60;  // daarboven kans op buikklachten bij wie het niet gewend is
   const fiberMax = prof => Math.max(FIBER_MAX, Math.round((+prof.kcal || 1800) / 1000 * 25));
@@ -68,6 +71,13 @@
     const total = bmr * pal;
     const floor = Math.max(o.sex === 'v' ? 1200 : 1500, Math.round(bmr * 0.9 / 50) * 50);
     let goal = total, note = '';
+    const bmi0 = kg / Math.pow(cm / 100, 2);
+    /* niet afvallen bij ondergewicht of onder de 18: dan houden we het op onderhoud */
+    if (o.doel === 'af' && (bmi0 < 18.5 || age < 18)) {
+      return { bmr: Math.round(bmr), tdee: Math.round(total), kcal: Math.round(total / 50) * 50, floor, bmi: Math.round(bmi0 * 10) / 10, weekKg: 0, blocked: true,
+        note: bmi0 < 18.5 ? 'Je gewicht is al aan de lage kant. Afvallen raden we niet aan: we rekenen met het onderhoud. Overleg met je huisarts of diëtist.'
+          : 'Onder de 18 raden we afvallen zonder begeleiding niet aan: we rekenen met het onderhoud. Overleg met je huisarts of diëtist.' };
+    }
     if (o.doel === 'af') {
       const cut = Math.min(total * (TEMPO[o.tempo] || .2), 1000);
       goal = total - cut;
@@ -239,19 +249,40 @@
     }
     return total / terms.length;
   }
+  /* merknamen en spreektaal → wat er in de database staat */
+  const QALIAS = [
+    [/^(cola|coca ?cola|pepsi)$/, 'frisdrank met suiker met cafeine'], [/(cola|pepsi).*(zero|light|max)|^(zero|cola light)$/, 'frisdrank light met cafeine'],
+    [/^(fanta|sprite|7 ?up|seven ?up|sinas|cassis|ranja)$/, 'frisdrank met suiker zonder cafeine'], [/(fanta|sprite|7 ?up).*(zero|light)/, 'frisdrank light'],
+    [/^(red ?bull|monster|energy ?drink|energiedrank)$/, 'energiedrank'], [/^(ice ?tea|lipton)$/, 'ijsthee'], [/^(spa|chaudfontaine|bronwater|water)$/, 'water 0 50 mg calcium'],
+    [/^(redbull)$/, 'energiedrank'], [/^(nutella)$/, 'chocoladepasta'], [/^(snickers|mars|twix|bounty)$/, 'candybar'], [/^(oreo|stroopwafel)$/, 'koek'],
+    [/^(big ?mac|cheeseburger|whopper)$/, 'broodje hamburger'], [/^(mcflurry)$/, 'ijs'], [/^(kfc)$/, 'kip gefrituurd'], [/^(boterham|broodje)$/, 'brood'],
+    [/^(proteine|protein|eiwit) ?(reep|bar)$/, 'eiwitreep'], [/^(proteine|protein|whey|eiwit) ?(shake|poeder)?$/, 'wei-eiwitpoeder'], [/^(skyr|ijslandse yoghurt)$/, 'skyr'], [/^melk$/, 'halfvolle melk'], [/^havermelk$/, 'haverdrink zonder suiker'], [/^amandelmelk$/, 'amandeldrink zonder suiker'], [/^sojamelk$/, 'sojadrink ongezoet'], [/^rijstmelk$/, 'rijstdrink zonder suiker'], [/^kokosmelk drink$/, 'kokosdrink']
+  ];
   function search(q, list) {
+    const nq = norm(q || '');
+    const al = QALIAS.find(([re]) => re.test(nq));
+    if (al) { const a = search0(al[1], list); const rest = search0(q, list).filter(x => !a.includes(x)); if (a.length) return [...a, ...rest]; }
+    return search0(q, list);
+  }
+  function search0(q, list) {
     /* bij een gelijke match gaat de samengestelde basislijst voor op NEVO */
     return (list || ALL).map(x => { const s = matchScore(x, q); return [x, s > 0 ? s - (x.nv ? 4 : 0) : 0]; }).filter(([, s]) => s > 0)
       .sort((a, b) => b[1] - a[1] || (a[0].nv || 0) - (b[0].nv || 0) || score(b[0]) - score(a[0])).map(([x]) => x);
   }
 
   /* ---------- doelen en filters ---------- */
+  /* veilige grenzen voor een zelf ingevuld caloriedoel; daaronder of daarboven alleen met begeleiding */
+  const KCAL_MIN = 1200, KCAL_MAX = 4000;
+  const clampKcal = k => Math.min(KCAL_MAX, Math.max(KCAL_MIN, Math.round(+k || 1800)));
+  /* eiwit: g per kg streefgewicht, maar nooit meer dan 35% van de calorieën (anders blijft er te weinig over voor koolhydraten en vet) */
+  const PROT_MAX_PCT = .35;
   function targets(prof) {
-    const kc = +prof.kcal || 1800;
-    const pr = Math.round((+prof.kg || 80) * (+prof.act || 1.6));
+    const kc = clampKcal(prof.kcal);
+    const prWant = Math.round((+prof.kg || 80) * (+prof.act || 1.6));
+    const pr = Math.min(prWant, Math.round(kc * PROT_MAX_PCT / 4));
     const fat = Math.round(kc * .3 / 9);
     const carb = Math.max(0, Math.round((kc - pr * 4 - fat * 9) / 4));
-    return { kc, pr, fat, carb, fib: FIBER_GOAL, proteinPct: Math.round(pr * 4 / kc * 100) };
+    return { kc, pr, fat, carb, fib: FIBER_GOAL, proteinPct: Math.round(pr * 4 / kc * 100), prCapped: pr < prWant, prWant };
   }
   function allowed(x, prof) {
     const w = prof.wensen || {};
@@ -268,15 +299,58 @@
   /* NEVO-producten (nv) alleen als de gebruiker ze zelf kiest; de basis komt uit de samengestelde lijst */
   const pool = (prof, c, role) => ALL.filter(x => x.c === c && x.r.includes(role) && allowed(x, prof) && (!x.nv || preferred(x, prof)));
 
+  /* Basismenu zonder favorieten: gewone Nederlandse supermarktproducten, per soort en eetmoment, in volgorde van voorkeur.
+     Tweede lijst (VEGA) alleen als de eerste door wensen of allergieën (bijna) leeg is. Geen poeders, seitan of glutenvrije varianten
+     tenzij de wens dat vraagt (glutenvrij valt dan vanzelf terug op de glutenvrije producten in VEGA/top-lijst). */
+  const STARTER = {
+    p: { o: ['kwark', 'yog', 'skyr', 'grk'], b: ['kaas', 'kipbel', 'ei', 'kalkbel', 'hut'], l: ['kip', 'ei', 'ton', 'kalk'], d: ['kip', 'geh', 'zalm', 'kab', 'kalk', 'vhaas'], s: ['kwark', 'yog', 'hut'] },
+    k: { o: ['hav', 'mues'], b: ['vbrood', 'mbrood', 'rog'], l: ['rijst', 'cous', 'wrijst'], d: ['aard', 'rijst', 'pasta', 'kriel', 'zoet'] },
+    g: { b: ['kom', 'tom', 'papr', 'cherr'], l: ['sla', 'tom', 'kom', 'papr', 'wort'], d: ['brocc', 'sper', 'wort', 'bloem', 'papr', 'cour', 'spin', 'dvmix'], s: ['wort', 'cherr', 'kom'] },
+    f: { o: ['blauw', 'aardb', 'ban', 'rood'], s: ['app', 'ban', 'mand', 'druif'] },
+    v: { o: ['aman', 'wal'], b: ['halv', 'pkaas', 'avo'], l: ['olie', 'avo'], d: ['olie'], s: ['aman', 'wal', 'pinda'] }
+  };
+  const VEGA = {
+    p: { o: ['soy', 'lvk', 'lvy'], b: ['ei', 'hum', 'hut'], l: ['ei', 'kik', 'lin', 'tofu'], d: ['ei', 'lin', 'kik', 'tofu', 'vgeh', 'vkip', 'wb'], s: ['soy', 'lvy', 'eda'] },
+    k: { o: ['gfhav'], b: ['gfbr'], l: ['quin', 'basm'], d: ['gfpasta', 'basm', 'quin'] },
+    v: { o: ['chia', 'pompp'], b: ['avo', 'hum'], s: ['pompp', 'zonp'] }
+  };
+  /* hoeveel basisproducten per soort: weinig afwisseling = minder verschillende boodschappen */
+  const STARTN = { laag: 2, normaal: 3, hoog: 6, vast: 3 };
+  function starters(prof, c, role) {
+    const ok = id => P[id] && P[id].c === c && P[id].r.includes(role) && allowed(P[id], prof);
+    let ids = ((STARTER[c] || {})[role] || []).filter(ok);
+    if (ids.length < 2) ids = [...new Set([...ids, ...((VEGA[c] || {})[role] || []).filter(ok)])];
+    return ids.slice(0, STARTN[prof.variatie] || 3).map(id => P[id]);
+  }
+  /* lekkernij of snack (donut, chips, frikandel): hoogstens 1 per dag en 3 per week, ook als hij favoriet is */
+  const TREAT_RE = /frikandel|kroket|bitterbal|snack|nugget|kaassouf|loempia|saucijzen|frituur|gefrituurd|patat|friet|pizza|donut|chips|koek|gebak|taart|snoep|chocolade|candybar|reep|ijs\b|vla\b|toetje|frisdrank|cola|limonade|bier|wijn/i;
+  const isTreat = x => x.fl.includes('B') && (x.a === 'Snacks en snoep' || TREAT_RE.test(x.n));
+  const TREAT_WEEK = 3;
   function choose(prof, c, role, seed, used) {
     const all = pool(prof, c, role);
     if (!all.length) return null;
     const pref = all.filter(x => preferred(x, prof));
-    const src = pref.length ? pref : (c === 'x' || c === 't') ? [] : all.sort((a, b) => score(b) - score(a)).slice(0, 5);
+    let src = pref;
+    if (!src.length && c !== 'x' && c !== 't') {
+      src = starters(prof, c, role);
+      if (!src.length) src = all.filter(x => !x.fl.includes('B')).sort((a, b) => score(b) - score(a)).slice(0, 3);
+      if (!src.length) src = all.sort((a, b) => score(b) - score(a)).slice(0, 3);
+    }
+    if (!src.length) return null;
+    if (used.treat || used.noTreat || (used.wk && used.wk.treats >= TREAT_WEEK)) {
+      let noT = src.filter(x => !isTreat(x));
+      if (!noT.length) noT = starters(prof, c, role).filter(x => !isTreat(x));  // alleen lekkernijen als favoriet: dan een gewoon basisproduct
+      src = noT;
+    }
+    /* weekgrenzen: eieren hoogstens 4 maaltijden, tonijn 2 (kwik), elk ander eiwitproduct 5 */
+    if (used.wk && c === 'p') { const lim = id => id === 'ei' ? 4 : /^ton|tonijn/i.test(P[id].n) ? 2 : 5; const ok = src.filter(x => (used.wk.cnt[x.id] || 0) < lim(x.id)); if (ok.length) src = ok; }
     if (!src.length) return null;
     const fresh = src.filter(x => !used.has(x.id));
     const cand = fresh.length ? fresh : src;
-    return cand[Math.abs(seed) % cand.length].id;
+    const pick = cand[Math.abs(seed) % cand.length];
+    if (isTreat(pick)) { used.treat = true; if (used.wk) used.wk.treats++; }
+    if (used.wk && c === 'p') used.wk.cnt[pick.id] = (used.wk.cnt[pick.id] || 0) + 1;
+    return pick.id;
   }
 
   /* ---------- porties ---------- */
@@ -288,10 +362,11 @@
     /* fruit vult soms een tussendoortje aan: hoogstens 2 stuks of 2 schaaltjes (gedroogd: 3 handjes) */
     if (x.c === 'f') return x.u ? Math.max(x.u * 2, x.u >= 40 ? 0 : x.u * 6) : Math.max(minG(x), x.dp ? x.dp * 3 : 250);
     if (x.u) return Math.max(x.u, x.c === 'k' ? Math.min(x.u * (x.u >= 30 ? 5 : 4), Math.max(x.mx || x.u * 4, mkc * .5 / (x.kc / 100))) : x.mx || x.u * 4);
-    const cap = x.kc > 200 ? mkc * .55 / (x.kc / 100) : x.c === 'p' ? Math.max(x.mx || 300, mkc * .6 / (x.kc / 100)) : x.c === 'k' ? Math.min(600, Math.max(400, mkc * .5 / (x.kc / 100))) : 400;
-    if (x.mx && x.kc > 200 && x.c === 'p') return Math.min(x.mx * 1.5, cap);
-    if (x.mx) return Math.max(minG(x), Math.min(cap, x.mx * 1.6));
-    return Math.max(minG(x), Math.min(cap, x.c === 'p' ? 500 : cap));
+    let cap = x.kc > 200 ? mkc * .55 / (x.kc / 100) : x.c === 'p' ? Math.max(x.mx || 300, mkc * .6 / (x.kc / 100)) : x.c === 'k' ? Math.min(600, Math.max(400, mkc * .5 / (x.kc / 100))) : 400;
+    /* nooit meer dan 2½ normale portie (groente 3): geen 640 g kwark of 400 g maïs op één bord */
+    cap = Math.min(cap, portion(x).g * (x.c === 'g' ? 3 : x.c === 'p' ? 3 : 2.5) * Math.min(1.8, Math.max(1, mkc / 600)));  // grotere maaltijd, iets grotere grens
+    if (x.mx) cap = Math.min(cap, x.mx * 1.6);
+    return Math.max(minG(x), cap);
   }
   function round(x, g) {
     if (x.u) return Math.max(1, Math.round(g / x.u)) * x.u;
@@ -335,7 +410,7 @@
     const diff = T - totals(meal.items).kc;
     if (fat && Math.abs(diff) > T * .03) {
       const x = P[fat.id], d = x.dp || 15;
-      fat.g = round(x, Math.min(d * 3 * fs, Math.max(d * .5, fat.g + diff / (x.kc / 100))));
+      fat.g = round(x, Math.min(d * 2 * Math.min(fs, 1), Math.max(d * .5, fat.g + diff / (x.kc / 100))));  // hoogstens 2 normale porties vet
     }
   }
   /* verdeel wat een maaltijd niet haalt over de andere (niet vastgezette) maaltijden van die dag */
@@ -378,8 +453,8 @@
   function seedFor(prof, type, d, i, salt) {
     const v = prof.variatie || 'normaal';
     if (v === 'laag') return (type === 'Diner' ? d % 3 : 0) + salt;
-    if (v === 'hoog') return d * 5 + i * 3 + salt;
-    return d + i + salt;
+    if (v === 'hoog') return d + i * 7 + salt;            // elke dag de volgende uit de lijst
+    return Math.floor(d / 2) + i + salt;                 // normaal: om de twee dagen iets anders
   }
   const hasPref = (prof, c, role) => pool(prof, c, role).some(x => preferred(x, prof));
 
@@ -405,6 +480,8 @@
 
   function buildMeal(prof, type, share, d, i, salt, used) {
     const m = { type, share, locked: false, items: [], style: pickStyle(prof, type, d, salt) };
+    /* bij 'elke dag hetzelfde' wordt deze maaltijd 7× gekopieerd: dan geen lekkernij erin (die mag bij het diner) */
+    used.noTreat = vast(prof) && type !== 'Diner';
     const s = seedFor(prof, type, d, i, salt);
     const add = (c, role, r, seed, two) => {
       const id = choose(prof, c, role, seed, used);
@@ -416,7 +493,12 @@
     switch (m.style) {
       case 'bowl': add('p', 'o', 'P', s); add('k', 'o', 'K', s * 2 + 1); add('f', 'o', '', s + 2); add('v', 'o', '', s + 3); break;
       case 'brood': add('k', 'b', 'K', s * 2 + 1); add('p', 'b', 'P', s); add('g', 'b', '', s + 2);
-        if (hasPref(prof, 'v', 'b')) add('v', 'b', '', s + 3);
+        if (hasPref(prof, 'v', 'b')) {
+          /* zoet smeersel (pindakaas, notenpasta) niet onder hartig beleg (kaas, vleeswaren, ei, vis) */
+          const pr = m.items.find(i => P[i.id].c === 'p'), hartig = pr && !/pindakaas|notenpasta|kwark|yoghurt/.test(P[pr.id].n.toLowerCase());
+          const id = add('v', 'b', '', s + 3);
+          if (id && hartig && /pindakaas|notenpasta|amandelpasta|chocopasta|chocoladepasta/.test(P[id].n.toLowerCase())) m.items = m.items.filter(i => i.id !== id);
+        }
         if (hasPref(prof, 't', 'b') && s % 2 === 0) add('t', 'b', '', s + 4); break;
       case 'warm': add('p', 'l', 'P', s); add('k', 'l', 'K', s * 2 + 1); add('g', 'l', '', s + 2); add('v', 'l', '', s + 3); break;
       case 'diner': {
@@ -427,9 +509,11 @@
       }
       case 'snackP': add('p', 's', 'P', s); add('f', 's', '', s + 1); break;
       case 'snackV': add('f', 's', '', s + 1); add('v', 's', '', s + 3); break;
-      case 'snackK': add('k', 's', 'K', s); if (hasPref(prof, 'p', 's')) add('p', 's', 'P', s + 1); break;
+      case 'snackK': { const hasK = add('k', 's', 'K', s); if (!hasK || hasPref(prof, 'p', 's')) add('p', 's', 'P', s + 1); if (!m.items.length) add('f', 's', '', s + 1); break; }
       case 'rest': break; // gevuld door syncLeftovers
     }
+    /* nog steeds leeg (alles weggefilterd)? dan een stuk fruit of een gewone eiwitsnack */
+    if (!m.items.length && type === 'Tussendoor') { add('f', 's', '', s + 1) || add('p', 's', 'P', s); }
     /* snack zonder eiwitbron? dan wordt het fruit of de noot de schaalbare component */
     if (!m.items.some(x => x.r) && m.items.length) m.items[0].r = 'K';
     return m;
@@ -470,8 +554,9 @@
 
   function buildWeek(prof, salt = 0, prev = null) {
     const sh = structure(prof);
+    const wk = { treats: 0, cnt: {} };
     const menu = DAYS.map((_, d) => {
-      const used = new Set();
+      const used = new Set(); used.wk = wk;
       const day = sh.map(([type, share], i) => {
         const old = prev && prev[d] && prev[d][i];
         if (old && old.locked && old.type === type) { old.items.forEach(it => P[it.id].c === 'p' && used.add(it.id)); return old; }
@@ -487,6 +572,7 @@
   function regenerateMeal(menu, d, mi, prof, salt) {
     const day = menu[d], old = day[mi];
     const used = new Set(day.filter((_, i) => i !== mi).flatMap(m => m.items.map(i => i.id)));
+    used.treat = day.some((m, i) => i !== mi && m.items.some(it => isTreat(P[it.id])));
     let m = buildMeal(prof, old.type, old.share, d, mi, salt, used);
     if (m.style === 'rest') m = buildMeal({ ...prof, restjes: false }, old.type, old.share, d, mi, salt, used);
     day[mi] = m;
@@ -507,6 +593,28 @@
     if ((it.r === 'P' && y.c !== 'p') || (it.r === 'K' && y.c !== 'k')) it.r = '';
     if (menu[d][mi].style === 'rest') menu[d][mi].style = 'warm';
     if (vast(prof) && !keepsOwn(menu[d][mi])) { delete menu[d][mi].copy; syncVast(menu, d, prof); } else syncLeftovers(menu, prof);
+  }
+
+  /* rol (o b l d s) van een maaltijd, voor passende ruilproducten */
+  const MEAL_ROLE = { bowl: 'o', brood: 'b', warm: 'l', rest: 'l', diner: 'd' };
+  const mealRole = m => m.type === 'Tussendoor' ? 's' : MEAL_ROLE[m.style] || (m.type === 'Diner' ? 'd' : m.type === 'Ontbijt' ? 'o' : 'l');
+  /* product weglaten: de rest van de dag vult het weer aan. De laatste product van een maaltijd blijft staan. */
+  function removeItem(menu, d, mi, ii, prof) {
+    const m = menu[d][mi];
+    if (m.items.length < 2) return false;
+    const [gone] = m.items.splice(ii, 1);
+    if (gone.r && !m.items.some(i => i.r)) { const nx = m.items.find(i => P[i.id].c === gone.r.toLowerCase()) || m.items[0]; nx.r = gone.r; }
+    if (m.style === 'rest') m.style = 'warm';
+    balance(menu[d], prof);
+    if (vast(prof) && !keepsOwn(m)) { delete m.copy; syncVast(menu, d, prof); } else syncLeftovers(menu, prof);
+    return true;
+  }
+  /* "dit product nooit meer": vervang het in de hele week (vastgezette maaltijden blijven) */
+  function replaceEverywhere(menu, oldId, newId, prof) {
+    let n = 0;
+    menu.forEach((day, d) => day.forEach((m, mi) => { if (m.locked) return; m.items.forEach((it, ii) => { if (it.id === oldId) { swapItem(menu, d, mi, ii, newId, 'k', prof); n++; } }); }));
+    menu.forEach(day => balance(day, prof));
+    return n;
   }
 
   /* stap voor de − en + knoppen: 1 stuk, 1 keukenmaat (plak, eetlepel, schaaltje) of 10–25 g */
@@ -564,16 +672,22 @@
   const low = x => x.n.replace(/\s*\(.*\)/, '').toLowerCase();
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const join = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' en ' + a[a.length - 1] : a[0] || '';
+  /* lidwoord: het brood, het eiwit, het gehakt; de rest 'de' (meervoud is altijd 'de') */
+  const HET = /(brood|eiwit|poeder|gehakt|vlees|beleg|ijs|ei|water|fruit|graan|zaad|deeg|filet americain|broodje)$/;
+  const lw = n => HET.test(n) && !/eieren$/.test(n) ? 'het ' + n : 'de ' + n;
+  const NOCUT = /sla\b|slamix|rucola|spinazie|veldsla|cherrytomaat|cherrytomaten|taug|kiemen|edamame|doperwt|mais|maïs|diepvries/;
+  const prepRaw = n => NOCUT.test(n) ? `Was ${lw(n)} en laat uitlekken.` : `Was en snijd ${lw(n)}.`;
+  const SPREAD = /halvarine|margarine|boter|roomboter|pindakaas|notenpasta|hummus|smeerkaas|roomkaas|zuivelspread/;
   function prepStep(x, oil) {
     const [m, t] = (x.prep || 'rauw').split(':'), n = low(x);
     switch (m) {
-      case 'pan': return `Bak de ${n} in ca. ${t} minuten gaar in een koekenpan${oil ? ' met de olijfolie' : ''}.`;
-      case 'oven': return `Leg de ${n} in een ovenschaal en bak ca. ${t} minuten op 200 °C.`;
-      case 'kook': return `Kook de ${n} in ca. ${t} minuten gaar.`;
-      case 'stoom': return `Stoom of kook de ${n} ca. ${t} minuten beetgaar.`;
-      case 'wok': return `Roerbak de ${n} ca. ${t} minuten${oil ? ' in de olijfolie' : ''}.`;
-      case 'blik': return `Spoel de ${n} af en laat uitlekken.`;
-      case 'rauw': return x.c === 'g' ? `Was en snijd de ${n}.` : x.c === 'f' ? `Snijd de ${n} in stukjes.` : `Schep de ${n} in een kom.`;
+      case 'pan': return `Bak ${lw(n)} in ca. ${t} minuten gaar in een koekenpan${oil ? ' met de olijfolie' : ''}.`;
+      case 'oven': return `Leg ${lw(n)} in een ovenschaal en bak ca. ${t} minuten op 200 °C.`;
+      case 'kook': return `Kook ${lw(n)} in ca. ${t} minuten gaar.`;
+      case 'stoom': return `Stoom of kook ${lw(n)} ca. ${t} minuten beetgaar.`;
+      case 'wok': return `Roerbak ${lw(n)} ca. ${t} minuten${oil ? ' in de olijfolie' : ''}.`;
+      case 'blik': return `Spoel ${lw(n)} af en laat uitlekken.`;
+      case 'rauw': return x.c === 'g' ? prepRaw(n) : x.c === 'f' ? (NOCUT.test(n) || /bes|bessen|druif|druiven/.test(n) ? `Was ${lw(n)}.` : `Snijd ${lw(n)} in stukjes.`) : `Schep ${lw(n)} in een kom.`;
       default: return '';
     }
   }
@@ -584,7 +698,7 @@
     const oil = v.find(o => o.id === 'olie');
     if (meal.style === 'rest' && meal.from != null && menu && menu[meal.from].some(m => m.type === 'Diner')) {
       const src = menu[meal.from].find(m => m.type === 'Diner');
-      return { title: 'Restje: ' + recipe(src, menu).title, steps: [`Kook dit gerecht op ${DAYS[meal.from].toLowerCase()} dubbel. Warm het restje op of eet het koud.`] };
+      return { title: 'Restje: ' + recipe(src, menu).title, steps: [`Kook dit gerecht op ${DAYS[meal.from].toLowerCase()} dubbel.`, `Laat het restje snel afkoelen en bewaar het afgedekt in de koelkast. Warm het goed door (tot het dampt) of eet het koud.${meal.items.some(i => /rijst/.test(P[i.id].n.toLowerCase())) ? ' Met rijst: eet het binnen 1 dag op.' : ''}`] };
     }
     if (/^snack/.test(meal.style) || meal.type === 'Tussendoor') {
       return { title: cap(join(items.map(low))), steps: [] };
@@ -593,10 +707,10 @@
       const title = `Bowl met ${join([p, k, f].filter(Boolean).map(low))}`;
       const st = [];
       const oats = k && /hav|spelt/.test(k.id);
-      if (p && /whey|erwtp/.test(p.id)) st.push(`Kook de ${k ? low(k) : 'havermout'} 3 minuten in water en roer het ${low(p)} erdoor.`);
+      if (p && /whey|erwtp/.test(p.id)) st.push(`Kook ${k ? lw(low(k)) : 'de havermout'} 3 minuten in water en roer ${lw(low(p))} erdoor.`);
       else {
-        if (p) st.push(`Schep de ${low(p)} in een kom.`);
-        if (k) st.push(`Roer de ${low(k)} erdoor.${oats ? ' Liever warm? Kook de havermout eerst 3 minuten in water.' : ''}`);
+        if (p) st.push(`Schep ${lw(low(p))} in een kom.`);
+        if (k) st.push(`Roer ${lw(low(k))} erdoor.${oats ? ' Liever warm? Kook de havermout eerst 3 minuten in water.' : ''}`);
       }
       const top = [f, ...v].filter(Boolean).map(low);
       if (top.length) st.push(`Top af met ${join(top)}.`);
@@ -607,21 +721,24 @@
       const st = [];
       if (p && /^pan/.test(p.prep)) st.push(prepStep(p, false));
       if (p && p.prep === 'blik') st.push(prepStep(p));
-      if (g.length) st.push(`Was en snijd de ${join(g.map(low))}.`);
-      st.push(`Beleg de ${k ? low(k) : 'boterham'} met ${join([p, ...g, ...v].filter(Boolean).map(i => 'de ' + low(i)))}.`);
+      g.forEach(y => st.push(prepRaw(low(y))));
+      const spread = v.filter(o => SPREAD.test(low(o))), top = [p, ...g, ...v.filter(o => !spread.includes(o))].filter(Boolean);
+      const bread = k ? lw(low(k)) : 'de boterhammen';
+      if (spread.length) st.push(`Besmeer ${bread} met ${join(spread.map(low))}${top.length ? ` en beleg met ${join(top.map(i => lw(low(i))))}` : ''}.`);
+      else st.push(`Beleg ${bread} met ${join(top.map(i => lw(low(i))))}.`);
       return { title, steps: st };
     }
     /* warme lunch of diner */
     const raw = g.length && g.every(y => y.prep === 'rauw');
     const title = raw && meal.style === 'warm'
       ? `Salade met ${join([p, k].filter(Boolean).map(low))}`
-      : `${p ? p.n.replace(/\s*\(.*\)/, '') : cap(low(k || items[0]))} met ${join([k, ...g].filter(Boolean).map(low))}`;
+      : p ? `${p.n.replace(/\s*\(.*\)/, '')} met ${join([k, ...g].filter(Boolean).map(low))}` : `${cap(low(k || items[0]))} met ${join(g.filter(y => y !== (k || items[0])).map(low)) || 'groente'}`;
     const st = [];
     if (k && k.prep !== 'koud') st.push(prepStep(k, false));
     if (p) st.push(prepStep(p, !!oil));
     g.forEach(y => st.push(prepStep(y, !!oil && !(p && /^pan|^wok/.test(p.prep)))));
-    x.forEach(y => st.push(`Voeg de ${low(y)} toe en laat even meewarmen.`));
-    v.filter(o => o.id !== 'olie').forEach(o => st.push(`Maak af met de ${low(o)}.`));
+    x.forEach(y => st.push(`Voeg ${lw(low(y))} toe en laat even meewarmen.`));
+    v.filter(o => o.id !== 'olie').forEach(o => st.push(`Maak af met ${lw(low(o))}.`));
     if (oil && !(p && /^pan|^wok/.test(p.prep)) && !g.some(y => /^wok/.test(y.prep))) st.push('Besprenkel met de olijfolie.');
     st.push('Breng op smaak met peper en kruiden naar keuze.');
     return { title, steps: st.filter(Boolean) };
@@ -636,19 +753,18 @@
     if (!hasPref(prof, 'g', 'd')) miss.push('groente voor het diner');
     return miss;
   }
+  /* "Kies een basis voor mij": de gewone basisproducten (zelfde als het menu zonder favorieten) */
   function autopick(prof) {
-    const top = (c, n) => ALL.filter(x => x.c === c && !x.nv && allowed(x, prof) && !x.fl.includes('B')).sort((a, b) => score(b) - score(a)).slice(0, n).map(x => x.id);
-    const w = prof.wensen || {};
-    const basics = [w.lf ? 'lvk' : 'kwark', w.gf ? 'gfhav' : 'hav', w.gf ? 'gfbr' : 'vbrood', 'ei', 'rijst', 'aard', 'olie', 'tom', 'brocc', 'ban'];
-    const add = [...top('p', 6), ...top('k', 3), ...top('v', 3), ...top('g', 5), ...top('f', 3), ...basics];
+    const add = [];
+    for (const c of ['p', 'k', 'v', 'g', 'f']) for (const role of ['o', 'b', 'l', 'd', 's']) starters({ ...prof, variatie: 'normaal' }, c, role).forEach(x => add.push(x.id));
     return [...new Set([...(prof.fav || []), ...add])].filter(id => P[id] && allowed(P[id], prof));
   }
 
   VP.engine = {
-    DAYS, SHARES, ACT, WENSEN, FIBER_GOAL, FIBER_MAX, fiberMax, PAL, TEMPO,
+    DAYS, SHARES, ACT, WENSEN, KCAL_MIN, KCAL_MAX, clampKcal, FIBER_GOAL, FIBER_MAX, fiberMax, PAL, TEMPO,
     struct, structure, mealCount, tdee, search, matchScore, norm, portion, measure, hardCap, amountStep, setAmount, plural,
     targets, allowed, score, totals, solve, balance, round,
-    buildWeek, syncVast, regenerateMeal, regenerateDay, swapItem, fixDay, syncLeftovers,
+    buildWeek, syncVast, regenerateMeal, removeItem, replaceEverywhere, mealRole, regenerateDay, swapItem, fixDay, syncLeftovers,
     dayStatus, shopping, recipe, coverage, autopick
   };
   if (typeof module !== 'undefined') module.exports = VP;
