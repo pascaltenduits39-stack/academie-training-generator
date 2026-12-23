@@ -119,6 +119,9 @@ label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .item b{font-weight:600}
 .item small{color:var(--mute);font-size:13px;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.iact{display:flex;gap:6px;align-items:center}.qty{display:inline-flex;gap:2px}.qty button{min-width:34px;padding-left:0;padding-right:0;font-size:16px;line-height:1}
+.item small.fixed{color:var(--ok);font-weight:600}.linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;min-height:0}
 .mact{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .mact button[aria-pressed=true]{background:var(--deep);color:var(--deepink);border-color:var(--deep)}
 details{margin-top:10px}
@@ -327,6 +330,11 @@ details.calc[open] summary{margin-bottom:8px}
    <div><label for="np-v" class="f">Vet (g)</label><input id="np-v" type="number" inputmode="decimal" min="0" max="100"></div>
    <div><label for="np-f" class="f">Vezels (g)</label><input id="np-f" type="number" inputmode="decimal" min="0" max="100"></div>
   </div>
+  <p class="hint" style="margin:12px 0 4px">Eet je dit per stuk, zoals een reep of een broodje? Vul dan in hoeveel 1 stuk weegt (staat vaak op de verpakking). Dan rekent je menu in hele stuks.</p>
+  <div class="row3">
+   <div><label for="np-u" class="f">1 stuk weegt (g)</label><input id="np-u" type="number" inputmode="decimal" min="0" max="1000" placeholder="bijv. 45"></div>
+   <div style="grid-column:span 2"><label for="np-un" class="f">Naam van 1 stuk (mag leeg)</label><input id="np-un" maxlength="16" autocomplete="off" placeholder="bijv. reep, broodje, bakje"></div>
+  </div>
   <div class="row f"><button data-act="addprod">Toevoegen</button><span class="hint" id="np-msg" aria-live="polite"></span></div>
  </details>
  <p class="demo" style="margin-top:14px">Voedingswaarden zijn gemiddelden per 100 g, uit onze basislijst en het Nederlands Voedingsstoffenbestand (NEVO, RIVM). Producten uit NEVO komen alleen in je menu als je ze zelf kiest.</p>
@@ -334,6 +342,7 @@ details.calc[open] summary{margin-bottom:8px}
 
 <section id="s3" class="band" hidden><div class="wrap">
  <div id="directnote"></div>
+ <p class="sr" id="qtymsg" aria-live="polite"></p>
  <div class="row between">
   <h2>Je weekmenu</h2>
   <div class="row">

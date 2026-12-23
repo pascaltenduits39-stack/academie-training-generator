@@ -142,7 +142,19 @@
   /* meervouden; 'smeer' wordt geschreven als "voor 1 snee" (smeersel en beleg voor zoveel boterhammen) */
   const MV = { eetlepel: 'eetlepels', theelepel: 'theelepels', snee: 'sneden', avocado: "avocado's", handje: 'handjes', portie: 'porties', blokje: 'blokjes',
     schaaltje: 'schaaltjes', schep: 'scheppen', bol: 'bollen', glas: 'glazen', glaasje: 'glaasjes', plak: 'plakken', kom: 'kommen', stuk: 'stuks',
-    pizza: "pizza's", wrap: 'wraps', bolletje: 'bolletjes', tomaat: 'tomaten', paprika: "paprika's", komkommer: 'komkommers', teentje: 'teentjes', ui: 'uien' };
+    pizza: "pizza's", wrap: 'wraps', bolletje: 'bolletjes', tomaat: 'tomaten', paprika: "paprika's", komkommer: 'komkommers', teentje: 'teentjes', ui: 'uien',
+    ei: 'eieren', reep: 'repen', appel: 'appels', peer: 'peren', perzik: 'perziken', kiwi: "kiwi's", pruim: 'pruimen', abrikoos: 'abrikozen', vijg: 'vijgen',
+    kaki: "kaki's", dadel: 'dadels', passievrucht: 'passievruchten', mispel: 'mispels', banaan: 'bananen', mandarijn: 'mandarijnen', sinaasappel: 'sinaasappels',
+    'soufflé': 'soufflés', croissant: 'croissants', bonbon: 'bonbons', pannenkoek: 'pannenkoeken', 'crêpe': "crêpes", wafel: 'wafels', kroket: 'kroketten', frikandel: 'frikandellen', punt: 'punten',
+    cracker: 'crackers', 'knäcke': "knäckes", beschuit: 'beschuiten', rijstwafel: 'rijstwafels', pita: "pita's", broodje: 'broodjes', bakje: 'bakjes',
+    zakje: 'zakjes', flesje: 'flesjes', beker: 'bekers', blik: 'blikken', pak: 'pakken', koek: 'koeken', stuk: 'stuks' };
+  /* meervoud van een eenheid; onbekend woord: regels voor -je, -el, -er, klinker, anders null */
+  function plural(w) {
+    if (MV[w]) return MV[w];
+    if (/(je|el|er|em|en|ie)$/.test(w)) return w + 's';
+    if (/[aiouy]$/.test(w)) return w + "'s";
+    return null;
+  }
   const FR = { .25: '¼', .5: '½', .75: '¾' };
   /* aantal als keukentaal: ¼, ½, 1, 1½, 2 … */
   const roundQ = n => n < 1 ? Math.round(n * 4) / 4 : Math.round(n * 2) / 2;
@@ -152,7 +164,7 @@
   }
   function unitText(n, unit, suffix) {
     const c = count(n); if (!c) return '';
-    const word = roundQ(n) >= 2 ? (MV[unit] || unit) : unit;  // 1½ eetlepel, 2 eetlepels
+    const word = roundQ(n) >= 2 ? (plural(unit) || unit) : unit;  // 1½ eetlepel, 2 eetlepels
     return (unit === 'smeer' ? `voor ${c} ${roundQ(n) >= 2 ? 'sneden' : 'snee'}` : `${c} ${word}`) + (suffix || '');
   }
   const portieCache = new Map();
@@ -299,10 +311,11 @@
   /* Los de porties op: eiwitbron (P) en koolhydraatbron (K) zo dat de maaltijd
      tegelijk op calorie- en eiwitdoel uitkomt (2×2 stelsel), binnen realistische grenzen. */
   function solve(meal, T, Pt) {
-    const fixed = meal.items.filter(i => !i.r);
-    const Pi = meal.items.find(i => i.r === 'P'), Ki = meal.items.find(i => i.r === 'K');
+    /* i.fix: hoeveelheid die de gebruiker zelf heeft ingesteld; die blijft staan en de rest past zich aan */
+    const fixed = meal.items.filter(i => !i.r || i.fix);
+    const Pi = meal.items.find(i => i.r === 'P' && !i.fix), Ki = meal.items.find(i => i.r === 'K' && !i.fix);
     const fs = meal.fs || 1;
-    fixed.forEach(i => { const x = P[i.id]; if (x.c === 'v') i.g = round(x, (x.dp || 15) * fs); });
+    fixed.forEach(i => { const x = P[i.id]; if (x.c === 'v' && !i.fix) i.g = round(x, (x.dp || 15) * fs); });
     const F = totals(fixed);
     const clamp = (x, g) => Math.min(maxG(x, T), Math.max(minG(x), g));
     if (Pi && Ki) {
@@ -318,7 +331,7 @@
     } else if (Pi) { const a = P[Pi.id]; Pi.g = round(a, clamp(a, (T - F.kc) / (a.kc / 100))); }
     else if (Ki) { const b = P[Ki.id]; Ki.g = round(b, clamp(b, (T - F.kc) / (b.kc / 100))); }
     /* restverschil opvangen met de vetbron: tussen de helft en drie keer de standaardportie */
-    const fat = fixed.find(i => P[i.id].c === 'v');
+    const fat = fixed.find(i => P[i.id].c === 'v' && !i.fix);
     const diff = T - totals(meal.items).kc;
     if (fat && Math.abs(diff) > T * .03) {
       const x = P[fat.id], d = x.dp || 15;
@@ -345,7 +358,7 @@
     const fib0 = totals(day.flatMap(m => m.items)).f, fmax = fiberMax(prof);
     if (fib0 > fmax) {
       const k = Math.max(.6, fmax / fib0);
-      free.forEach(m => m.items.forEach(i => { const x = P[i.id]; if (!i.r && (x.c === 'g' || x.c === 'f') && !x.u) i.g = round(x, i.g * k); }));
+      free.forEach(m => m.items.forEach(i => { const x = P[i.id]; if (!i.r && !i.fix && (x.c === 'g' || x.c === 'f') && !x.u) i.g = round(x, i.g * k); }));
     }
     run();
     /* vet bijsturen: te veel vet → kleinere vetporties (koolhydraten vullen aan), te weinig → grotere */
@@ -490,9 +503,30 @@
     const g = mode === 'g' ? it.g : x.kc * it.g / 100 / y.kc * 100;
     it.g = round(y, g);
     it.id = newId;
+    delete it.fix;
     if ((it.r === 'P' && y.c !== 'p') || (it.r === 'K' && y.c !== 'k')) it.r = '';
     if (menu[d][mi].style === 'rest') menu[d][mi].style = 'warm';
     if (vast(prof) && !keepsOwn(menu[d][mi])) { delete menu[d][mi].copy; syncVast(menu, d, prof); } else syncLeftovers(menu, prof);
+  }
+
+  /* stap voor de − en + knoppen: 1 stuk, 1 keukenmaat (plak, eetlepel, schaaltje) of 10–25 g */
+  function amountStep(x, g) {
+    if (x.u) return x.u;
+    const p = portion(x);
+    if (p.unit !== 'portie' && p.ug >= 5) return p.ug;
+    return g >= 200 ? 25 : 10;
+  }
+  /* hoeveelheid van één product zelf instellen (bijv. 1 donut erbij); de andere maaltijden van die dag sturen bij */
+  function setAmount(menu, d, mi, ii, g, prof) {
+    const m = menu[d][mi], it = m.items[ii], x = P[it.id], step = amountStep(x, it.g);
+    it.g = Math.max(step, x.u ? Math.round(g / x.u) * x.u : Math.round(g / step) * step || step);
+    it.fix = true;
+    delete m.copy;
+    if (m.style === 'rest') { m.style = 'warm'; delete m.from; }  // zelf aangepast: geen restjes meer van gisteren
+    /* balance zet eerst deze maaltijd op haar doel (de andere producten erin vullen aan), daarna de rest van de dag */
+    balance(menu[d], prof);
+    if (vast(prof) && !keepsOwn(m)) syncVast(menu, d, prof); else syncLeftovers(menu, prof);
+    return it.g;
   }
 
   /* porties van één dag opnieuw op het doel zetten (na swappen) */
@@ -612,7 +646,7 @@
 
   VP.engine = {
     DAYS, SHARES, ACT, WENSEN, FIBER_GOAL, FIBER_MAX, fiberMax, PAL, TEMPO,
-    struct, structure, mealCount, tdee, search, matchScore, norm, portion, measure, hardCap,
+    struct, structure, mealCount, tdee, search, matchScore, norm, portion, measure, hardCap, amountStep, setAmount, plural,
     targets, allowed, score, totals, solve, balance, round,
     buildWeek, syncVast, regenerateMeal, regenerateDay, swapItem, fixDay, syncLeftovers,
     dayStatus, shopping, recipe, coverage, autopick

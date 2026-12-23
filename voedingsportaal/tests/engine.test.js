@@ -102,4 +102,32 @@ console.log(`variatie 'vast': ${stats.vast} weken · na een swap ${Math.round(st
   console.log(`${n} controles na NEVO-test, ${fail} fout`);
   console.log(`NEVO-favorieten: ${nvUsed} keer gebruikt, ${leak} ongewenst · dagen binnen 5% kcal: ${Math.round(nvOk / nvDays * 100)}%`);
 }
+
+/* ---------- hoeveelheid zelf instellen (setAmount) ---------- */
+{
+  let adj = 0, kept = 0, near = 0, days = 0;
+  for (let t = 0; t < 300; t++) {
+    const prof = { kcal: 1500 + (t % 9) * 150, kg: 60 + t % 40, act: ['1.2', '1.6', '2.1'][t % 3], struct: { o: true, l: true, d: true, s: t % 4 },
+      wensen: {}, nooit: [], aanbevolen: [], variatie: ['normaal', 'vast', 'laag'][t % 3], restjes: t % 2 === 0, mee: 0 };
+    prof.fav = E.autopick(prof);
+    const menu = E.buildWeek(prof, t);
+    const d = t % 7, mi = t % menu[d].length, ii = t % menu[d][mi].items.length, it = menu[d][mi].items[ii];
+    const x = P[it.id], step = E.amountStep(x, it.g), want = it.g + step * (t % 2 ? 1 : -1) * (1 + t % 3);
+    const got = E.setAmount(menu, d, mi, ii, want, prof);
+    adj++;
+    const now = menu[d][mi].items[ii];
+    ok(now.id === it.id && now.fix === true, 'setAmount: zelfde product en vastgezet');
+    ok(now.g === got && got >= step && (!x.u || got % x.u === 0), 'setAmount: hele stuks en minimaal één stap');
+    if (now.g === got) kept++;
+    /* andere dagen en maaltijden: nog steeds alleen toegestane producten en positieve porties */
+    menu.flat().forEach(m => m.items.forEach(i => ok(i.g > 0 && Number.isFinite(i.g), 'setAmount: porties positief')));
+    /* de dag stuurt bij: binnen 8% van het doel als de wijziging klein is (de maaltijd past in de dag) */
+    const s = E.dayStatus(menu[d], prof); days++;
+    if (Math.abs(s.dk) <= E.targets(prof).kc * .08) near++;
+    /* nog een keer opnieuw rekenen laat de vaste hoeveelheid staan */
+    E.fixDay(menu, d, prof);
+    ok(menu[d][mi].items[ii].g === got, 'fixDay houdt zelf ingestelde hoeveelheid');
+  }
+  console.log(`hoeveelheid zelf instellen: ${adj} keer · vast gebleven ${kept} · dag binnen 8% van doel: ${Math.round(near / days * 100)}%`);
+}
 process.exit(fail ? 1 : 0);

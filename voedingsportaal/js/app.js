@@ -248,8 +248,8 @@
   function amount(it) {
     const x = P[it.id];
     if (!x.u) { const m = E.measure(x, it.g); return `${fmt(it.g)} g${m ? ` (${m})` : ''}`; }
-    const n = it.g / x.u, w = PL[x.un] || [x.un, x.un];
-    return `${n} ${n === 1 ? w[0] : w[1]} (${fmt(it.g)} g)`;
+    const n = it.g / x.u, un = x.un || 'stuk', w = PL[un] || [un, E.plural(un)];
+    return `${n}${n === 1 ? ' ' + w[0] : w[1] ? ' ' + w[1] : '× ' + w[0]} (${fmt(it.g)} g)`;
   }
   function renderDays() {
     const p = prof();
@@ -282,7 +282,9 @@
     $('mealsview').innerHTML = p.menu[d].map((m, mi) => {
       const mt = E.totals(m.items), rc = E.recipe(m, p.menu);
       return `<article class="meal${m.locked ? ' locked' : ''}"><small class="type">${m.type} · ${fmt(mt.kc)} kcal · ${fmt(mt.p)} g eiwit</small><h3>${esc(rc.title)}</h3>
-      ${m.items.map((it, ii) => { const y = P[it.id]; return `<div class="item"><div><b><span class="dot" style="background:${CATCOL[y.c]}"></span>${esc(y.n)}</b><small>${amount(it)} · ${fmt(y.kc * it.g / 100)} kcal · ${fmt(y.p * it.g / 100)} g eiwit</small></div><button class="small" data-act="swap" data-m="${mi}" data-i="${ii}" ${m.locked ? 'disabled' : ''}>Swap</button></div>`; }).join('')}
+      ${m.items.map((it, ii) => { const y = P[it.id], dis = m.locked ? 'disabled' : '', at = `data-m="${mi}" data-i="${ii}"`;
+        return `<div class="item"><div><b><span class="dot" style="background:${CATCOL[y.c]}"></span>${esc(y.n)}</b><small>${amount(it)} · ${fmt(y.kc * it.g / 100)} kcal · ${fmt(y.p * it.g / 100)} g eiwit</small>${it.fix ? `<small class="fixed">Door jou ingesteld · <button class="linkbtn" data-act="qtyreset" ${at} ${dis}>terugzetten</button></small>` : ''}</div>
+        <div class="iact"><span class="qty" role="group" aria-label="Hoeveelheid ${esc(y.n)}"><button class="small" data-act="qty" ${at} data-v="-1" aria-label="Minder ${esc(y.n)}" ${dis || (it.g <= E.amountStep(y, it.g) ? 'disabled' : '')}>−</button><button class="small" data-act="qty" ${at} data-v="1" aria-label="Meer ${esc(y.n)}" ${dis}>+</button></span><button class="small" data-act="swap" ${at} ${dis}>Swap</button></div></div>`; }).join('')}
       ${rc.steps.length ? `<details><summary>Bereiding</summary><ol>${rc.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>` : ''}
       <div class="mact"><button class="small" data-act="lock" data-m="${mi}" aria-pressed="${!!m.locked}">${m.locked ? 'Vastgezet' : 'Vastzetten'}</button><button class="small ghost" data-act="regen-meal" data-m="${mi}" ${m.locked ? 'disabled' : ''}>Andere maaltijd</button></div></article>`;
     }).join('');
@@ -544,11 +546,15 @@
         const n = $('np-n').value.trim(), c = $('np-c').value, kc = num('np-kc'), pr = num('np-p'), k = num('np-k'), v = num('np-v'), fi = num('np-f');
         if (!n || !kc) { $('np-msg').textContent = 'Vul minimaal een naam en de kcal per 100 g in.'; break; }
         if (pr + k + v > 100) { $('np-msg').textContent = 'Eiwit, koolhydraten en vet samen kunnen niet meer dan 100 g zijn.'; break; }
+        const u = Math.round(num('np-u')), un = $('np-un').value.trim().toLowerCase().replace(/[^a-zà-ÿ' -]/g, '').slice(0, 16) || 'stuk';
+        if (u && (u < 2 || u > 1000)) { $('np-msg').textContent = 'Vul bij "1 stuk weegt" een gewicht tussen 2 en 1000 g in, of laat het leeg.'; break; }
         const roles = { p: 'bld', k: 'bld', v: 'bd', g: 'ld', f: 'os', x: 'd', t: 'b' }[c];
-        const o = { id: 'eigen-' + Date.now().toString(36), n: n.slice(0, 50), c, r: roles, kc, p: pr, k, v, f: fi, pk: 500, a: 'Eigen producten', fl: 'B', dp: c === 'v' || c === 'x' || c === 't' ? 15 : 0, mx: c === 'p' ? 250 : 0, prep: 'koud', al: '' };
+        const o = { id: 'eigen-' + Date.now().toString(36), n: n.slice(0, 50), c, r: roles, kc, p: pr, k, v, f: fi, pk: 500, a: 'Eigen producten', fl: 'B', dp: c === 'v' || c === 'x' || c === 't' ? 15 : 0, mx: c === 'p' ? 250 : 0, prep: 'koud', al: '', u: u || 0, un: u ? un : '' };
+        /* per stuk: hoogstens 3 stuks per eetmoment (bij lichte stukjes, zoals een cracker, meer) */
+        if (u) o.mx = u >= 30 ? u * 3 : u * 8;
         S.custom = (S.custom || []).concat(o); VP.addProduct(o);
         p.fav.push(o.id); p.menu = null;
-        ['np-n', 'np-kc', 'np-p', 'np-k', 'np-v', 'np-f'].forEach(i => $(i).value = '');
+        ['np-n', 'np-kc', 'np-p', 'np-k', 'np-v', 'np-f', 'np-u', 'np-un'].forEach(i => $(i).value = '');
         $('np-msg').textContent = `${o.n} staat nu in je favorieten.`; S.ui.q = o.n; $('q').value = o.n; renderProds(); save(); break;
       }
       case 'import':
@@ -558,6 +564,16 @@
       case 'day': S.ui.day = +v; S.ui.view = 'dag'; renderMenu(); save(); break;
       case 'view': S.ui.view = v; renderMenu(); save(); break;
       case 'swap': openSwap(+b.dataset.m, +b.dataset.i); break;
+      case 'qty': { /* hoeveelheid zelf instellen: 1 stuk of 1 keukenmaat erbij of eraf; de rest van de dag stuurt bij */
+        const mi = +b.dataset.m, ii = +b.dataset.i, it = p.menu[S.ui.day][mi].items[ii], y = P[it.id];
+        snapshotUndo();
+        E.setAmount(p.menu, S.ui.day, mi, ii, it.g + E.amountStep(y, it.g) * +v, p);
+        const now = p.menu[S.ui.day][mi].items[ii];
+        renderMenu(); save();
+        $('qtymsg').textContent = `${y.n}: ${amount(now)}. De andere porties van ${E.DAYS[S.ui.day].toLowerCase()} zijn aangepast.`;
+        const nb = document.querySelector(`[data-act="qty"][data-m="${mi}"][data-i="${ii}"][data-v="${v}"]`); if (nb && !nb.disabled) nb.focus();
+        break; }
+      case 'qtyreset': { snapshotUndo(); delete p.menu[S.ui.day][+b.dataset.m].items[+b.dataset.i].fix; E.fixDay(p.menu, S.ui.day, p); renderMenu(); save(); break; }
       case 'alt': doSwap(id); break;
       case 'lock': { const m = p.menu[S.ui.day][+b.dataset.m]; m.locked = !m.locked; renderMenu(); save(); break; }
       case 'regen-meal': snapshotUndo(); E.regenerateMeal(p.menu, S.ui.day, +b.dataset.m, p, ++p.salt * 7 + 1); renderMenu(); save(); break;
