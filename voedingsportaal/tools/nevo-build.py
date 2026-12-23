@@ -131,13 +131,21 @@ def classify(name, grp, kc, p, k, v):
         prep = 'rauw' if (raw and has(n, r'komkommer|tomaat|tomaten|radijs|sla|rucola|veldsla|ijsberg|alfalfa|taug|snoeptomaat')) else 'kook:8' if raw else 'kook:5'
         if has(n, r'diepvries'): a = 'Diepvries'
         if has(n, r'blik|glas|zuur|augurk|in olie'): a, prep = 'Houdbaar', 'blik'
-        if fatty: c, dp = 'v', 30
+        if fatty and kc > 120: c, dp = 'v', 30
     elif grp == 'Fruit':
         c, r, a, prep, pk = 'f', 'os', 'Groente en fruit', 'rauw', 500
         if fatty: c, dp, r = 'v', 50, 'bl'
         elif kc > 150: dp, r = 25, 'os'
         if has(n, r'blik|glas|siroop|moes|compote'): a = 'Houdbaar'
         if has(n, r'diepvries'): a = 'Diepvries'
+        if not has(n, r'blik|glas|siroop|moes|compote|diepvries|geweekt|sap'):
+            for pat, g, w in ((r'^appel(?!moes|tjes)', 150, 'appel'), (r'^peer', 150, 'peer'), (r'^perzik', 130, 'perzik'), (r'kiwi', 75, 'kiwi'),
+                              (r'^pruimen met schil', 50, 'pruim'), (r'^abrikozen met schil', 40, 'abrikoos'), (r'^vijgen vers', 50, 'vijg'),
+                              (r'kaki', 180, 'kaki'), (r'^dadels vers', 20, 'dadel'), (r'passievrucht', 20, 'passievrucht'), (r'mispel', 30, 'mispel'),
+                              (r'^dadels gedroogd', 8, 'dadel'), (r'^vijgen gedroogd', 20, 'vijg'), (r'^pruimen gedroogd', 10, 'pruim'),
+                              (r'^abrikozen gedroogd', 8, 'abrikoos')):
+                if has(n, pat): u, un = g, w; break
+        if has(n, r'citroen|limoen|vlaaivulling|knijpfruit'): r = ''
     elif grp == 'Vlees en gevogelte':
         c, r, a, prep, pk, mx = 'p', 'd', 'Vlees', 'pan:10', 300, 220
         if has(n, r'kip|kalkoen'): r = 'ld'
@@ -145,7 +153,7 @@ def classify(name, grp, kc, p, k, v):
         if has(n, r'vet uitgesmolten|reuzel|kaantjes'): r, c = '', 'v'
         if has(n, r'bereid|gebakken|gegrild|gekookt|gerookt|gestoofd'): prep = 'pan:3'
     elif grp == 'Vleeswaren':
-        c, r, a, prep, pk, mx = 'p', 'b', 'Vleeswaren en kaas', 'koud', 150, 80
+        c, r, a, prep, pk, mx = 'p', 'b', 'Vleeswaren en kaas', 'koud', 150, 60
         if fatty and pc < .2: mx = 50
     elif grp == 'Vis, schaal- en schelpdieren':
         c, r, a, prep, pk, mx = 'p', 'ld', 'Vis', 'pan:8', 250, 220
@@ -158,12 +166,14 @@ def classify(name, grp, kc, p, k, v):
         c, r, a, pk, mx = 'p', 'b', 'Vleeswaren en kaas', 400, 60
         if has(n, r'mozzarella|feta|ricotta|cottage|huttenk|hüttenk|halloumi|geit|parmezaan|parmigiano|grana'): r = 'bld'
         if has(n, r'cottage|huttenk|hüttenk'): r, mx = 'bos', 250
+        if has(n, r'parmezaan|parmigiano|grana|strooikaas|geraspt'): c, r, dp, mx = 'x', 'd', 10, 0
+        if has(n, r'smeerkaas|roomkaas|spread|smeerbaar'): mx = 60
     elif grp == 'Melk en melkproducten':
         a, pk = 'Zuivel en eieren', 1000
         if has(n, r'kwark|yoghurt|skyr|kefir|cottage|huttenk|hüttenk|ijslandse|griekse|turkse'):
             c, r, mx, pk = 'p', 'os', 400, 500
-            if has(n, r'drank|drink'): c, r, u, un, mx = 'k', 's', 200, 'glas', 0
-        elif has(n, r'chocolade|drank|drink|milkshake|yakult|vifit|chocomel') and not has(n, r'^melkpoeder|^poeder'): c, r, u, un = ('p' if pc >= .2 else 'k'), 's', 250, 'glas'
+            if has(n, r'drank|drink'): c, r, u, un, mx = 'k', 's', 200, 'glas', 200
+        elif has(n, r'chocolade|drank|drink|milkshake|yakult|vifit|chocomel') and not has(n, r'^melkpoeder|^poeder'): c, r, u, un, mx = ('p' if pc >= .2 else 'k'), 's', 250, 'glas', 250
         elif has(n, r'koffie|poeder|gecondenseerd|topping|moeder'): c, r = 'x', ''
         elif has(n, r'^(magere|halfvolle|volle) melk|^melk |^karnemelk|^melk karne|karne-$|^melk$'):
             c, r, mx = 'p', 'o', 300
@@ -172,8 +182,8 @@ def classify(name, grp, kc, p, k, v):
         elif has(n, r'koffie|poeder|gecondenseerd|topping|moeder'): c, r = 'x', ''
         elif has(n, r'pap'): c, r, pk = 'k', 'o', 1000
         else:
-            c, r, pk = 'k', 's', 500
-            if has(n, r'ijs'): a, pk = 'Diepvries', 900
+            c, r, pk, mx = 'k', 's', 500, 200
+            if has(n, r'ijs'): a, pk, mx = 'Diepvries', 900, 100
     elif grp == 'Vleesvervangers en zuivelvervangers':
         a, pk = 'Vegetarisch', 300
         if has(n, r'drink|drank'): c, r, a, pk, mx = ('p' if pc >= .2 else 'k'), 'o', 'Zuivel en eieren', 1000, 300
@@ -183,7 +193,7 @@ def classify(name, grp, kc, p, k, v):
         elif has(n, r'worst boterham|pate|paté|smeerworst|beleg|spread|plakjes'): c, r, pk, mx = 'p', 'b', 150, 80
         else: c, r, prep, mx = 'p', 'ld', 'pan:8', 220
     elif grp == 'Peulvruchten':
-        c, r, a, pk, mx = 'p', 'ld', 'Houdbaar', 400, 300
+        c, r, a, pk, mx = 'p', 'ld', 'Houdbaar', 400, 250
         prep = 'kook:45' if has(n, r'gedroogd') else 'blik' if has(n, r'blik|glas') else 'kook:3'
         if has(n, r'tomatensaus'): c = 'k'
     elif grp == 'Noten en zaden':
@@ -200,6 +210,10 @@ def classify(name, grp, kc, p, k, v):
             prep = 'rauw'
         elif has(n, r'pannenkoek|poffertje|wafel|crepe|crêpe'):
             r, a, prep, u, un = 'ls', 'Kant-en-klaar', 'pan:3', 0, ''
+            if has(n, r'pannenkoek'): u, un, mx = 80, 'pannenkoek', 240
+            elif has(n, r'crepe|crêpe'): u, un, mx = 50, 'crêpe', 150
+            elif has(n, r'wafel'): u, un, mx = 60, 'wafel', 120
+            else: mx = 150
         else:
             r = 'ld'
             prep = ('kook:12' if has(n, r'pasta|macaroni|spaghetti|noedel|mie') else 'kook:20' if has(n, r'rijst|gerst|gierst|tarwe|spelt') else 'kook:10') if raw else 'kook:3'
@@ -221,11 +235,14 @@ def classify(name, grp, kc, p, k, v):
         if has(n, r'pureepoeder|instant'): a, r, pk = 'Houdbaar', 'd', 200
     elif grp == 'Gebak en koek':
         c, r, a, pk = 'k', 's', 'Snacks en snoep', 300
-        for pat, g in ((r'donut|berliner|oliebol', 60), (r'croissant|appelflap|appelcarre|saucijzen|tompouce|bossche|soes', 70), (r'stroopwafel|wafel stroop', 30),
-                       (r'muffin|cupcake', 65), (r'ontbijtkoek|koek ontbijt', 25), (r'krakeling|speculaas|biscuit|koekje|sprits|lange vinger|kokosmakron', 10),
-                       (r'gevulde koek|koek gevulde|bokkenpoot|koek boter|koek kokos|koek muesli|mueslireep', 40), (r'taart|vlaai|cake|gebak|baklava|brownie', 0)):
-            if has(n, pat): u, un = g, ('stuk' if g else ''); break
-        if not u and has(n, r'taart|vlaai|cake|gebak|baklava|brownie'): mx = 120
+        for pat, g, w in ((r'donut|berliner|oliebol', 60, 'stuk'), (r'croissant|appelflap|appelcarre|saucijzen|tompouce|bossche|soes', 70, 'stuk'),
+                          (r'stroopwafel|wafel stroop', 30, 'stuk'), (r'muffin|cupcake', 65, 'stuk'), (r'ontbijtkoek|koek ontbijt', 25, 'plak'),
+                          (r'krakeling|speculaas|biscuit|koekje|sprits|lange vinger|kokosmakron|kaneelkoek', 10, 'stuk'),
+                          (r'gevulde koek|koek gevulde|bokkenpoot|koek boter|boterkoek|koek kokos|koek muesli|mueslireep|reep', 40, 'stuk'),
+                          (r'baklava', 30, 'stuk'), (r'brownie', 50, 'stuk'), (r'cake', 40, 'plak'), (r'taart|vlaai|gebak|schuim', 100, 'punt')):
+            if has(n, pat): u, un = g, w; break
+        if not u: u, un = 40, 'stuk'
+        mx = u if u >= 40 else u * 3
     elif grp == 'Suiker, snoep, zoet beleg en zoete sauzen':
         if has(n, r'jam|hagelslag|vlokken chocolade|pasta chocolade|stroop appel|stroop|honing|spread|boter chocolade|vruchtenhagel|appelstroop|broodbeleg|gember op siroop|kokosbrood|muisjes|pindakaas'):
             c, r, dp, a, pk = 't', 'b', 15, 'Ontbijt', 400
@@ -234,9 +251,10 @@ def classify(name, grp, kc, p, k, v):
         elif has(n, r'suiker|glucose|fructose|zoetstof|kauwgom|stophoest|pepermunt'): c, r, a = 't', '', 'Houdbaar'
         elif has(n, r'dessertsaus'): c, r, dp = 't', '', 15
         else:
-            c, r, a, pk, mx = 'k', 's', 'Snacks en snoep', 200, 60
-            if has(n, r'ijs'): a = 'Diepvries'
-            if has(n, r'candybar|reep|mars|snickers|twix|bounty|milky way|nuts'): u, un, mx = 50, 'reep', 0
+            c, r, a, pk, mx = 'k', 's', 'Snacks en snoep', 200, 40
+            if has(n, r'ijs'): a, mx = 'Diepvries', 100
+            if has(n, r'candybar|reep|mars|snickers|twix|bounty|milky way|nuts'): u, un, mx = 50, 'reep', 50
+            if has(n, r'bonbon'): u, un, mx = 12, 'bonbon', 36
     elif grp == 'Hartige snacks en zoutjes':
         c, r, a, pk = ('p' if pc >= .25 else 'k'), 's', 'Snacks en snoep', 200
         if has(n, r'kroket|frikandel|bitterbal|loempia|nasischijf|bamibal|kipnugget|nugget|kaassouffle|saucijzen|worstenbro|broodje|viandel|berenklauw|bapao|kipkorn|soesje|frikandel'):
@@ -244,9 +262,11 @@ def classify(name, grp, kc, p, k, v):
             for pat, g in ((r'kroket', 70), (r'frikandel', 70), (r'bitterbal', 25), (r'loempia', 100), (r'nasischijf|bamibal|bamischijf', 100),
                            (r'kipnugget|nugget', 20), (r'kaassouffle', 75), (r'saucijzen|worsten|broodje', 80), (r'viandel|berenklauw', 90), (r'bapao', 100)):
                 if has(n, pat): u, un = g, 'stuk'; break
-        else: mx = 50
+            mx = u * (4 if u <= 25 else 2) if u else 150
+        else: mx = 40
     elif grp == 'Samengestelde gerechten':
         c, r, a, prep, pk, mx = ('p' if pc >= .25 else 'k'), 'ld', 'Kant-en-klaar', 'kook:5', 450, 450
+        if c == 'p': mx = 250  # eiwitrijk gerecht (saté, omelet): naast rijst of brood, dus kleiner
         if has(n, r'lasagne|ovenschotel|taart hartige|pizza|quiche'): prep = 'oven:20'
         if has(n, r'salade'): prep = 'koud'
     elif grp == 'Soepen':
@@ -270,12 +290,14 @@ def classify(name, grp, kc, p, k, v):
     elif grp == 'Niet-alcoholische dranken':
         a, pk = 'Dranken', 1000
         if kc >= 15 and not has(n, r'poeder|siroop|ranja onverdund|geconcentreerd|limonadesiroop'):
-            c, r, u, un = ('p' if pc >= .2 else 'k'), 's', 250, 'glas'
+            c, r, u, un, mx = ('p' if pc >= .2 else 'k'), 's', 250, 'glas', 250
         else: c, r = 'x', ''
     elif grp == 'Alcoholische dranken':
         c, r, a, u, un, pk = 'k', 's', 'Dranken', 150, 'glas', 750
         if has(n, r'bier|pils'): u, un, pk = 250, 'glas', 1500
         if has(n, r'jenever|whisky|wodka|rum|likeur|cognac|gin|brandewijn|advocaat|sherry|port|vermout|vieux|kruidenbitter'): u, un = 35, 'glaasje'
+        elif has(n, r'wijn|champagne|cava|prosecco'): u, un = 125, 'glas'
+        mx = u
     elif grp in ('Kruiden en specerijen', 'Diversen'):
         c, r = 'x', ''
     return c, r, a, prep, dp, mx, u, un, pk
@@ -296,6 +318,8 @@ for r in rows:
         c, rr, a, prep, dp, mx, u, un, pk = classify(raw_name, grp, kc, p, k, v)
     fl = flags(code)
     if grp in PROCESSED_GROUPS or has(raw_name, PROC_WORD): fl.add('B')
+    if has(raw_name, r'^wrap|tortilla op basis') and c == 'k': u, un, mx = 60, 'wrap', 180
+    if c == 'p' and has(raw_name, r'gefrituurd|gepaneerd|paneer|frituur|gebakken in|omhuld|beslag|in olie') and (not mx or mx > 150): mx = 150
     if 'F' in fl: fl.add('V')
     if 'X' in fl: fl.add('V')
     syn = ' '.join(s for pat, s in SYN if has(raw_name + ' ', pat))

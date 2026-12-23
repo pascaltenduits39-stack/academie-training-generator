@@ -7,6 +7,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => Math.round(n).toLocaleString('nl-NL');
+  const nl = n => String(n).replace('.', ',');
   const CATCOL = { p: 'var(--p)', k: 'var(--k)', v: 'var(--v)', g: 'var(--g)', f: 'var(--f)', x: 'var(--x)', t: 'var(--t)' };
   /* Academie-editie: zonder winkelmand en coachmodus, met PDF-downloads. Eigen opslag, zodat beide versies elkaar niet raken. */
   const ACAD = document.documentElement.dataset.editie === 'academie';
@@ -204,14 +205,19 @@
       return `<button role="tab" data-act="cat" data-v="${c}" aria-selected="${S.ui.cat === c && !S.ui.q}">${c !== 'coach' ? `<span class="dot" style="background:${CATCOL[c]}"></span>` : ''}${n}${cnt ? ` (${cnt})` : ''}</button>`;
     }).join('');
   }
+  /* normale portie: "1 stuk (60 g) = 215 kcal · 3 g eiwit" — eerst wat mensen echt eten, daarna per 100 g */
+  function portieLine(x) {
+    const q = E.portion(x);
+    return `<span class="por">${esc(q.t)} (${fmt(q.g)} g) · <strong>${fmt(x.kc * q.g / 100)} kcal</strong> · ${(Math.round(x.p * q.g / 10) / 10).toLocaleString('nl-NL')} g eiwit</span>`;
+  }
   function prodCard(x, p, topSet) {
     const on = p.fav.includes(x.id), never = p.nooit.includes(x.id), coach = p.aanbevolen.includes(x.id);
     const tags = [!x.fl.includes('B') ? '<span class="tag t1">Onbewerkt</span>' : '<span class="tag">Bewerkt</span>',
       x.p / x.kc * 100 >= 10 ? '<span class="tag t2">Veel eiwit</span>' : '', x.f >= 6 ? '<span class="tag t1">Veel vezels</span>' : '',
       topSet.has(x.id) ? '<span class="tag t2">Topkeuze</span>' : '', coach ? '<span class="tag">Coach</span>' : '',
       !x.r ? '<span class="tag">Alleen opzoeken, niet in menu</span>' : ''].join('');
-    if (!x.r) return `<div class="prod info"><div class="pmain"><b><span class="dot" style="background:${CATCOL[x.c]}"></span>${esc(x.n)}</b><small>${x.kc} kcal · ${x.p} g eiwit · ${x.k} g koolh. · ${x.v} g vet per 100 g</small>${tags}</div></div>`;
-    return `<div class="prod${on ? ' on' : ''}${never ? ' never' : ''}"><button class="pmain" data-act="fav" data-id="${x.id}" aria-pressed="${on}"><span class="tick"></span><b><span class="dot" style="background:${CATCOL[x.c]}"></span>${esc(x.n)}</b><small>${x.kc} kcal · ${x.p} g eiwit · ${x.f} g vezels per 100 g</small>${tags}</button><button class="pnever" data-act="never" data-id="${x.id}" aria-pressed="${never}" aria-label="${esc(x.n)} nooit in mijn menu">Nooit</button></div>`;
+    if (!x.r) return `<div class="prod info"><div class="pmain"><b><span class="dot" style="background:${CATCOL[x.c]}"></span>${esc(x.n)}</b><small>${portieLine(x)}per 100 g: ${x.kc} kcal · ${nl(x.p)} g eiwit · ${nl(x.k)} g koolh. · ${nl(x.v)} g vet</small>${tags}</div></div>`;
+    return `<div class="prod${on ? ' on' : ''}${never ? ' never' : ''}"><button class="pmain" data-act="fav" data-id="${x.id}" aria-pressed="${on}"><span class="tick"></span><b><span class="dot" style="background:${CATCOL[x.c]}"></span>${esc(x.n)}</b><small>${portieLine(x)}per 100 g: ${x.kc} kcal · ${nl(x.p)} g eiwit · ${nl(x.f)} g vezels</small>${tags}</button><button class="pnever" data-act="never" data-id="${x.id}" aria-pressed="${never}" aria-label="${esc(x.n)} nooit in mijn menu">Nooit</button></div>`;
   }
   function renderProds() {
     const p = prof(), q = S.ui.q.trim();
@@ -241,7 +247,7 @@
   /* stap 3 */
   function amount(it) {
     const x = P[it.id];
-    if (!x.u) return `${fmt(it.g)} g`;
+    if (!x.u) { const m = E.measure(x, it.g); return `${fmt(it.g)} g${m ? ` (${m})` : ''}`; }
     const n = it.g / x.u, w = PL[x.un] || [x.un, x.un];
     return `${n} ${n === 1 ? w[0] : w[1]} (${fmt(it.g)} g)`;
   }

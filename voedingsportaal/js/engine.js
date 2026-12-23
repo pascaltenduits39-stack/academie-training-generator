@@ -78,6 +78,107 @@
       bmi: Math.round(bmi * 10) / 10, weekKg: o.doel === 'af' ? Math.round((total - goal) * 7 / 7700 * 100) / 100 : 0 };
   }
 
+  /* ---------- huishoudmaat: wat is 1 normale portie van dit product? ----------
+     Stukproducten (u) zijn 1 stuk; de rest volgt uit de naam, daarna uit de categorie.
+     Bronnen: gangbare portiegroottes (Voedingscentrum, verpakkingen), afgerond. */
+  /* [categorieën, zoekpatroon in de naam, eenheid, gram per eenheid, normale portie in eenheden, rol, afdeling]
+     Categorie eerst, zodat "sardines in olie" geen eetlepel olie wordt. Eén eenheid = één maat uit de keuken. */
+  const PORTIE = [
+    // vetten, smeersels, sauzen en zoet beleg
+    ['v', /olie\b|olie /, 'eetlepel', 10], ['v', /roomboter|^boter|margarine|halvarine|braadboter|bak en braad/, 'smeer', 5],
+    ['vt', /pindakaas|notenpasta|amandelpasta|pasta noten|tahin|pasta sesam/, 'smeer', 15],
+    ['v', /hummus|salade/, 'smeer', 20], ['v', /pitten|zaad|zaden|chia|sesam/, 'eetlepel', 10], ['v', /avocado/, 'avocado', 150, .5],
+    ['v', /olijven/, 'handje', 30], ['v', /feta|geitenkaas|kaas/, 'portie', 30], ['vk', /chocolade|candybar/, 'blokje', 6, 4],
+    ['v', /noten|pinda|amandel|cashew|walno|hazelno|pecan|pistach|macadamia|studentenhaver|kokos/, 'handje', 25],
+    ['x', /oregano|basilicum|tijm|rozemarijn|peterselie|dille|bieslook|koriander|kaneel|kerrie|komijn|nootmuskaat|paprikapoeder|peper|kruiden|specerij|zout\b|bouillonblok|gember gemalen/, 'theelepel', 2],
+    ['x', /parmezaan|strooikaas/, 'eetlepel', 5], ['x', /kokosmelk|santen|passata|tomatenblokjes|tomaten gezeefd/, 'portie', 100],
+    ['x', /saus|soep/, 'portie', 50],
+    ['t', /honing|stroop/, 'theelepel', 10],
+    // zuivel en drinken
+    ['pk', /kwark|yoghurt|skyr|vla\b|vla |pudding|toetje|kefir|dessert|pap\b|huttenk|cottage/, 'schaaltje', 150],
+    ['p', /vloeibaar eiwit|eiwit vloeibaar/, 'schaaltje', 150],
+    ['p', /eiwitpoeder|wei eiwit|erwteneiwit|whey/, 'schep', 30], ['p', /mozzarella/, 'bol', 125],
+    ['pk', /melk|drink|drank|shake|smoothie|sap\b|sap |limonade|frisdrank|cola|ranja|ice tea/, 'glas', 200],
+    // beleg
+    ['p', /smeerkaas|roomkaas|spread/, 'smeer', 15, 1, 'b'],
+    ['p', /^kaas|kaas |kaas$|edammer|goudse|leerdammer|gouda|brie|camembert/, 'plak', 20, 1, 'b'],
+    ['p', /filet americain|leverworst|pate|smeerworst|salade/, 'smeer', 20, 1, 'b'],
+    ['p', /gerookte|zalm|makreel|haring|forel|paling|tonijn|sardine|ansjovis/, 'portie', 60, 1, 'b'],
+    ['p', /./, 'plak', 15, 1, 'b'],
+    // eiwitbronnen
+    ['p', /soep/, 'kom', 250],
+    ['p', /peulvrucht|bonen|linzen|kikkererwten|kapucijners|erwten/, 'portie', 150],
+    ['p', /blik|in olie|in olijfolie|in water|in tomatensaus|gerookte/, 'portie', 80],
+    ['p', /tofu|tempeh|seitan|vegetarisch|vegaburger|quorn|falafel|mycoprote|plantaardig/, 'portie', 100],
+    ['p', /hamburger|burger|schnitzel|slavink|gehaktbal|speklap|kotelet|karbonade|rookworst|braadworst|worst\b|worst /, 'stuk', 100],
+    ['p', /sate|omelet|fondue|witlof met|ovenschotel|stamppot|lasagne|bolognese|chili|curry|goulash|ragout/, 'portie', 250],
+    // koolhydraten
+    ['k', /./, 'portie', 300, 1, 'ld', 'Kant-en-klaar'],
+    ['k', /havermout|vlokken|muesli|granola|cornflakes|cruesli|ontbijtgranen|graanontbijt|krispies|all bran|brinta|frosties|coco pops/, 'portie', 40],
+    ['k', /frites|friet|patat|aardappelschijfjes|aardappelpartjes|partjes/, 'portie', 150],
+    ['k', /aardappelpuree|puree|stamppot|hutspot/, 'portie', 250], ['k', /aardappel|aardpeer|krieltjes|kriel\b|gnocchi|cassave|yam\b|taro/, 'portie', 200],
+    ['k', /mais|pomtajer/, 'portie', 150],
+    ['k', /(rijst|pasta|spaghetti|macaroni|penne|couscous|quinoa|bulgur|noedels|mie\b|mihoen|tortellini|ravioli|tagliatelle|fusilli|boekweit|gierst|gerst).*(gekookt|bereid)/, 'portie', 180],
+    ['k', /^(rijst|pasta|spaghetti|macaroni|penne|couscous|quinoa|bulgur|noedels|mie|boekweit|gierst|gerst|witte rijst|zilvervlies|basmati|volkoren pasta|volkorenpasta|witte pasta|volkoren noedels|volkoren couscous|linzenpasta|glutenvrije pasta|rijstnoedels)/, 'portie', 75, 1, '', '', ', ongekookt'],
+    ['k', /pizza/, 'pizza', 350, .5],
+    ['k', /wrap|tortilla op basis/, 'wrap', 60],
+    ['k', /chips|popcorn|zoutjes|nibb|wokkels|kroepoek|borrelnoot|japanse mix|tortilla/, 'handje', 25],
+    ['k', /snoep|drop|winegum|zuurtjes|spekkie|marshmallow|fruitgom|toffee|pepermunt/, 'handje', 20],
+    ['k', /ijs\b|ijs |roomijs|sorbet/, 'bolletje', 50, 2],
+    ['k', /bier|pils/, 'glas', 250], ['k', /wijn|champagne|prosecco/, 'glas', 125],
+    ['k', /soep/, 'kom', 250],
+    ['k', /poffertjes/, 'portie', 100],
+    ['k', /bonen|linzen|peulvrucht|kikkererwten/, 'portie', 150],
+    ['k', /macaroni met|nasi|bami|lasagne|stamppot|hutspot|chili|maaltijd|sushi|pannenkoek/, 'portie', 300],
+    // groente en fruit
+    ['g', /soep/, 'kom', 250], ['g', /^sla|slamix|ijsberg|rucola|veldsla|andijvie rauw|spinazie rauw|kropsla/, 'kom', 50],
+    ['g', /cherrytoma|snoeptoma|radijs/, 'handje', 100], ['g', /^tomaat|^tomaten|tomaat rauw/, 'tomaat', 100],
+    ['g', /^paprika|paprika rauw/, 'paprika', 150], ['g', /komkommer/, 'komkommer', 400, .25], ['g', /knoflook/, 'teentje', 5], ['g', /^ui\b|^ui |rode ui/, 'ui', 80],
+    ['f', /rozijnen|krenten|gedroogd|cranberry gedroogd|goji/, 'handje', 25],
+    ['f', /aardbei|bessen|frambo|braam|bramen|bosvrucht|rood fruit|kersen|druiven|granaatappel|cranberry/, 'schaaltje', 125],
+    ['f', /meloen|ananas|mango|papaja/, 'portie', 150], ['f', /appelmoes|compote|op siroop|op eigen sap/, 'schaaltje', 125]
+  ];
+  const CAT_PORTIE = { p: ['portie', 120], k: ['portie', 75], v: ['eetlepel', 15], g: ['portie', 150], f: ['portie', 125], x: ['eetlepel', 15], t: ['smeer', 15] };
+  /* meervouden; 'smeer' wordt geschreven als "voor 1 snee" (smeersel en beleg voor zoveel boterhammen) */
+  const MV = { eetlepel: 'eetlepels', theelepel: 'theelepels', snee: 'sneden', avocado: "avocado's", handje: 'handjes', portie: 'porties', blokje: 'blokjes',
+    schaaltje: 'schaaltjes', schep: 'scheppen', bol: 'bollen', glas: 'glazen', glaasje: 'glaasjes', plak: 'plakken', kom: 'kommen', stuk: 'stuks',
+    pizza: "pizza's", wrap: 'wraps', bolletje: 'bolletjes', tomaat: 'tomaten', paprika: "paprika's", komkommer: 'komkommers', teentje: 'teentjes', ui: 'uien' };
+  const FR = { .25: '¼', .5: '½', .75: '¾' };
+  /* aantal als keukentaal: ¼, ½, 1, 1½, 2 … */
+  const roundQ = n => n < 1 ? Math.round(n * 4) / 4 : Math.round(n * 2) / 2;
+  function count(n) {
+    const q = roundQ(n), w = Math.floor(q), r = +(q - w).toFixed(2);
+    return q === 0 ? '' : (w ? String(w) : '') + (FR[r] || '');
+  }
+  function unitText(n, unit, suffix) {
+    const c = count(n); if (!c) return '';
+    const word = roundQ(n) >= 2 ? (MV[unit] || unit) : unit;  // 1½ eetlepel, 2 eetlepels
+    return (unit === 'smeer' ? `voor ${c} ${roundQ(n) >= 2 ? 'sneden' : 'snee'}` : `${c} ${word}`) + (suffix || '');
+  }
+  const portieCache = new Map();
+  /* normale portie van een product: { unit, ug (gram per eenheid), n (eenheden), g (gram), t (tekst) } */
+  function portion(x) {
+    let r = portieCache.get(x.id);
+    if (r) return r;
+    if (x.u) r = { unit: x.un || 'stuk', ug: x.u, n: 1, suffix: '' };
+    else {
+      const n = norm(x.n);
+      const hit = PORTIE.find(([c, re, , , , role, aisle]) => c.includes(x.c) && re.test(n) && (!role || [...role].some(q => x.r.includes(q)) && (role !== 'b' || !/[ld]/.test(x.r))) && (!aisle || x.a === aisle));
+      const [unit, ug, cnt = 1, , , suffix = ''] = hit ? hit.slice(2) : x.c === 'g' && x.r === 's' ? ['handje', 100] : CAT_PORTIE[x.c] || ['portie', 100];
+      r = { unit, ug, n: cnt, suffix };
+    }
+    r.g = Math.round(r.ug * r.n); r.t = unitText(r.n, r.unit, r.suffix);
+    portieCache.set(x.id, r);
+    return r;
+  }
+  /* hoeveelheid in keukentaal, of '' als dat geen zinnige maat oplevert */
+  function measure(x, g) {
+    const p = portion(x), n = g / p.ug;
+    if (n < .24 || n > 12 || p.unit === 'portie') return '';
+    const t = unitText(n, p.unit, p.suffix);
+    return Math.abs(roundQ(n) / n - 1) > .08 ? '± ' + t : t;  // niet precies: "± 4 plakken"
+  }
+
   /* ---------- zoeken: hoofdletters, accenten, synoniemen en kleine typfouten ---------- */
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ');
   function lev(a, b, max) {
@@ -168,8 +269,13 @@
 
   /* ---------- porties ---------- */
   const minG = x => x.u ? x.u : 30;
+  /* lekkernijen, bewerkte producten en dranken: nooit meer dan hun maximum (1 donut, 1 punt taart, 1 glas) */
+  const hardCap = x => !!x.mx && (x.fl.includes('B') || x.un === 'glas' || x.un === 'glaasje' || (x.c === 'k' && x.r === 's'));
   function maxG(x, mkc) {
-    if (x.u) return Math.max(x.u, x.c === 'k' ? Math.min(x.u * 6, Math.max(x.mx || x.u * 4, mkc * .5 / (x.kc / 100))) : x.mx || x.u * 4);
+    if (hardCap(x)) return x.u ? Math.max(x.u, x.mx) : Math.max(minG(x), x.mx);
+    /* fruit vult soms een tussendoortje aan: hoogstens 2 stuks of 2 schaaltjes (gedroogd: 3 handjes) */
+    if (x.c === 'f') return x.u ? Math.max(x.u * 2, x.u >= 40 ? 0 : x.u * 6) : Math.max(minG(x), x.dp ? x.dp * 3 : 250);
+    if (x.u) return Math.max(x.u, x.c === 'k' ? Math.min(x.u * (x.u >= 30 ? 5 : 4), Math.max(x.mx || x.u * 4, mkc * .5 / (x.kc / 100))) : x.mx || x.u * 4);
     const cap = x.kc > 200 ? mkc * .55 / (x.kc / 100) : x.c === 'p' ? Math.max(x.mx || 300, mkc * .6 / (x.kc / 100)) : x.c === 'k' ? Math.min(600, Math.max(400, mkc * .5 / (x.kc / 100))) : 400;
     if (x.mx && x.kc > 200 && x.c === 'p') return Math.min(x.mx * 1.5, cap);
     if (x.mx) return Math.max(minG(x), Math.min(cap, x.mx * 1.6));
@@ -506,7 +612,7 @@
 
   VP.engine = {
     DAYS, SHARES, ACT, WENSEN, FIBER_GOAL, FIBER_MAX, fiberMax, PAL, TEMPO,
-    struct, structure, mealCount, tdee, search, matchScore, norm,
+    struct, structure, mealCount, tdee, search, matchScore, norm, portion, measure, hardCap,
     targets, allowed, score, totals, solve, balance, round,
     buildWeek, syncVast, regenerateMeal, regenerateDay, swapItem, fixDay, syncLeftovers,
     dayStatus, shopping, recipe, coverage, autopick
