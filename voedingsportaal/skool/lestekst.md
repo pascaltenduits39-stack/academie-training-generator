@@ -1,12 +1,14 @@
 # Lestekst Skool: Supermarkt & weekmenu's
 
-Klaar om te plakken in de Skool-les. Vervang `[LINK]` door de link naar de tool (zie "Link voor Skool" onderaan).
+Klaar om te plakken in de Skool-les. Vervang `[LINK]` door de link naar de tool (zie "Zo zet je de module in Skool" onderaan).
 
 ---
 
 ## Les 1: Jouw weekmenu in 2 minuten
 
 Je weet hoeveel je mag eten, maar wat leg je dan in je mandje? Daar is deze tool voor. In een paar minuten maak je een weekmenu dat past bij jouw caloriedoel, met producten die jij lekker vindt. Je boodschappenlijst krijg je er gratis bij.
+
+🎥 **Bekijk eerst de video (2,5 minuut):** hij staat bovenaan deze les.
 
 👉 **Open je weekmenu-tool: [LINK]**
 
@@ -58,10 +60,22 @@ Maak deze week je eerste weekmenu en deel in de community:
 
 ---
 
-## Link voor Skool (voor Pascal, niet plakken)
+## Zo zet je de module in Skool (voor Pascal, niet plakken)
 
-Snelste route voor morgen: deel de Academie-pagina via de deelknop op claude.ai als openbare link, en zet die link op de plek van `[LINK]`. Iedereen met de link kan de tool dan openen.
+**1. De tool online zetten (eenmalig, 5 minuten, gratis)**
+1. Ga naar app.netlify.com/drop en maak een gratis account (met je e-mail of Google).
+2. Pak `weekmenu-academie.zip` uit op je computer.
+3. Sleep de uitgepakte map naar het vak op de pagina. Na een paar seconden staat de tool online, op een adres als `iets-willekeurigs.netlify.app`.
+4. Bij "Site configuration" → "Change site name" maak je er bijvoorbeeld `weekmenu-academie.netlify.app` van. Dat adres is je `[LINK]`.
+5. Later een eigen adres zoals `weekmenu.academieovergewicht.nl`? Dat stel je in bij "Domain management". Netlify legt uit welke regel je bij je domeinbeheerder toevoegt.
 
-Let op bij deze route:
-- Downloads (PDF) vragen in claude.ai eerst om een bevestiging.
-- Het is een testfase. Voor de echte lancering hoort de tool op een eigen adres, bijvoorbeeld weekmenu.academieovergewicht.nl (gratis via Cloudflare Pages of Netlify; de map staat klaar met `tools/build-academie.py`).
+Een nieuwe versie van de tool? Sleep de nieuwe map op dezelfde plek ("Deploys" → sleepvak). De link blijft hetzelfde.
+
+De map zorgt er zelf voor dat de tool niet in Google verschijnt en dat er geen gegevens naar andere sites gaan.
+
+**2. De module in Skool**
+1. Classroom → nieuwe cursus of map, bijvoorbeeld "Supermarkt & weekmenu's". Gebruik de Skool-afbeelding als omslag.
+2. Nieuwe les: "Jouw weekmenu in 2 minuten".
+3. Video: upload `jouw-weekmenu-uitleg.mp4` in de les, of zet hem eerst als "niet vermeld" op YouTube of Vimeo en plak de link.
+4. Plak de lestekst hierboven (vanaf "Les 1") en vervang `[LINK]` door je Netlify-adres.
+5. Zet de link ook als knop of "resource" in de les, zodat leden hem makkelijk terugvinden.
