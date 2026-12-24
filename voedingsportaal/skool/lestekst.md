@@ -8,7 +8,7 @@ Klaar om te plakken in de Skool-les. Vervang `[LINK]` door de link naar de tool 
 
 Je weet hoeveel je mag eten, maar wat leg je dan in je mandje? Daar is deze tool voor. In een paar minuten maak je een weekmenu dat past bij jouw caloriedoel, met producten die jij lekker vindt. Je boodschappenlijst krijg je er gratis bij.
 
-🎥 **Bekijk eerst de video (2,5 minuut):** hij staat bovenaan deze les.
+🎥 **Bekijk eerst de video (3,5 minuut):** hij staat bovenaan deze les.
 
 👉 **Open je weekmenu-tool: [LINK]**
 
