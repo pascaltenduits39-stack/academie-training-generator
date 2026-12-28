@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skool-module Supermarkt</title>
+<meta name="claude:search" content="Kopieerpagina voor een Skool-cursus over supermarkt en weekmenu's. Per map en per pagina staan de titel en de lestekst klaar met een kopieerknop, zodat je ze direct in Skool plakt. Donker met goud, in de stijl van de cursusomslagen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121212;--card:#1d1d1d;--line:#2e2e2e;--ink:#ecebe7;--mute:#a8a59d;--gold:#c9a24a;--gold2:#e2c27a;--ok:#2fa36b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:radial-gradient(120% 140% at 0% 0%,#3a2e12 0%,#121212 55%);border-bottom:1px solid #4a3c18}
+h1,h2,h3{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.5px}
+h1{font-size:clamp(40px,7vw,64px)}
+h1 span{color:var(--gold)}
+header p{color:var(--mute);max-width:62ch;margin:12px 0 0}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:24px}
+.how div{background:rgba(255,255,255,.04);border:1px solid #3a3220;border-radius:12px;padding:12px 14px;font-size:15px}
+.how b{color:var(--gold2)}
+.link{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.link label{font-weight:600}
+.link input{flex:1 1 280px;font:16px Inter,sans-serif;padding:11px 12px;border-radius:10px;border:1px solid #5a4a20;background:#0e0e0e;color:var(--ink)}
+.link small{flex-basis:100%;color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:rgba(18,18,18,.95);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+nav .scroll{display:flex;gap:8px;padding-block:10px;max-width:1100px;margin:0 auto}
+.scroll{overflow-x:auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px}
+nav a:hover,nav a:focus-visible{border-color:var(--gold);color:var(--gold2)}
+.folder{margin-top:36px}
+.fhead{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;border-bottom:1px solid #4a3c18;padding-bottom:10px}
+.fhead h2{font-size:clamp(30px,4.5vw,42px)}
+.fhead h2 em{font-style:normal;color:var(--gold)}
+.when{color:var(--mute);font-size:14px;flex-basis:100%}
+.page{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:16px;overflow:hidden}
+.page.done{border-color:#24533b}
+.ptop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ptop h3{font-size:28px;flex:1 1 220px}
+.note{padding:10px 16px;background:#17150f;color:var(--gold2);font-size:14px;border-bottom:1px solid var(--line)}
+.body{padding:6px 20px 16px;max-height:340px;overflow:auto;position:relative}
+.page.open .body{max-height:none}
+.body h4{font-size:17px;margin:18px 0 4px}
+.body p,.body li{font-size:16px}
+.body ul,.body ol{padding-left:22px}
+.pfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);background:#191919}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--gold);background:transparent;color:var(--gold2);cursor:pointer}
+button.pri{background:var(--gold);color:#141414;border-color:var(--gold)}
+button:hover{filter:brightness(1.12)}
+button:focus-visible,input:focus-visible,nav a:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+button.ok{border-color:var(--ok);color:#8fe0b6;background:transparent}
+button.pri.ok{background:var(--ok);color:#fff}
+.chk{display:flex;gap:8px;align-items:center;margin-left:auto;color:var(--mute);font-size:14px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--ok)}
+.miss{color:#ffb38a}
+footer{color:var(--mute);font-size:14px;margin-top:40px}
+@media(prefers-reduced-motion:no-preference){button{transition:filter .15s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Supermarkt &amp; <span>Weekmenu's</span></h1>
+  <p>Alles voor cursus 07 in Skool, klaar om te kopiëren. Werk van boven naar beneden: eerst de cursus, dan per map de map-naam, en per pagina de titel en de tekst.</p>
+  <div class="how">
+    <div><b>1.</b> Plak je toollink hieronder. Hij komt dan overal op de plek van [LINK].</div>
+    <div><b>2.</b> In Skool: drie puntjes naast de cursusnaam → <b>Add folder</b> of <b>Add page</b>.</div>
+    <div><b>3.</b> Kopieer titel en tekst, plak in Skool en vink <b>Geplakt</b> aan.</div>
+  </div>
+  <div class="link">
+    <label for="toollink">Link naar de tool</label>
+    <input id="toollink" type="url" inputmode="url" placeholder="https://weekmenu-academie.netlify.app" autocomplete="off">
+    <small id="linkmsg">Nog geen link? Dan blijft er [LINK] staan; vervang dat later in Skool.</small>
+  </div>
+</div></header>
+<nav aria-label="Mappen"><div class="scroll" id="nav"></div></nav>
+<main class="band" style="padding-top:8px"><div class="wrap" id="main"></div>
+<footer class="wrap">Skool plakt vet, lijsten en links mee. Tabellen kent Skool niet; daarom staat alles in lijsten. Map 2 en 3 zet je in Skool eerst op Draft en publiceer je één les per week.</footer>
+</main>
+
+<script>
+{
+const C = {
+  naam: "Supermarkt & Weekmenu's",
+  omschrijving: "Je weekmenu en boodschappenlijst in 2 minuten. Op jouw caloriedoel, met wat jij lekker vindt."
+};
+
+const F = [
+{ id:'cursus', titel:'Cursus', sub:'instellingen', when:'Bij "Add course" of via Edit course.', pages:[
+  { id:'c1', titel:'Cursusnaam', note:'Plak in "Course name".', body:`<p>${C.naam}</p>`, plain:true },
+  { id:'c2', titel:'Omschrijving', note:'Plak in "Course description". Zet de cursus op Draft tot je hem zelf getest hebt.', body:`<p>${C.omschrijving}</p>`, plain:true }
+]},
+{ id:'map1', titel:'Begin hier', nr:'1', when:'Nu live zetten.', pages:[
+  { id:'p1', titel:'Jouw weekmenu in 2 minuten', note:'Bovenaan: upload de video jouw-weekmenu-uitleg.mp4. Bij Resources: link "Open je weekmenu-tool" naar je toollink.', body:`
+<p>Je weet hoeveel je mag eten, maar wat leg je dan in je mandje? Daar is deze tool voor. In een paar minuten maak je een weekmenu dat past bij jouw caloriedoel, met producten die jij lekker vindt. Je boodschappenlijst krijg je er gratis bij.</p>
+<p>Bekijk eerst de video hierboven (3,5 minuut).</p>
+<p><strong>👉 Open je weekmenu-tool: <a href="[LINK]">[LINK]</a></strong></p>
+<p>Tip: open de link in Safari of Chrome, niet in de Skool-app. Dan onthoudt de tool je keuzes voor de volgende keer.</p>
+<h4>Stap 1. Jouw doel</h4>
+<ul><li>Vul je caloriedoel in. Dat heb je al berekend in de Academie. Weet je het niet meer? Kies "Reken het voor me uit".</li>
+<li>Vink aan wat je niet eet, zoals vegetarisch, lactosevrij of een allergie. Die producten komen nooit in je menu.</li>
+<li>Wil je meer instellen, zoals hoeveel maaltijden en tussendoortjes? Open "Meer instellingen". Hoeft niet.</li></ul>
+<h4>Stap 2. Je favorieten</h4>
+<ul><li>Tik aan wat je lekker vindt. Zoek gerust op alles, van kwark tot kroket. Er staan ruim 2.500 producten in.</li>
+<li>Tik op "Nooit" bij producten die je echt niet wilt.</li>
+<li>Geen zin om te kiezen? Tik op "Geen favorieten, maak direct een weekmenu".</li></ul>
+<h4>Stap 3. Je weekmenu</h4>
+<ul><li>Je krijgt 7 dagen met porties in grammen én in gewone maten, zoals plakken, schaaltjes en eetlepels, plus korte bereidingen.</li>
+<li>Niet lekker? Tik op <strong>Ruil</strong> en kies iets anders.</li>
+<li>Portie te groot of te klein? Gebruik <strong>−</strong> en <strong>+</strong>. De rest van je dag past zich vanzelf aan.</li>
+<li>Vind je een maaltijd top? Tik op <strong>Bewaren</strong>, dan blijft hij staan.</li>
+<li>Download je weekmenu als PDF. Op de eerste pagina staat je hele week, handig voor op de koelkast.</li></ul>
+<h4>Stap 4. Je boodschappen</h4>
+<ul><li>De lijst staat per afdeling van de supermarkt, met "6 eieren" en "2× kipfilet" in plaats van alleen grammen.</li>
+<li>Vink af wat je al in huis hebt.</li>
+<li>Download de lijst als PDF of kopieer hem naar je telefoon.</li></ul>
+<h4>Goed om te weten</h4>
+<ul><li>De voedingswaarden zijn gemiddelden. Een merkproduct kan iets afwijken. Het gaat om je week, niet om die ene gram.</li>
+<li>Heb je een allergie? Lees altijd ook het etiket.</li>
+<li>Ben je zwanger, jonger dan 18, gebruik je medicijnen voor diabetes of heb je (gehad) een eetstoornis? Gebruik de tool dan alleen samen met je huisarts of diëtist.</li>
+<li>Je gegevens blijven op je eigen telefoon of computer. Niemand anders ziet ze.</li></ul>
+<p><em>Voedingswaarden mede op basis van het Nederlands Voedingsstoffenbestand (NEVO 2025, RIVM).</em></p>`},
+  { id:'p2', titel:'Opdracht: je eerste weekmenu', note:'Geen video nodig. Eventueel een schermafbeelding van een weekmenu.', body:`
+<p>Kijken is leuk, doen werkt. Deze week maak je je eerste weekmenu.</p>
+<h4>Zo pak je het aan (10 minuten)</h4>
+<ol><li>Open de tool en maak je weekmenu: <a href="[LINK]">[LINK]</a></li>
+<li>Ruil minstens één ding dat je niet lekker vindt.</li>
+<li>Download je boodschappenlijst en doe er deze week je boodschappen mee.</li></ol>
+<h4>Deel daarna in de community</h4>
+<ul><li>je caloriedoel;</li><li>één product dat je hebt geruild, en waarvoor;</li><li>hoe lang je erover deed.</li></ul>
+<p>Zet er #weekmenu bij, dan kunnen anderen je menu als inspiratie gebruiken.</p>
+<p>Klaar? Klik hieronder op "Mark as complete".</p>`}
+]},
+{ id:'map2', titel:'Slim door de supermarkt', nr:'2', when:'Op Draft zetten. Vanaf januari één les per week publiceren.', pages:[
+  { id:'p3', titel:'Etiketten lezen in 60 seconden', body:`
+<p>Op elk etiket staat veel, maar je hebt maar vier dingen nodig.</p>
+<h4>1. Kijk per 100 gram, niet per portie</h4>
+<p>Een "portie" verschilt per merk: soms 30 gram, soms 45. Per 100 gram kun je producten eerlijk vergelijken.</p>
+<h4>2. Kijk naar de calorieën en het eiwit samen</h4>
+<p>Een handige vuistregel: <strong>10 gram eiwit of meer per 100 kcal</strong> is een eiwittopper. Magere kwark, kipfilet, tonijn en skyr halen dat makkelijk. Een "proteïne"-koek vaak niet.</p>
+<h4>3. Kijk naar de vezels</h4>
+<p>Staat er <strong>6 gram of meer per 100 gram</strong>? Dan mag er "rijk aan vezels" op staan. Vezels geven je een vol gevoel. Kies bij brood, ontbijtgranen en crackers de variant met de meeste vezels.</p>
+<h4>4. Lees de eerste drie ingrediënten</h4>
+<p>Ingrediënten staan op volgorde van hoeveelheid. Staat suiker bovenaan? Dan is het vooral suiker. Suiker heeft veel namen: glucosestroop, dextrose, fructose, maltodextrine, rietsuiker en honing.</p>
+<h4>Let op met "light"</h4>
+<p>"Light" betekent alleen dat er minstens 30% minder van iets in zit dan in het gewone product. Lighte chips blijft chips. Kijk dus altijd naar de calorieën per 100 gram.</p>
+<p><strong>Opdracht:</strong> pak thuis twee producten uit de kast die je vaak eet. Vergelijk ze met de vier punten hierboven. Wat valt je op?</p>`},
+  { id:'p4', titel:'Eiwitrijke wissels per afdeling', body:`
+<p>Eiwit geeft een vol gevoel en helpt je spieren te behouden terwijl je afvalt. Met een paar slimme wissels krijg je makkelijk meer binnen, zonder meer calorieën.</p>
+<ul><li><strong>Zuivel:</strong> in plaats van volle yoghurt of vla → magere kwark, skyr of Griekse yoghurt 0%.</li>
+<li><strong>Vlees:</strong> in plaats van half-om-half gehakt → mager rundergehakt of kipgehakt.</li>
+<li><strong>Beleg:</strong> in plaats van kaas 48+, worst of salami → kaas 30+, kipfilet, rosbief of achterham.</li>
+<li><strong>Ontbijt:</strong> in plaats van cruesli of granola → havermout met kwark.</li>
+<li><strong>Snacks:</strong> in plaats van chips of koek → rijstwafel met kipfilet, edamame of een schaaltje kwark.</li>
+<li><strong>Diepvries:</strong> in plaats van kant-en-klare snacks → kabeljauw, garnalen, kipfilet of edamame.</li>
+<li><strong>Vega:</strong> in plaats van een vleesvervanger met veel vet → tofu, tempeh, linzen of kikkererwten uit blik.</li></ul>
+<p><strong>Tip voor de tool:</strong> zet deze producten in stap 2 bij je favorieten. Dan komen ze vaker in je weekmenu.</p>
+<p><strong>Opdracht:</strong> kies deze week één wissel en houd hem vol. Deel in de community welke het werd.</p>`},
+  { id:'p5', titel:'Verborgen calorieën', body:`
+<p>Vaak zit het niet in wat je eet, maar in wat erbij komt. Dit zijn de bekende boosdoeners, met ongeveer de calorieën:</p>
+<ul><li>Olie of boter om in te bakken, 1 eetlepel: ongeveer 90 kcal</li>
+<li>Mayonaise, 1 eetlepel: ongeveer 100 kcal</li>
+<li>Pesto, 1 eetlepel: ongeveer 70 kcal</li>
+<li>Handje noten, 25 gram: ongeveer 150 kcal</li>
+<li>Glas cola (niet zero), 250 ml: ongeveer 105 kcal</li>
+<li>Glas sinaasappelsap, 200 ml: ongeveer 90 kcal</li>
+<li>Glas wijn, 125 ml: ongeveer 85 kcal</li>
+<li>Glas bier, 250 ml: ongeveer 105 kcal</li></ul>
+<p>Drie eetlepels olie op een dag zijn al bijna 300 kcal. Dat is een hele maaltijd.</p>
+<h4>Zo pak je het aan</h4>
+<ul><li>Meet olie af met een eetlepel in plaats van uit de fles te schenken, of gebruik een oliespray.</li>
+<li>Neem saus apart en dip in plaats van te smeren.</li>
+<li>Kies voor drinken water, thee, koffie zonder suiker of zero-frisdrank.</li>
+<li>Noten zijn gezond, maar weeg ze af.</li></ul>
+<p><strong>In de tool:</strong> olie, sauzen en beleg staan al in je menu en tellen mee. Houd je aan de hoeveelheid die er staat, dan klopt je dag.</p>`},
+  { id:'p6', titel:'Boodschappen doen in 20 minuten', body:`
+<p>Met een goede lijst ben je sneller klaar en koop je minder wat je niet nodig hebt.</p>
+<ol><li><strong>Kies een vaste dag.</strong> Bijvoorbeeld zondag je menu maken en maandag boodschappen doen.</li>
+<li><strong>Vink thuis af wat je al hebt.</strong> Dat doe je in stap 4 van de tool. Dan staat het niet meer op je lijst.</li>
+<li><strong>Loop per afdeling.</strong> Je lijst staat al in de volgorde van de winkel: groente en fruit, brood, vlees, zuivel, enzovoort.</li>
+<li><strong>Ga niet met honger.</strong> Wie met honger winkelt, koopt meer.</li>
+<li><strong>Alleen wat op de lijst staat.</strong> Zie je iets lekkers? Zet het volgende week in de tool. Dan past het in je doel.</li>
+<li><strong>Huismerk mag.</strong> Magere kwark, havermout, eieren en diepvriesgroente van het huismerk zijn bijna hetzelfde.</li></ol>
+<p><strong>Opdracht:</strong> doe deze week je boodschappen alleen met de lijst uit de tool. Hoe lang deed je erover?</p>`}
+]},
+{ id:'map3', titel:'Situaties', nr:'3', when:'Op Draft zetten. Na map 2 één les per week publiceren.', pages:[
+  { id:'p7', titel:'Weinig tijd', body:`
+<p>Druk? Dan wil je zo min mogelijk nadenken. Twee instellingen in de tool helpen daarbij. Je vindt ze in stap 3 onder "Menu aanpassen".</p>
+<h4>1. Elke dag hetzelfde, behalve het avondeten</h4>
+<p>Je ontbijt, lunch en tussendoortjes zijn elke dag gelijk. Alleen het avondeten wisselt. Je hoeft dus maar één keer te bedenken wat je overdag eet.</p>
+<h4>2. Restje van het avondeten als lunch de dag erna</h4>
+<p>Kook één keer en eet twee keer. De tool rekent de portie al voor je uit.</p>
+<h4>Meal prep op zondag (45 minuten)</h4>
+<ul><li>Bak de kipfilet of het gehakt voor 2 à 3 dagen.</li>
+<li>Kook een grote pan rijst, aardappelen of pasta.</li>
+<li>Snijd de groente en bewaar die in bakjes.</li>
+<li>Zet porties kwark met fruit klaar voor je ontbijt.</li></ul>
+<p>Bewaar gekookt eten afgedekt in de koelkast en eet het binnen 2 à 3 dagen op.</p>`},
+  { id:'p8', titel:'Krap budget', body:`
+<p>Afvallen hoeft niet duur te zijn. Eiwit is vaak het duurste deel van je mandje. Dit zijn de voordelige eiwitbronnen:</p>
+<ul><li>eieren;</li><li>magere kwark (huismerk);</li><li>tonijn in blik, op water;</li><li>kipfilet uit de diepvries;</li><li>linzen, kikkererwten en bruine bonen uit blik;</li><li>havermout.</li></ul>
+<h4>Nog meer besparen</h4>
+<ul><li>Diepvriesgroente en -fruit zijn net zo gezond als vers, en je gooit niets weg.</li>
+<li>Koop huismerk.</li>
+<li>Kies in de tool als favorieten vooral producten die je voordelig vindt. Dan zitten ze vaker in je menu.</li>
+<li>Gebruik "Restje van het avondeten als lunch". Eén keer koken is goedkoper dan twee keer.</li></ul>`},
+  { id:'p9', titel:'Met je gezin', body:`
+<p>Je hoeft niet apart te koken. Het gezin eet mee, jij let alleen op je eigen portie.</p>
+<h4>In de tool</h4>
+<ul><li>In stap 3 onder "Menu aanpassen" vul je in hoeveel mensen er meeëten bij het avondeten.</li>
+<li>Je boodschappenlijst wordt dan groter. Jouw eigen porties blijven gelijk.</li></ul>
+<h4>Aan tafel</h4>
+<ul><li>Weeg je eigen portie de eerste paar keer af. Daarna zie je het in één oogopslag.</li>
+<li>Schep eerst je bord vol met groente, en neem dan je portie vlees, vis of vega en je portie rijst, aardappelen of pasta.</li>
+<li>Willen de kinderen of je partner er saus of kaas bij? Prima, zet het apart op tafel.</li></ul>`},
+  { id:'p10', titel:'Weekend, feestjes en snacks', body:`
+<p>Afvallen betekent niet dat je nooit meer iets lekkers eet. Het betekent dat je het <strong>inplant</strong>.</p>
+<h4>In de tool</h4>
+<ul><li>Zoek gewoon op wat je lekker vindt: kroket, donut, chips of een biertje. Zet het bij je favorieten.</li>
+<li>De tool zet het in je menu en past de rest van je dag aan. Zo blijf je binnen je doel.</li></ul>
+<h4>Feestje of uit eten?</h4>
+<ul><li>Eet die dag overdag gewoon je menu, met genoeg eiwit. Ga niet met honger.</li>
+<li>Kies je favoriet en geniet ervan. Je hoeft niet alles te nemen.</li>
+<li>Drink tussendoor water.</li>
+<li>Gaat het een keer anders? Geen probleem. De volgende maaltijd pak je de draad weer op. Het gaat om je week, niet om één avond.</li></ul>`}
+]},
+{ id:'map4', titel:'Hulpmiddelen', nr:'4', when:'Nu live zetten.', pages:[
+  { id:'p11', titel:'De tool en veelgestelde vragen', note:'Bij Resources: link "Open je weekmenu-tool" naar je toollink.', body:`
+<p><strong>👉 Open je weekmenu-tool: <a href="[LINK]">[LINK]</a></strong></p>
+<p>Tip: zet de link op het beginscherm van je telefoon. In Safari tik je op het deel-icoon en dan op "Zet op beginscherm". In Chrome tik je op de drie puntjes en dan op "Toevoegen aan startscherm".</p>
+<h4>Mijn product staat er niet bij</h4>
+<p>Onder de zoekbalk staat "Staat je product er niet bij? Voeg het zelf toe". Neem de calorieën en het eiwit per 100 gram over van het etiket. Eet je het per stuk, zoals een reep? Vul dan ook in hoeveel 1 stuk weegt.</p>
+<h4>Ik eet geen vlees, of ik heb een allergie</h4>
+<p>Vink het aan bij stap 1 onder "Voedingswensen en allergieën". Die producten komen nooit in je menu. Lees bij een allergie altijd ook het etiket.</p>
+<h4>Mijn caloriedoel is veranderd</h4>
+<p>Pas het aan in stap 1. Je menu past zich aan, en je bewaarde maaltijden blijven staan.</p>
+<h4>De tool is mijn keuzes vergeten</h4>
+<p>De tool onthoudt alles in de browser waarin je hem gebruikt. Open hem daarom steeds in dezelfde browser, Safari of Chrome, en niet in de Skool-app.</p>
+<h4>Mijn PDF downloadt niet</h4>
+<p>Open de tool in Safari of Chrome in plaats van in de Skool-app, en probeer het opnieuw.</p>
+<h4>Ik vind een portie te groot of te klein</h4>
+<p>Gebruik − en + bij het product. De rest van je dag past zich aan.</p>
+<h4>Ik wil meer variatie, of juist minder</h4>
+<p>In stap 3 onder "Menu aanpassen" kies je hoeveel afwisseling je wilt.</p>
+<p>Staat je vraag er niet tussen? Stel hem in de community.</p>`}
+]}
+];
+
+const store = (() => { try { return window.localStorage; } catch (e) { return null; } })();
+const get = k => { try { return store?.getItem(k); } catch (e) { return null; } };
+const set = (k, v) => { try { store?.setItem(k, v); } catch (e) {} };
+let done = {};
+try { done = JSON.parse(get('skool07-done') || '{}') || {}; } catch (e) { done = {}; }
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const linkEl = document.getElementById('toollink');
+const linkMsg = document.getElementById('linkmsg');
+linkEl.value = get('skool07-link') || '';
+
+function toolLink() {
+  const v = linkEl.value.trim();
+  return /^https?:\/\/\S+\.\S+/i.test(v) ? v : '';
+}
+function fill(html) {
+  const l = toolLink();
+  return l ? html.split('[LINK]').join(esc(l)) : html;
+}
+
+document.getElementById('nav').innerHTML = F.map(f =>
+  `<a href="#${f.id}">${f.nr ? 'Map ' + f.nr + ' · ' : ''}${esc(f.titel)}</a>`).join('');
+
+document.getElementById('main').innerHTML = F.map(f => `
+<section class="folder" id="${f.id}">
+  <div class="fhead">
+    <h2>${f.nr ? '<em>Map ' + f.nr + '</em> · ' : ''}${esc(f.titel)}</h2>
+    ${f.nr ? `<button class="pri" data-copy="folder" data-f="${f.id}">Kopieer mapnaam</button>` : ''}
+    <div class="when">${esc(f.when)}</div>
+  </div>
+  ${f.pages.map(p => `
+  <article class="page${done[p.id] ? ' done' : ''}${p.plain ? ' open' : ''}" id="${p.id}">
+    <div class="ptop">
+      <h3>${esc(p.titel)}</h3>
+      ${p.plain ? '' : `<button data-copy="title" data-p="${p.id}">Kopieer titel</button>`}
+    </div>
+    ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
+    <div class="body" data-body="${p.id}"></div>
+    <div class="pfoot">
+      <button class="pri" data-copy="body" data-p="${p.id}">${p.plain ? 'Kopieer' : 'Kopieer tekst'}</button>
+      ${p.plain ? '' : `<button data-open="${p.id}">Toon alles</button>`}
+      <label class="chk"><input type="checkbox" id="done-${p.id}" data-done="${p.id}" ${done[p.id] ? 'checked' : ''}> Geplakt</label>
+    </div>
+  </article>`).join('')}
+</section>`).join('');
+
+const pages = {};
+F.forEach(f => f.pages.forEach(p => { pages[p.id] = p; }));
+
+function renderBodies() {
+  document.querySelectorAll('[data-body]').forEach(el => { el.innerHTML = fill(pages[el.dataset.body].body); });
+  const l = toolLink();
+  if (l) { linkMsg.textContent = 'Toegepast: overal staat nu jouw link in plaats van [LINK].'; linkMsg.className = ''; }
+  else if (linkEl.value.trim()) { linkMsg.textContent = 'Dit lijkt geen volledige link. Begin met https://'; linkMsg.className = 'miss'; }
+  else { linkMsg.textContent = 'Nog geen link? Dan blijft er [LINK] staan; vervang dat later in Skool.'; linkMsg.className = ''; }
+}
+renderBodies();
+linkEl.addEventListener('input', () => { set('skool07-link', linkEl.value.trim()); renderBodies(); });
+
+async function copy(html, text, btn) {
+  const label = btn.textContent;
+  let ok = false;
+  try {
+    if (html && window.ClipboardItem && navigator.clipboard?.write) {
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([text], { type: 'text/plain' })
+      })]);
+      ok = true;
+    }
+  } catch (e) {}
+  if (!ok) { try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {} }
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+  btn.textContent = ok ? 'Gekopieerd' : 'Kopiëren lukte niet, selecteer de tekst zelf';
+  btn.classList.toggle('ok', ok);
+  setTimeout(() => { btn.textContent = label; btn.classList.remove('ok'); }, 1800);
+}
+
+function plainOf(html) {
+  const d = document.createElement('div');
+  d.innerHTML = html;
+  d.querySelectorAll('li').forEach(li => li.prepend('• '));
+  d.querySelectorAll('h4,p,li').forEach(el => el.append('\n'));
+  d.querySelectorAll('h4').forEach(el => el.prepend('\n'));
+  return d.textContent.replace(/\n{3,}/g, '\n\n').trim();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.open) {
+    const art = document.getElementById(b.dataset.open);
+    const o = art.classList.toggle('open');
+    b.textContent = o ? 'Toon minder' : 'Toon alles';
+    return;
+  }
+  const kind = b.dataset.copy;
+  if (kind === 'folder') {
+    const f = F.find(x => x.id === b.dataset.f);
+    copy('', f.titel, b);
+  } else if (kind === 'title') {
+    copy('', pages[b.dataset.p].titel, b);
+  } else if (kind === 'body') {
+    const p = pages[b.dataset.p];
+    if (p.plain) { copy('', plainOf(p.body), b); return; }
+    const html = fill(p.body).replace(/<h4>/g, '<h3>').replace(/<\/h4>/g, '</h3>');
+    copy(html, plainOf(fill(p.body)), b);
+  }
+});
+
+document.addEventListener('change', e => {
+  const id = e.target.dataset?.done;
+  if (!id) return;
+  done[id] = e.target.checked;
+  document.getElementById(id).classList.toggle('done', e.target.checked);
+  set('skool07-done', JSON.stringify(done));
+});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
