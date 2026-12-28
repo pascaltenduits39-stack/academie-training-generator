@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>Promo</title>
+<style>
+@font-face{font-family:Bebas;src:url(fonts/BebasNeue.ttf)}
+@font-face{font-family:Inter;src:url(/home/user/academie-training-generator/voedingsportaal/fonts/inter.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#060508;font-family:Inter,sans-serif;color:#f6f0e2}
+.a{position:absolute}
+#cam{position:absolute;inset:0;transform-origin:50% 45%}
+/* background */
+#floor{left:-900px;right:-900px;top:1050px;height:2400px;transform-origin:50% 0;transform:perspective(900px) rotateX(74deg);
+  background-image:linear-gradient(rgba(226,182,90,.22) 2px,transparent 2px),linear-gradient(90deg,rgba(226,182,90,.22) 2px,transparent 2px);background-size:140px 140px;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 70%)}
+#sky{inset:0;background:radial-gradient(ellipse 80% 45% at 50% 58%,rgba(226,182,90,.20),transparent 70%),radial-gradient(ellipse 60% 30% at 50% 0%,rgba(120,85,25,.25),transparent 70%)}
+.spark{width:8px;height:8px;border-radius:50%;background:#ffd98a;box-shadow:0 0 14px 5px rgba(255,200,110,.55)}
+/* scenes */
+.sc{position:absolute;inset:0;opacity:0;perspective:2200px}
+.kick{left:0;right:0;top:250px;text-align:center;font:800 34px Inter;letter-spacing:8px;color:#e2b65a}
+.h1{left:0;right:0;top:300px;text-align:center;font-family:Bebas;font-size:158px;line-height:.9;color:#f6f0e2}
+.gold{background:linear-gradient(180deg,#fff0c4 0%,#e9bd5e 45%,#b9862c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.num{font-family:Bebas;font-size:620px;line-height:1;color:transparent;-webkit-text-stroke:3px rgba(226,182,90,.28);top:120px;right:-20px}
+.phone{left:50%;width:600px;height:1240px;margin-left:-300px;border-radius:78px;background:#111;border:3px solid #8a6a2a;
+  box-shadow:0 60px 160px rgba(0,0,0,.8),0 0 90px rgba(226,182,90,.18),inset 0 0 0 14px #040404;padding:17px;transform-style:preserve-3d}
+.scr{position:relative;width:566px;height:1206px;border-radius:62px;overflow:hidden;background:#fff}
+.scr img{position:absolute;left:0;top:0;width:566px}
+.glare{position:absolute;inset:0;border-radius:62px;background:linear-gradient(115deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.22) 48%,rgba(255,255,255,0) 60%);background-size:300% 100%;pointer-events:none}
+.tap{width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:8px solid #e2b65a;background:rgba(226,182,90,.3);opacity:0;z-index:5}
+.chip{display:flex;align-items:center;gap:22px;background:#fff;color:#17130b;font:800 46px/1.1 Inter;padding:24px 34px 24px 24px;border-radius:30px;
+  box-shadow:0 26px 70px rgba(0,0,0,.6),0 0 0 4px #e2b65a;white-space:nowrap;opacity:0;z-index:8}
+.chip small{display:block;font:600 31px Inter;color:#6d6452;margin-top:6px}
+.ic{flex:none;width:78px;height:78px;border-radius:50%;background:linear-gradient(160deg,#f6d68c,#c8932f);display:grid;place-items:center}
+.ic svg{width:44px;height:44px}
+.sub{left:80px;right:80px;text-align:center;font:700 54px/1.25 Inter;color:#efe7d6}
+.card{background:#fff;color:#17130b;border-radius:34px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.row{position:absolute;left:50%;width:800px;margin-left:-400px;height:118px;display:flex;align-items:center;gap:30px;padding:0 36px;
+  background:rgba(255,255,255,.06);border:2px solid rgba(226,182,90,.35);border-radius:28px;font:700 50px Inter;color:#f6f0e2}
+.box{flex:none;width:64px;height:64px;border-radius:16px;border:4px solid rgba(226,182,90,.7);display:grid;place-items:center}
+.box svg{width:44px;height:44px;opacity:0}
+.light{left:50%;top:900px;width:2600px;height:2600px;margin:-1300px 0 0 -1300px;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,214,140,0) 0deg 2.5deg,rgba(255,226,170,.55) 3.5deg,rgba(255,214,140,0) 5deg 8deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.6) 25%,transparent 58%)}
+.core{left:50%;top:900px;width:1200px;height:1200px;margin:-600px 0 0 -600px;border-radius:50%;background:radial-gradient(circle,rgba(255,246,220,.95) 0%,rgba(255,214,140,.55) 18%,rgba(226,160,60,.15) 45%,transparent 65%)}
+svg.trail{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:visible;filter:drop-shadow(0 0 8px #ffd27a) drop-shadow(0 0 26px #e09a2a)}
+.head{width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff8e6;box-shadow:0 0 20px 10px rgba(255,220,140,.9),0 0 70px 30px rgba(230,160,50,.6)}
+#flash{inset:0;background:#fff4d6;opacity:0;z-index:50}
+.pill{left:50%;transform:translateX(-50%);font:800 36px Inter;letter-spacing:2px;color:#15100a;background:linear-gradient(160deg,#f6d68c,#c8932f);padding:16px 32px;border-radius:999px;white-space:nowrap}
+.day{width:96px;height:96px;border-radius:24px;display:grid;place-items:center;font-family:Bebas;font-size:50px;border:3px solid rgba(226,182,90,.4);color:#cdbf9f}
+.li{display:flex;align-items:center;gap:24px;height:86px;font:700 42px Inter;color:#17130b;border-bottom:2px solid #efe9dc}
+.li .box{width:52px;height:52px;border-color:#c8a35a;border-radius:12px}
+.li .box svg{width:36px;height:36px}
+.li s{position:absolute;left:96px;height:4px;background:#b3a88f;top:41px;width:0}
+.cat{font:800 28px Inter;letter-spacing:4px;color:#b8892c;margin:22px 0 4px}
+</style></head><body>
+<div id="cam">
+<div id="sky" class="a"></div>
+<div id="floor" class="a"></div>
+<div id="sparks"></div>
+
+<!-- S1 intro streak -->
+<section class="sc" id="S1">
+  <svg class="trail" viewBox="0 0 1080 1920"><path id="p1" d="M -80 1420 C 160 1380 360 1270 540 1240 A 340 340 0 1 1 540 560 A 340 340 0 1 1 540 1240" fill="none" stroke="#ffd98a" stroke-width="9" stroke-linecap="round"/></svg>
+  <div id="hd1" class="a head"></div>
+  <div id="s1k" class="a kick" style="top:470px">ACADEMIE OVERGEWICHT</div>
+  <div id="s1t" class="a h1 gold" style="top:780px;font-size:300px">NIEUW</div>
+  <div id="s1s" class="a sub" style="top:1080px">vanaf vandaag in de Academie</div>
+</section>
+
+<!-- S2 burst -->
+<section class="sc" id="S2">
+  <div id="ray" class="a light"></div><div id="core" class="a core"></div>
+  <div id="s2a" class="a h1" style="top:690px;font-size:120px;color:#20160a">JOUW</div>
+  <div id="s2b" class="a h1" style="top:790px;font-size:250px;color:#1a1208">WEEKMENU</div>
+  <div id="s2c" class="a pill" style="top:1060px;background:#15100a;color:#f2cd78">IN 2 MINUTEN KLAAR</div>
+</section>
+
+<!-- S3 problem -->
+<section class="sc" id="S3">
+  <div id="l1" class="a sub" style="top:470px;font-weight:600;font-size:62px">Je weet je caloriedoel.</div>
+  <div id="l2" class="a h1" style="top:610px;font-size:220px">MAAR WAT</div>
+  <div id="l3" class="a h1" style="top:810px;font-size:220px">EET JE</div>
+  <div id="l4" class="a h1 gold" style="top:1010px;font-size:220px">DEZE WEEK?</div>
+  <div id="l5" class="a sub" style="top:1290px;font-size:54px">En wat leg je in je mandje?</div>
+</section>
+
+<!-- S4 flow -->
+<section class="sc" id="S4">
+  <div id="s4k" class="a kick">ZO WERKT HET</div>
+  <div id="s4h" class="a h1">VAN DOEL<br><span class="gold">NAAR MANDJE</span></div>
+  <svg class="trail" viewBox="0 0 1080 1920"><path id="p4" d="M 220 720 L 220 1340" fill="none" stroke="#ffd98a" stroke-width="8" stroke-linecap="round"/></svg>
+  <div id="hd4" class="a head"></div>
+  <div id="n1" class="a ic" style="left:155px;top:655px;width:130px;height:130px">ICON_FIRE</div>
+  <div id="n2" class="a ic" style="left:155px;top:965px;width:130px;height:130px">ICON_CAL</div>
+  <div id="n3" class="a ic" style="left:155px;top:1275px;width:130px;height:130px">ICON_CART</div>
+  <div id="t1" class="a" style="left:340px;top:660px"><div style="font:100px/1 Bebas">CALORIEDOEL</div><div style="font:600 40px Inter;color:#cfc3a6">Invullen of laten uitrekenen</div></div>
+  <div id="t2" class="a" style="left:340px;top:970px"><div style="font:100px/1 Bebas" class="gold">WEEKMENU</div><div style="font:600 40px Inter;color:#cfc3a6">7 dagen op jouw doel</div></div>
+  <div id="t3" class="a" style="left:340px;top:1280px"><div style="font:100px/1 Bebas">BOODSCHAPPEN</div><div style="font:600 40px Inter;color:#cfc3a6">Per afdeling, direct klaar</div></div>
+</section>
+
+<!-- S5 step 1 -->
+<section class="sc" id="S5">
+  <div class="a num">01</div>
+  <div id="s5k" class="a kick">STAP 1</div>
+  <div id="s5h" class="a h1">JOUW<br><span class="gold">CALORIEDOEL</span></div>
+  <div id="ph5" class="a phone" style="top:640px"><div class="scr"><img src="s1b.png"><div id="tap5" class="a tap"></div><div class="glare"></div></div></div>
+  <div id="c5a" class="a chip" style="left:50px;top:930px;padding:26px 40px 26px 26px"><div class="ic">ICON_FIRE</div><div><span id="cnt5" style="font:110px/0.9 Bebas">0</span> <span style="font:800 40px Inter">kcal</span><small>per dag, jouw eigen doel</small></div></div>
+  <div id="c5b" class="a chip" style="right:70px;top:1290px"><div class="ic">ICON_CALC</div><div>Weet je het niet?<small>Hij rekent het voor je uit</small></div></div>
+</section>
+
+<!-- S6 wishes -->
+<section class="sc" id="S6">
+  <div class="a num">02</div>
+  <div id="s6k" class="a kick">STAP 2</div>
+  <div id="s6h" class="a h1">JOUW<br><span class="gold">WENSEN</span></div>
+  <div id="w0" class="row" style="top:680px"><div class="box">ICON_TICK</div>Vegetarisch</div>
+  <div id="w1" class="row" style="top:820px"><div class="box">ICON_TICK</div>Lactosevrij</div>
+  <div id="w2" class="row" style="top:960px"><div class="box">ICON_TICK</div>Glutenvrij</div>
+  <div id="w3" class="row" style="top:1100px"><div class="box">ICON_TICK</div>Geen varkensvlees</div>
+  <div id="w4" class="row" style="top:1240px"><div class="box">ICON_TICK</div>Notenallergie</div>
+  <div id="s6s" class="a chip" style="left:50%;top:1410px"><div class="ic">ICON_SHIELD</div><div>Wat je niet eet,<small>zie je nooit in je menu</small></div></div>
+</section>
+
+<!-- S7 favourites -->
+<section class="sc" id="S7">
+  <div class="a num">03</div>
+  <div id="s7k" class="a kick">STAP 3</div>
+  <div id="s7h" class="a h1">WAT JIJ<br><span class="gold">LEKKER VINDT</span></div>
+  <div id="tags"></div>
+  <div id="sb" class="a card" style="left:130px;width:820px;top:660px;height:124px;display:flex;align-items:center;gap:24px;padding:0 34px;font:700 54px Inter">
+    <div style="width:56px;height:56px">ICON_SEARCHD</div><span id="typed"></span><span id="caret" style="width:5px;height:60px;background:#c8932f;display:inline-block;margin-left:-16px"></span></div>
+  <div id="r1" class="a card" style="left:130px;width:820px;top:830px;padding:30px 36px;display:flex;align-items:center;gap:26px">
+    <div id="hrt" style="flex:none;width:76px;height:76px;border-radius:50%;border:4px solid #c8932f;display:grid;place-items:center">ICON_HEARTG</div>
+    <div><div style="font:800 50px Inter">Kroket</div><div style="font:600 34px Inter;color:#6d6452;margin-top:6px">1 kroket (70 g) · 161 kcal</div></div></div>
+  <div id="r2" class="a card" style="left:130px;width:820px;top:1030px;padding:30px 36px;display:flex;align-items:center;gap:26px">
+    <div style="flex:none;width:76px;height:76px;border-radius:50%;border:4px solid #d8cfbd"></div>
+    <div><div style="font:800 50px Inter">Vleeskroket uit de oven</div><div style="font:600 34px Inter;color:#6d6452;margin-top:6px">1 stuk (70 g) · 143 kcal</div></div></div>
+  <div id="c7" class="a chip" style="left:50%;top:1260px"><div class="ic">ICON_SEARCH</div><div><span id="cnt7" style="font:96px/0.9 Bebas">0</span>+ producten<small>van magere kwark tot een kroket</small></div></div>
+</section>
+
+<!-- S8 weekmenu -->
+<section class="sc" id="S8">
+  <div class="a num">04</div>
+  <div id="s8k" class="a kick">STAP 4</div>
+  <div id="s8h" class="a h1">JE<br><span class="gold">WEEKMENU</span></div>
+  <div id="days" class="a" style="left:50%;top:600px;transform:translateX(-50%);display:flex;gap:16px"></div>
+  <div id="ph8" class="a phone" style="top:750px"><div class="scr"><img id="im8" src="s3full.png"><div class="glare"></div></div></div>
+  <div id="c8a" class="a chip" style="left:50px;top:960px"><div class="ic">ICON_CHECK</div><div>Elke dag op je doel<small>calorieën én eiwit</small></div></div>
+  <div id="c8b" class="a chip" style="right:70px;top:1250px"><div class="ic">ICON_SPOON</div><div>Gewone maten<small>2 sneetjes · 1 schaaltje</small></div></div>
+</section>
+
+<!-- S9 swap -->
+<section class="sc" id="S9">
+  <div id="s9k" class="a kick">NIET LEKKER?</div>
+  <div id="s9h" class="a h1">RUIL HET<br><span class="gold">MET 1 TIK</span></div>
+  <div id="fl" class="a" style="left:140px;width:800px;top:700px;height:250px;transform-style:preserve-3d">
+    <div class="a card" style="inset:0;display:flex;align-items:center;gap:30px;padding:0 40px;backface-visibility:hidden">
+      <div style="width:30px;height:30px;border-radius:50%;background:#d6453a;flex:none"></div>
+      <div style="flex:1"><div style="font:800 56px Inter">Magere kwark</div><div style="font:600 36px Inter;color:#6d6452;margin-top:8px">450 g · 3 schaaltjes</div></div>
+      <div id="rb" style="font:800 38px Inter;padding:18px 28px;border-radius:18px;border:3px solid #ddd3c0">Ruil</div></div>
+    <div class="a card" style="inset:0;display:flex;align-items:center;gap:30px;padding:0 40px;backface-visibility:hidden;transform:rotateY(180deg);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 5px #e2b65a">
+      <div style="width:30px;height:30px;border-radius:50%;background:#d6453a;flex:none"></div>
+      <div style="flex:1"><div style="font:800 56px Inter">Skyr naturel</div><div style="font:600 36px Inter;color:#6d6452;margin-top:8px">Zelfde doel, andere smaak</div></div>
+      <div style="width:76px;height:76px;border-radius:50%;background:#2f8f5b;display:grid;place-items:center">ICON_TICKW</div></div>
+  </div>
+  <div id="tap9" class="a tap" style="left:840px;top:825px"></div>
+  <div id="o1" class="a row" style="top:1010px;width:700px;margin-left:-350px;font-size:44px">Griekse yoghurt 0%</div>
+  <div id="o2" class="a row" style="top:1150px;width:700px;margin-left:-350px;font-size:44px;border-color:#e2b65a;background:rgba(226,182,90,.18)">Skyr naturel</div>
+  <div id="o3" class="a row" style="top:1290px;width:700px;margin-left:-350px;font-size:44px">Hüttenkäse</div>
+  <div id="tap9b" class="a tap" style="left:540px;top:1209px"></div>
+</section>
+
+<!-- S10 portions -->
+<section class="sc" id="S10">
+  <div id="s10k" class="a kick">PORTIE OP MAAT</div>
+  <div id="s10h" class="a h1">ZIN IN<br><span class="gold">EEN DONUT?</span></div>
+  <div id="pc" class="a card" style="left:140px;width:800px;top:700px;padding:40px">
+    <div style="display:flex;align-items:center;gap:26px"><div style="width:30px;height:30px;border-radius:50%;background:#7b5cc7"></div><div style="font:800 58px Inter">Donut</div></div>
+    <div style="display:flex;align-items:center;gap:30px;margin-top:34px">
+      <div style="width:110px;height:110px;border-radius:26px;border:4px solid #ddd3c0;display:grid;place-items:center;font:800 70px Inter">−</div>
+      <div id="qty" style="flex:1;text-align:center;font:110px/1 Bebas">1 STUK</div>
+      <div id="plus" style="width:110px;height:110px;border-radius:26px;background:#17130b;color:#f2cd78;display:grid;place-items:center;font:800 70px Inter">+</div></div>
+  </div>
+  <div id="tap10" class="a tap" style="left:825px;top:953px"></div>
+  <div id="bar10" class="a" style="left:140px;width:800px;top:1130px">
+    <div style="display:flex;justify-content:space-between;font:700 40px Inter"><span>Dagtotaal</span><span id="tot10">1.800 / 1.800 kcal</span></div>
+    <div style="height:26px;border-radius:13px;background:rgba(255,255,255,.12);margin-top:18px;overflow:hidden"><div id="fill10" style="height:100%;width:100%;background:linear-gradient(90deg,#c8932f,#f6d68c)"></div></div>
+  </div>
+  <div id="c10" class="a chip" style="left:50%;top:1330px"><div class="ic">ICON_CHECK</div><div>De rest van je dag<small>past zich vanzelf aan</small></div></div>
+</section>
+
+<!-- S11 pdf -->
+<section class="sc" id="S11">
+  <div id="s11k" class="a kick">HANDIG</div>
+  <div id="s11h" class="a h1">JE WEEK<br><span class="gold">OP 1 A4</span></div>
+  <img id="pdf" class="a" src="pdf-1.png" style="left:230px;top:650px;width:620px;border-radius:10px;box-shadow:0 50px 140px rgba(0,0,0,.8),0 0 0 3px rgba(226,182,90,.6)">
+  <div id="c11a" class="a chip" style="left:40px;top:900px"><div class="ic">ICON_DOC</div><div>Download als PDF<small>met één tik</small></div></div>
+  <div id="c11b" class="a chip" style="right:60px;top:1240px"><div class="ic">ICON_FRIDGE</div><div>Op de koelkast<small>zo weet je wat je eet</small></div></div>
+</section>
+
+<!-- S12 groceries -->
+<section class="sc" id="S12">
+  <div class="a num">05</div>
+  <div id="s12k" class="a kick">STAP 5</div>
+  <div id="s12h" class="a h1">JE BOOD-<br><span class="gold">SCHAPPENLIJST</span></div>
+  <div id="gl" class="a card" style="left:140px;width:800px;top:640px;padding:20px 44px 30px"></div>
+  <div id="c12" class="a chip" style="right:60px;top:1400px"><div class="ic">ICON_CART</div><div>Per afdeling<small>op de looproute van de winkel</small></div></div>
+</section>
+
+<!-- S13 skool -->
+<section class="sc" id="S13">
+  <div id="s13k" class="a kick">EN DAT IS NIET ALLES</div>
+  <div id="s13h" class="a h1">PLUS EEN HELE<br><span class="gold">MODULE</span></div>
+  <div id="ph13" class="a phone" style="top:640px;background:#2b2b2b"><div class="scr" style="background:#323232"><img src="skool.png" style="width:566px"><div id="hl" class="a" style="left:0;right:0;height:58px;background:rgba(226,182,90,.28);border-left:8px solid #e2b65a"></div><div class="glare"></div></div></div>
+  <div id="c13a" class="a chip" style="left:40px;top:860px"><div class="ic">ICON_BOOK</div><div>10 lessen<small>kort en praktisch</small></div></div>
+  <div id="c13b" class="a chip" style="right:60px;top:1050px"><div class="ic">ICON_TAG</div><div>Etiketten lezen<small>in 60 seconden</small></div></div>
+  <div id="c13c" class="a chip" style="left:40px;top:1240px"><div class="ic">ICON_EURO</div><div>Krap budget<small>goedkoop en eiwitrijk</small></div></div>
+  <div id="c13d" class="a chip" style="right:60px;top:1430px"><div class="ic">ICON_USERS</div><div>Met je gezin<small>één menu voor iedereen</small></div></div>
+</section>
+
+<!-- S14 CTA -->
+<section class="sc" id="S14">
+  <div id="ray2" class="a light" style="opacity:.5"></div>
+  <svg class="trail" viewBox="0 0 1080 1920"><circle id="p14" cx="540" cy="760" r="400" fill="none" stroke="#ffd98a" stroke-width="7" stroke-linecap="round" pathLength="1" transform="rotate(-90 540 760)"/></svg>
+  <div id="hd14" class="a head"></div>
+  <div id="e1" class="a h1" style="top:520px;font-size:230px">NU LIVE</div>
+  <div id="e2" class="a h1 gold" style="top:730px;font-size:150px">IN DE ACADEMIE</div>
+  <div id="e3" class="a sub" style="top:1220px;font-size:52px">Start nu. Begin januari<br>met een volle koelkast.</div>
+  <div id="e4" class="a pill" style="top:1410px;font-size:40px;padding:28px 44px;letter-spacing:0">Classroom → Supermarkt &amp; Weekmenu's</div>
+  <div id="e5" class="a sub" style="top:1545px;font-size:38px;font-weight:600;color:#d8cdb4">Nog geen lid? Stuur een DM met <b style="color:#f2cd78">WEEKMENU</b></div>
+</section>
+</div>
+<div id="flash" class="a"></div>
+
+<script>
+{
+const D='#17130b';
+const IC={
+ FIRE:`<svg viewBox="0 0 24 24" fill="${D}"><path d="M12 2c1 3.5 5 5.6 5 10.5A5 5 0 0 1 12 18a5 5 0 0 1-5-5.2c0-2.3 1.3-3.6 2.4-4.6.2 1.6 1 2.6 2 3 0-3.4-.6-6.4.6-9.2z"/><path d="M7 19.5h10v2H7z"/></svg>`,
+ CAL:`<svg viewBox="0 0 24 24" fill="none" stroke="${D}" stroke-width="2.6" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`,
+ CART:`<svg viewBox="0 0 24 24" fill="none" stroke="${D}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H6.6"/><circle cx="9" cy="19" r="1.6" fill="${D}"/><circle cx="17" cy="19" r="1.6" fill="${D}"/></svg>`,
+ CALC:`<svg viewBox="0 0 24 24" fill="none" stroke="${D}" stroke-width="2.6" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8.5 12h1M12 12h1M15 12h1M8.5 16h1M12 16h1M15 16h1" stroke-linecap="round"/></svg>`,
+ TICK:`<svg viewBox="0 0 24 24" fill="none" stroke="#17130b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+ TICKW:`<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+ CHECK:`<svg viewBox="0 0 24 24" fill="none" stroke="${D}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+ SHIELD:`<svg viewBox="0 0 24 24" fill="none" stroke="${D}" stroke-width="2.6" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke-linecap="round"/></svg>`,
+ SEARCH:`<svg viewBox="0 0 24 24" fill="none" stroke="${D}" stroke-width="2.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>`,
+ SEARCHD:`<svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="#8a7d62" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>`,
+ HEARTG:`<svg id="hsv" viewBox="0 0 24 24" width="44" height="44"><path d="M12 20.5s-8-4.9-8-10.6A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 8 2.6c0 5.7-8 10.6-8 10.6z" fill="#c8932f"/></svg>`,
+ SPOON:`<svg viewBox="0 0 24 24" fill="none" stroke="${D}" stroke-width="2.6" stroke-linecap="round"><ellipse cx="12" cy="7" rx="3.6" ry="4.5"/><path d="M12 11.5V21"/></svg>`,
+ DOC:`<svg viewBox="0 0 24 24" fill="none" stroke="${D}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M12 10v7M9 14l3 3 3-3"/></svg>`,
+ FRIDGE:`<svg viewBox="0 0 24 24" fill="none" stroke="${D}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 9.5h12M9 5.5v2M9 12.5v3"/></svg>`,
+ BOOK:`<svg viewBox="0 0 24 24" fill="none" stroke="${D}" stroke-width="2.6" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z"/><path d="M12 5.5V19"/></svg>`,
+ TAG:`<svg viewBox="0 0 24 24" fill="none" stroke="${D}" stroke-width="2.6" stroke-linejoin="round"><path d="M3.5 12.5V4h8.5l8.5 8.5-8.5 8.5z"/><circle cx="8" cy="8.5" r="1.6" fill="${D}"/></svg>`,
+ EURO:`<svg viewBox="0 0 24 24" fill="none" stroke="${D}" stroke-width="2.6" stroke-linecap="round"><path d="M17.5 6.5A6.5 6.5 0 1 0 17.5 17.5M4 10.5h9M4 13.5h9"/></svg>`,
+ USERS:`<svg viewBox="0 0 24 24" fill="none" stroke="${D}" stroke-width="2.6" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.4.2 4 1.9 4.5 4.6"/></svg>`
+};
+document.body.innerHTML=document.body.innerHTML.replace(/ICON_([A-Z]+)/g,(m,k)=>IC[k]);
+
+const $=id=>document.getElementById(id);
+const cl=x=>x<0?0:x>1?1:x, eo=x=>1-(1-cl(x))**3, ei=x=>cl(x)**3, eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-(-2*x+2)**3/2};
+const back=x=>{x=cl(x);const c=1.8;return 1+(c+1)*(x-1)**3+c*(x-1)**2};
+const P=(t,a,d)=>cl((t-a)/d);
+function S(el,o,tf,blur){el=typeof el==='string'?$(el):el;el.style.opacity=o;el.style.transform=tf||'';el.style.filter=blur?`blur(${blur}px)`:'';}
+// entrance helpers (lt = local time)
+const up=(el,lt,a,dist=70,base='')=>{const p=P(lt,a,.5);S(el,cl(p*2),`${base} translateY(${(1-eo(p))*dist}px)`,(1-eo(p))*10)};
+const pop=(el,lt,a,base='')=>{const p=P(lt,a,.55);S(el,cl(p*3),`${base} scale(${Math.max(0,back(p))})`)};
+const slam=(el,lt,a)=>{const p=P(lt,a,.32);S(el,cl(p*3),`scale(${1.7-0.7*eo(p)})`,(1-eo(p))*16)};
+const chip=(el,lt,a,rot=0,base='')=>{const p=P(lt,a,.55);const f=Math.sin((lt-a)*2.2)*7;S(el,cl(p*3),`${base} translateY(${f}px) rotate(${rot*(1-eo(p))}deg) scale(${Math.max(0,back(p))})`)};
+
+// sparks
+const SP=Array.from({length:22},(_,i)=>({x:(i*173)%1080,y:(i*461)%1920,s:.35+((i*37)%10)/12,p:i*.9}));
+$('sparks').innerHTML=SP.map((s,i)=>`<div class="a spark" id="sp${i}"></div>`).join('');
+// day pills, tags, grocery list
+$('days').innerHTML=['MA','DI','WO','DO','VR','ZA','ZO'].map((d,i)=>`<div class="day" id="d${i}">${d}</div>`).join('');
+const TAGS=['magere kwark','kipfilet','havermout','donut','patat','shoarma','zalm','skyr','krieltjes','pindakaas'];
+$('tags').innerHTML=TAGS.map((w,i)=>`<div class="a" id="tg${i}" style="font:700 38px Inter;color:rgba(242,205,120,.55);padding:12px 24px;border:2px solid rgba(226,182,90,.3);border-radius:999px;white-space:nowrap">${w}</div>`).join('');
+const GL=[['GROENTE & FRUIT',['Bananen','Komkommer']],['ZUIVEL',['Magere kwark']],['VLEES & VIS',['Kipfilet']],['BROOD',['Volkorenbrood']]];
+let gi=0;$('gl').innerHTML=GL.map(([c,items])=>`<div class="cat">${c}</div>`+items.map(n=>`<div class="li" style="position:relative" id="li${gi++}"><div class="box">${IC.TICK}</div><span>${n}</span><s></s></div>`).join('')).join('');
+
+const SC=[
+ ['S1',0,3.0],['S2',3.0,6.0],['S3',6.0,9.2],['S4',9.2,12.8],['S5',12.8,16.6],['S6',16.6,20.0],['S7',20.0,24.0],
+ ['S8',24.0,28.6],['S9',28.6,32.0],['S10',32.0,35.2],['S11',35.2,38.4],['S12',38.4,42.2],['S13',42.2,46.4],['S14',46.4,50.0]];
+const pathPt=(id,p)=>{const e=$(id),L=e.getTotalLength(),q=e.getPointAtLength(cl(p)*L);return [q.x,q.y]};
+const trail=(id,p,tail)=>{const e=$(id);e.setAttribute('pathLength','1');e.style.strokeDasharray=`${tail} 3`;e.style.strokeDashoffset=`${tail-p}`};
+const trailFull=(id,p)=>{const e=$(id);e.setAttribute('pathLength','1');e.style.strokeDasharray=`${p} 3`;e.style.strokeDashoffset='0'};
+const head=(hid,pid,p,o=1)=>{const [x,y]=pathPt(pid,p);S(hid,o,`translate(${x}px,${y}px)`)};
+const tapAt=(id,lt,a)=>{const d=lt-a;if(d>0&&d<.8)S(id,1-d/.8,`scale(${.5+d*.9})`);else S(id,0)};
+const enter3d=(el,lt,ry,rx,top0=900)=>{const p=eo(P(lt,.05,.9));S(el,cl(p*2),`translateY(${(1-p)*top0}px) rotateY(${ry*(1-p)+ry*.45}deg) rotateX(${rx*(1-p)+4}deg) rotateZ(${(1-p)*6}deg)`)};
+const heads=(id,lt)=>{up(id+'k',lt,.05,40);up(id+'h',lt,.15,90)};
+
+const F={
+ S1(t){const p=eio(P(t,.1,2.0));trail('p1',p,.22);head('hd1','p1',p,p<1?1:0);
+   S('hd1',p>.02&&p<.99?1:0,$('hd1').style.transform);
+   up('s1k',t,.25,40);const q=P(t,.9,.8);S('s1t',cl(q*1.5),`scale(${1.25-.25*eo(q)})`,(1-eo(q))*24);up('s1s',t,1.5,50);},
+ S2(t){const p=eo(P(t,0,.9));S('ray',1,`scale(${.15+1.05*p}) rotate(${t*9}deg)`);S('core',.6+.4*p,`scale(${.4+.8*p+Math.sin(t*5)*.02})`);
+   slam('s2a',t,.25);slam('s2b',t,.45);pop('s2c',t,1.1,'translateX(-50%)');},
+ S3(t){up('l1',t,.1,40);slam('l2',t,.75);slam('l3',t,1.05);slam('l4',t,1.35);up('l5',t,2.0,40);},
+ S4(t){heads('s4',t);const p=eio(P(t,.5,1.5));trailFull('p4',p);head('hd4','p4',p,p>0&&p<1?1:0);
+   [[0,.55],[1,.5],[2,1.0]].forEach(([i,k],j)=>{const at=.5+j*.72;pop('n'+(i+1),t,at);up('t'+(i+1),t,at+.1,0);
+     const e=$('t'+(i+1));const q=P(t,at+.1,.5);e.style.transform=`translateX(${(1-eo(q))*-60}px)`;e.style.opacity=cl(q*2)})},
+ S5(t){heads('s5',t);enter3d($('ph5'),t,-16,8);
+   const p=P(t,.9,1.1);pop('c5a',t,.8);$('cnt5').textContent=Math.round(eo(p)*1800).toLocaleString('nl-NL');
+   chip('c5a',t,.8,-4);chip('c5b',t,2.0,4);tapAt('tap5',t,.9);$('tap5').style.left=195*1.451+'px';$('tap5').style.top=420*1.451+'px';},
+ S6(t){heads('s6',t);[0,1,2,3,4].forEach(i=>{const p=P(t,.45+i*.12,.5);const e=$('w'+i);e.style.opacity=cl(p*2);e.style.transform=`translateX(${(1-eo(p))*(i%2?120:-120)}px)`;
+     const on=[1,3,4].includes(i);const k=P(t,1.2+[0,0,0,.35,.7][i],.3);const box=e.firstChild,sv=box.firstChild;
+     if(on){box.style.background=k>0?`rgba(226,182,90,${k})`:'';sv.style.opacity=k;sv.style.transform=`scale(${back(k)})`;e.style.borderColor=k>.5?'#e2b65a':'';e.style.background=k>.5?'rgba(226,182,90,.14)':''}
+     else{box.style.background='';sv.style.opacity=0;e.style.borderColor='';e.style.background=''}});
+   chip('s6s',t,2.3,0,'translateX(-50%)');},
+ S7(t){heads('s7',t);
+   TAGS.forEach((w,i)=>{const e=$('tg'+i);const x=((i*211)%860)+20,y=560+((i*331)%900);const dy=Math.sin(t*1.2+i)*16;e.style.left=x+'px';e.style.top=y+'px';e.style.opacity=.55*cl((t-.2)/.6);e.style.transform=`translate(${Math.cos(t*.8+i)*14}px,${dy}px) scale(${.85+(i%3)*.1})`;e.style.filter='blur(1.5px)'});
+   up('sb',t,.3,60);const n=Math.max(0,Math.min(6,Math.floor((t-.9)/.12)));$('typed').textContent='kroket'.slice(0,n);$('caret').style.opacity=Math.floor(t*3)%2?1:0;
+   pop('r1',t,1.8);pop('r2',t,2.0);const h=P(t,2.5,.35);$('hrt').style.background=h>0?`rgba(200,147,47,${h})`:'';$('hsv').querySelector('path').setAttribute('fill',h>.5?'#fff':'#c8932f');$('hrt').style.transform=`scale(${1+.25*Math.sin(Math.PI*h)})`;
+   chip('c7',t,2.7,0,'translateX(-50%)');$('cnt7').textContent=Math.round(eo(P(t,2.75,.9))*2500).toLocaleString('nl-NL');},
+ S8(t){heads('s8',t);for(let i=0;i<7;i++){const p=P(t,.6+i*.22,.3);const e=$('d'+i);e.style.opacity=cl(P(t,.3+i*.05,.3)*2);e.style.transform=`scale(${1+.18*Math.sin(Math.PI*p)})`;
+     e.style.background=p>0?`linear-gradient(160deg,rgba(246,214,140,${p}),rgba(200,147,47,${p}))`:'';e.style.color=p>.5?'#15100a':'';e.style.borderColor=p>.5?'#f6d68c':''}
+   enter3d($('ph8'),t,14,8);const K=566/390;$('im8').style.transform=`translateY(${-(343+1300*eio(P(t,1.0,3.3)))*K}px)`;
+   chip('c8a',t,1.4,-4);chip('c8b',t,2.4,4);},
+ S9(t){heads('s9',t);up('fl',t,.35,80);tapAt('tap9',t,1.0);
+   [1,2,3].forEach(i=>up('o'+i,t,1.2+i*.12,60));tapAt('tap9b',t,2.0);
+   const f=eio(P(t,2.2,.6));$('fl').style.transform=`rotateY(${f*180}deg) scale(${1+.08*Math.sin(Math.PI*f)})`;
+   if(t>2.2){[1,2,3].forEach(i=>{const e=$('o'+i);e.style.opacity=1-P(t,2.2,.3);})}},
+ S10(t){heads('s10',t);pop('pc',t,.35);tapAt('tap10',t,1.2);const on=t>1.25;$('qty').textContent=on?'2 STUKS':'1 STUK';
+   $('qty').style.transform=`scale(${1+.25*Math.sin(Math.PI*P(t,1.25,.3))})`;$('plus').style.transform=`scale(${1-.15*Math.sin(Math.PI*P(t,1.15,.25))})`;
+   up('bar10',t,.8,40);const over=t>1.3&&t<1.95;$('tot10').textContent=over?'2.050 / 1.800 kcal':'1.800 / 1.800 kcal';$('tot10').style.color=over?'#ff8a70':'';
+   $('fill10').style.background=over?'linear-gradient(90deg,#c8572f,#ff9a70)':'linear-gradient(90deg,#c8932f,#f6d68c)';
+   chip('c10',t,1.9,0,'translateX(-50%)');},
+ S11(t){heads('s11',t);const p=eo(P(t,.25,1.0));S('pdf',cl(p*2),`translateY(${(1-p)*900}px) rotateX(${(1-p)*40+6}deg) rotateZ(${(1-p)*-14-3}deg) scale(${.95+.05*p})`);
+   chip('c11a',t,1.1,-4);chip('c11b',t,1.7,4);},
+ S12(t){heads('s12',t);up('gl',t,.3,90);for(let i=0;i<5;i++){const e=$('li'+i);const k=P(t,1.0+i*.3,.3);const box=e.firstChild,sv=box.firstChild,s=e.lastChild;
+     box.style.background=k>0?`rgba(200,147,47,${k})`:'';sv.style.opacity=k;sv.style.transform=`scale(${back(k)})`;s.style.width=eo(P(t,1.1+i*.3,.3))*(e.children[1].offsetWidth+8)+'px';e.children[1].style.color=k>.5?'#a89d86':''}
+   chip('c12',t,2.0,4);},
+ S13(t){heads('s13',t);enter3d($('ph13'),t,-14,8);
+   const R=[205,271,403,470,535,602,734,800,866,932];const p=P(t,.9,2.9);const idx=Math.min(9,Math.floor(p*10));const fr=eio(cl(p*10-idx)*2);
+   const y=R[idx]+(idx<9?(R[Math.min(9,idx+1)]-R[idx])*cl((p*10-idx-.6)/.4):0);$('hl').style.top=(y-29)+'px';$('hl').style.opacity=t>.9?1:0;
+   chip('c13a',t,1.0,-4);chip('c13b',t,1.6,4);chip('c13c',t,2.2,-4);chip('c13d',t,2.8,4);},
+ S14(t){S('ray2',.45,`scale(${.6+.5*eo(P(t,0,1))}) rotate(${t*7}deg)`);const p=eio(P(t,.1,1.4));trailFull('p14',p);
+   const a=-Math.PI/2+p*2*Math.PI;S('hd14',p>0&&p<1?1:0,`translate(${540+400*Math.cos(a)}px,${760+400*Math.sin(a)}px)`);
+   slam('e1',t,.3);slam('e2',t,.6);up('e3',t,1.2,50);const q=P(t,1.6,.55);const pl=t>2.3?1+Math.sin((t-2.3)*6)*.03:1;S('e4',cl(q*3),`translateX(-50%) scale(${Math.max(0,back(q))*pl})`);up('e5',t,2.1,40);}
+};
+
+window.render=T=>{
+  // background
+  $('floor').style.transform=`perspective(900px) rotateX(74deg) translateY(${(T*90)%140}px)`;
+  $('sky').style.opacity=.85+.15*Math.sin(T*1.3);
+  SP.forEach((s,i)=>{const y=(s.y-T*70*s.s+1920*6)%1920;S('sp'+i,.2+.4*Math.abs(Math.sin(T*1.4+s.p)),`translate(${s.x+Math.sin(T+s.p)*24}px,${y}px) scale(${s.s})`)});
+  let fl=0,punch=0;
+  SC.forEach(([id,a,b])=>{const el=$(id);if(T<a-.01||T>b+.3){el.style.opacity=0;el.style.visibility='hidden';return}
+    el.style.visibility='visible';const lt=T-a;F[id](lt);
+    const pi=P(T,a,.28),po=P(T,b-.22,.3);
+    el.style.opacity=cl(pi*1.6)*(1-po);
+    el.style.transform=`scale(${(1.08-.08*eo(pi))*(1-.08*ei(po))}) translateY(${-ei(po)*60}px)`;
+    el.style.filter=(pi<1||po>0)?`blur(${(1-eo(pi))*14+ei(po)*14}px)`:'';
+    const d=T-a;if(d>=0&&d<.3&&a>0){fl=Math.max(fl,(1-d/.3)*.32);punch=Math.max(punch,1-d/.3)}});
+  $('flash').style.opacity=fl;document.querySelectorAll('.glare').forEach(g=>g.style.backgroundPosition=`${100-((T*25)%160)}% 0`);
+  $('cam').style.transform=`scale(${1+.035*punch}) translate(${Math.sin(T*47)*6*punch}px,${Math.cos(T*53)*6*punch}px)`;
+};
+}
+</script></body></html>
