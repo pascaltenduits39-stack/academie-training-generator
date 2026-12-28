@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>Reel</title>
+<style>
+@font-face{font-family:Bebas;src:url(fonts/BebasNeue.ttf)}
+@font-face{font-family:Inter;src:url(/home/user/academie-training-generator/voedingsportaal/fonts/inter.woff2)}
+@font-face{font-family:PlayI;src:url(/home/user/academie-training-generator/voedingsportaal/fonts/playfair-italic.woff2)}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0d0b08}
+#bg{position:absolute;inset:0;background:radial-gradient(90% 55% at 15% 8%,#4a3a14 0%,rgba(13,11,8,0) 70%),radial-gradient(70% 40% at 100% 100%,#2a2010 0%,rgba(13,11,8,0) 70%),#0d0b08}
+#rings{position:absolute;right:-380px;top:-300px;width:1100px;height:1100px;border-radius:50%;border:2px solid rgba(201,162,74,.10);box-shadow:0 0 0 90px rgba(13,11,8,0),0 0 0 92px rgba(201,162,74,.07),0 0 0 200px rgba(13,11,8,0),0 0 0 202px rgba(201,162,74,.05)}
+#brand{position:absolute;left:80px;top:78px;font:600 34px Inter,sans-serif;color:#c9a24a;letter-spacing:.5px;display:flex;align-items:center;gap:14px}
+#brand i{width:14px;height:14px;background:#c9a24a;border-radius:3px;display:block}
+#head{position:absolute;left:80px;right:80px;top:150px;font-family:Bebas,Impact,sans-serif;font-size:150px;line-height:.92;color:#f3efe6}
+#head b{display:block;font-weight:400;color:#d4ad55}
+#sub{position:absolute;left:80px;right:80px;top:470px;font:500 40px/1.3 Inter,sans-serif;color:#e9e4d8;min-height:110px}
+#phone{position:absolute;left:50%;top:640px;width:820px;margin-left:-410px;height:1700px;border-radius:96px;background:#1b1b1b;border:3px solid #6b5420;box-shadow:0 40px 120px rgba(0,0,0,.7),inset 0 0 0 14px #050505;padding:22px;overflow:hidden}
+#screen{position:relative;width:770px;height:1660px;border-radius:76px;overflow:hidden;background:#fff}
+#screen img{position:absolute;left:0;top:0;width:770px;display:block}
+#notch{position:absolute;left:50%;top:40px;width:170px;height:46px;margin-left:-85px;background:#050505;border-radius:30px;z-index:3}
+#tap{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:8px solid #d4ad55;background:rgba(212,173,85,.25);z-index:4;opacity:0}
+#end{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 80px;opacity:0}
+#end h2{font:400 200px/.9 Bebas,Impact,sans-serif;color:#f3efe6}
+#end h2 b{display:block;font-weight:400;color:#d4ad55}
+#end p{font:italic 56px/1.2 PlayI,serif;color:#e9e4d8;margin-top:40px}
+#end .cta{margin-top:70px;align-self:flex-start;font:700 44px Inter,sans-serif;color:#141007;background:#d4ad55;padding:30px 48px;border-radius:18px}
+#end .ao{margin-top:60px;font:600 34px Inter,sans-serif;color:#c9a24a}
+#line{position:absolute;left:0;right:0;bottom:0;height:8px;background:linear-gradient(90deg,#7a5c1c,#d4ad55,#7a5c1c)}
+</style></head><body>
+<div id="bg"></div><div id="rings"></div>
+<div id="brand"><i></i>Academie Overgewicht</div>
+<div id="head"></div>
+<div id="sub"></div>
+<div id="phone"><div id="screen"><img id="imA"><img id="imB"><div id="tap"></div></div></div>
+<div id="end"><h2>Nieuw in<b>de Academie</b></h2><p>Jouw weekmenu en boodschappenlijst in 2 minuten.</p><div class="cta">Word lid en probeer het zelf</div><div class="ao">Academie Overgewicht</div></div>
+<div id="line"></div>
+<script>
+{
+const K = 770/390; // css px of screenshot -> screen px
+// scenes are filled from window.CUES = [[start,dur],...] for 7 voice lines
+const S = [
+  {h:['Wat eet jij','deze week?'], img:'s3.png', zoom:[1.0,1.06]},
+  {h:['Jouw weekmenu','in 2 minuten'], img:'s0.png'},
+  {h:['Jouw doel.','Jouw favorieten.'], img:'s1.png', img2:'s2.png', tap:[[195,787,'A'],[42,494,'B']]},
+  {h:['7 dagen op','jouw caloriedoel'], img:'s3full.png', pan:[343,1500]},
+  {h:['Niet lekker?','Eén tik: ruilen'], img:'s4.png', tap:[[330,570,'A']]},
+  {h:['Je lijst','per afdeling'], img:'s5.png', zoom:[1.0,1.05]},
+  {end:true}
+];
+const SUB = [
+  'Weet jij al wat je deze week gaat eten?',
+  'In Academie Overgewicht maak je nu in twee minuten je eigen weekmenu.',
+  'Vul je caloriedoel in en kies wat je lekker vindt. Van kwark tot kroket.',
+  'Je krijgt een compleet weekmenu, precies op jouw doel.',
+  'Niet lekker? Met één tik ruil je het.',
+  'En je boodschappenlijst staat per afdeling klaar.',
+  'Nieuw in de Academie. Word lid en probeer het zelf.'
+];
+const $ = id => document.getElementById(id);
+const ease = x => x<0?0:x>1?1:1-(1-x)**3;
+const clamp = x => x<0?0:x>1?1:x;
+let cur=-1;
+window.render = t => {
+  const C = window.CUES;
+  let i = 0; for (let k=0;k<C.length;k++) if (t >= C[k][0]-0.25) i = k;
+  const s = S[i], st = C[i][0]-0.25, en = (i+1<C.length?C[i+1][0]-0.25:C[i][0]+C[i][1]+1.6);
+  const u = clamp((t-st)/(en-st)), local = t-st;
+  if (i !== cur) {
+    cur = i;
+    if (!s.end) $('head').innerHTML = s.h[0] + '<b>' + s.h[1] + '</b>';
+    $('sub').textContent = SUB[i];
+    if (s.img) { $('imA').src = s.img; $('imB').src = s.img2 || ''; }
+  }
+  const inA = ease(local/0.45);
+  $('head').style.opacity = s.end?0:inA; $('head').style.transform = `translateY(${(1-inA)*40}px)`;
+  $('sub').style.opacity = s.end?0:clamp(local/0.6);
+  // phone entrance at start
+  const ph = ease(t/0.9);
+  $('phone').style.transform = `translateY(${(1-ph)*700}px)`;
+  $('phone').style.opacity = s.end ? 1-clamp(local/0.5) : 1;
+  $('end').style.opacity = s.end ? ease((local-0.2)/0.6) : 0;
+  $('end').style.transform = `translateY(${s.end?(1-ease((local-0.2)/0.6))*60:60}px)`;
+  const A = $('imA'), B = $('imB');
+  let y = 0, z = 1;
+  if (s.pan) y = -(s.pan[0] + (s.pan[1]-s.pan[0]) * ease(clamp((local-0.6)/(en-st-0.9)))) * K;
+  if (s.zoom) z = s.zoom[0] + (s.zoom[1]-s.zoom[0]) * u;
+  A.style.transform = `translateY(${y}px) scale(${z})`; A.style.transformOrigin = '50% 30%';
+  const mid = (en-st)*0.5;
+  const fb = s.img2 ? clamp((local-mid)/0.35) : 0;
+  B.style.opacity = fb; A.style.opacity = s.img2 ? 1-fb : 1;
+  // tap ring
+  const tap = $('tap'); tap.style.opacity = 0;
+  if (s.tap) for (const [x,yy,w] of s.tap) {
+    const t0 = w==='A' ? (s.img2 ? mid*0.45 : (en-st)*0.45) : mid+0.5;
+    const d = local - t0;
+    if (d>0 && d<0.9) { tap.style.left = x*K+'px'; tap.style.top = yy*K+'px'; tap.style.opacity = 1-d/0.9; tap.style.transform = `scale(${0.6+d*0.8})`; }
+  }
+};
+}
+</script></body></html>
