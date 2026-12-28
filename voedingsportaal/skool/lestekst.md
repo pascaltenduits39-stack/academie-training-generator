@@ -1,6 +1,6 @@
 # Lestekst Skool: Supermarkt & weekmenu's
 
-Klaar om te plakken in de Skool-les. Vervang `[LINK]` door de link naar de tool (zie "Zo zet je de module in Skool" onderaan).
+Klaar om te plakken in de Skool-les. De tool staat online op https://weekmenu-academie.netlify.app.
 
 ---
 
@@ -10,7 +10,7 @@ Je weet hoeveel je mag eten, maar wat leg je dan in je mandje? Daar is deze tool
 
 🎥 **Bekijk eerst de video (3,5 minuut):** hij staat bovenaan deze les.
 
-👉 **Open je weekmenu-tool: [LINK]**
+👉 **Open je weekmenu-tool: https://weekmenu-academie.netlify.app**
 
 Tip: open de link in Safari of Chrome, niet in de Skool-app. Dan onthoudt de tool je keuzes voor de volgende keer.
 
@@ -66,7 +66,7 @@ Maak deze week je eerste weekmenu en deel in de community:
 1. Ga naar app.netlify.com/drop en maak een gratis account (met je e-mail of Google).
 2. Pak `weekmenu-academie.zip` uit op je computer.
 3. Sleep de uitgepakte map naar het vak op de pagina. Na een paar seconden staat de tool online, op een adres als `iets-willekeurigs.netlify.app`.
-4. Bij "Site configuration" → "Change site name" maak je er bijvoorbeeld `weekmenu-academie.netlify.app` van. Dat adres is je `[LINK]`.
+4. Bij "Site configuration" → "Change site name" maak je er bijvoorbeeld `weekmenu-academie.netlify.app` van. Dat is nu: https://weekmenu-academie.netlify.app.
 5. Later een eigen adres zoals `weekmenu.academieovergewicht.nl`? Dat stel je in bij "Domain management". Netlify legt uit welke regel je bij je domeinbeheerder toevoegt.
 
 Een nieuwe versie van de tool? Sleep de nieuwe map op dezelfde plek ("Deploys" → sleepvak). De link blijft hetzelfde.
@@ -77,5 +77,5 @@ De map zorgt er zelf voor dat de tool niet in Google verschijnt en dat er geen g
 1. Classroom → nieuwe cursus of map, bijvoorbeeld "Supermarkt & weekmenu's". Gebruik de Skool-afbeelding als omslag.
 2. Nieuwe les: "Jouw weekmenu in 2 minuten".
 3. Video: upload `jouw-weekmenu-uitleg.mp4` in de les, of zet hem eerst als "niet vermeld" op YouTube of Vimeo en plak de link.
-4. Plak de lestekst hierboven (vanaf "Les 1") en vervang `[LINK]` door je Netlify-adres.
+4. Plak de lestekst hierboven (vanaf "Les 1") ; de link staat er al in.
 5. Zet de link ook als knop of "resource" in de les, zodat leden hem makkelijk terugvinden.

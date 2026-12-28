@@ -1,7 +1,7 @@
 # Cursus 07 · Supermarkt & Weekmenu's: alle pagina's
 
 Klaar om te plakken. Per pagina: de titel, wat je bovenaan zet (video of link) en de tekst.
-Vervang `[LINK]` door het adres van de tool (je Netlify-adres).
+De tool staat online op https://weekmenu-academie.netlify.app. Die link staat al in de teksten.
 
 **Opbouw in Skool** (via de drie puntjes naast de cursusnaam → "Add folder"):
 
@@ -21,13 +21,13 @@ Pagina's die nog niet live mogen, zet je in Skool op Draft.
 ### Pagina 1 · Jouw weekmenu in 2 minuten
 
 **Bovenaan:** de video `jouw-weekmenu-uitleg.mp4`.
-**Resource:** link "Open je weekmenu-tool" → `[LINK]`
+**Resource:** link "Open je weekmenu-tool" → `https://weekmenu-academie.netlify.app`
 
 Je weet hoeveel je mag eten, maar wat leg je dan in je mandje? Daar is deze tool voor. In een paar minuten maak je een weekmenu dat past bij jouw caloriedoel, met producten die jij lekker vindt. Je boodschappenlijst krijg je er gratis bij.
 
 🎥 Bekijk eerst de video hierboven (3,5 minuut).
 
-👉 **Open je weekmenu-tool: [LINK]**
+👉 **Open je weekmenu-tool: https://weekmenu-academie.netlify.app**
 
 Tip: open de link in Safari of Chrome, niet in de Skool-app. Dan onthoudt de tool je keuzes voor de volgende keer.
 
@@ -248,7 +248,7 @@ Afvallen betekent niet dat je nooit meer iets lekkers eet. Het betekent dat je h
 
 ### Pagina 11 · De tool en veelgestelde vragen
 
-👉 **Open je weekmenu-tool: [LINK]**
+👉 **Open je weekmenu-tool: https://weekmenu-academie.netlify.app**
 
 Tip: zet de link op het beginscherm van je telefoon. In Safari tik je op het deel-icoon en dan op "Zet op beginscherm". In Chrome tik je op de drie puntjes en dan op "Toevoegen aan startscherm".
 

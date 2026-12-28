@@ -71,7 +71,7 @@ footer{color:var(--mute);font-size:14px;margin-top:40px}
   </div>
   <div class="link">
     <label for="toollink">Link naar de tool</label>
-    <input id="toollink" type="url" inputmode="url" placeholder="https://weekmenu-academie.netlify.app" autocomplete="off">
+    <input id="toollink" type="url" inputmode="url" placeholder="https://..." autocomplete="off">
     <small id="linkmsg">Nog geen link? Dan blijft er [LINK] staan; vervang dat later in Skool.</small>
   </div>
 </div></header>
@@ -257,7 +257,7 @@ try { done = JSON.parse(get('skool07-done') || '{}') || {}; } catch (e) { done =
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const linkEl = document.getElementById('toollink');
 const linkMsg = document.getElementById('linkmsg');
-linkEl.value = get('skool07-link') || '';
+linkEl.value = get('skool07-link') || 'https://weekmenu-academie.netlify.app';
 
 function toolLink() {
   const v = linkEl.value.trim();
