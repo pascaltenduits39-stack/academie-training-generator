@@ -77,5 +77,5 @@ De map zorgt er zelf voor dat de tool niet in Google verschijnt en dat er geen g
 1. Classroom → nieuwe cursus of map, bijvoorbeeld "Supermarkt & weekmenu's". Gebruik de Skool-afbeelding als omslag.
 2. Nieuwe les: "Jouw weekmenu in 2 minuten".
 3. Video: upload `jouw-weekmenu-uitleg.mp4` in de les, of zet hem eerst als "niet vermeld" op YouTube of Vimeo en plak de link.
-4. Plak de lestekst hierboven (vanaf "Les 1") ; de link staat er al in.
+4. Plak de lestekst hierboven (vanaf "Les 1"); de link staat er al in.
 5. Zet de link ook als knop of "resource" in de les, zodat leden hem makkelijk terugvinden.
